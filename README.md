@@ -236,30 +236,27 @@ git clone https://github.com/madkyp/poe2-overlay.git
 cp -r poe2-overlay ~/.config/quickshell/poe2
 ```
 
-Lanzar el overlay:
+The Foundry funciona como una app residente: arranca con la sesión, se queda en segundo plano sin mostrar nada y, en cuanto se abre **Path of Exile 2**, aparecen los widgets y la ventana de economía (con las guías, crafteo, builds…). Al cerrar el juego todo vuelve a esconderse.
+
+Copia el lanzador y añádelo al arranque de Hyprland:
 ```bash
-qs -p ~/.config/quickshell/poe2
+install -m755 ~/.config/quickshell/poe2/scripts/poe2-overlay ~/.local/bin/poe2-overlay
+```
+```
+exec-once = ~/.local/bin/poe2-overlay
 ```
 
-O añadir a tu `hyprland.conf` para que arranque con el sistema:
-```
-exec-once = qs -p ~/.config/quickshell/poe2
-```
+`poe2-overlay restart` lo reinicia (tras actualizar) y `poe2-overlay stop` lo cierra del todo.
 
-### Atajo de teclado en Hyprland
-
-Para abrir/cerrar el overlay con un atajo (toggle), añade esto a tu `~/.config/hypr/hyprland.conf` o `keybindings.conf`:
+### Atajos de teclado en Hyprland
 
 ```
-bind = CTRL, P, exec, pkill -x qs || qs -p ~/.config/quickshell/poe2
-```
-
-Con **Ctrl + P** la app se lanza si no está corriendo, y se cierra si ya lo está. Recarga la config con `hyprctl reload`.
-
-Para el price check global hace falta el bind adicional:
-```
+bind = CTRL, P, global, poe2-foundry:toggle
 bind = CTRL, D, global, poe2-foundry:pricecheck
 ```
+
+- **Ctrl + P** — abre/cierra la ventana de economía (también sin el juego abierto).
+- **Ctrl + D** — price check del item bajo el cursor.
 
 ---
 

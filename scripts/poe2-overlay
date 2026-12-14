@@ -1,0 +1,13 @@
+#!/bin/sh
+# The Foundry (overlay de PoE2): se queda en segundo plano esperando al juego.
+#   poe2-overlay          arranca el overlay si no está ya corriendo
+#   poe2-overlay restart  lo reinicia (tras actualizar)
+#   poe2-overlay stop     lo cierra del todo
+DIR="$HOME/.config/quickshell/poe2"
+PAT="^(qs|quickshell) -p $DIR\$"
+case "$1" in
+    stop)    pkill -f "$PAT"; exit 0 ;;
+    restart) pkill -f "$PAT"; sleep 0.5 ;;
+    *)       pgrep -f "$PAT" >/dev/null && exit 0 ;;
+esac
+cd "$DIR" && exec setsid qs -p "$DIR" >/dev/null 2>&1
