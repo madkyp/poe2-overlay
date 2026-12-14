@@ -77,6 +77,8 @@ PanelWindow {
         triggerDescription: "Ctrl+D"
 
         onPressed: {
+            // Solo con el juego abierto (lo detecta shell.qml).
+            if (!State.isGameRunning()) return
             if (!pasteProc.running) pasteProc.running = true
         }
     }

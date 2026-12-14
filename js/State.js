@@ -11,6 +11,11 @@ function setEconomyOpen(v) {
 function isEconomyOpen() { return _economyOpen }
 function addEconomyListener(fn) { _openListeners.push(fn) }
 
+// ── Path of Exile 2 abierto (lo detecta shell.qml) ──────────
+var _gameRunning = false
+function setGameRunning(v) { _gameRunning = (v === true) }
+function isGameRunning()   { return _gameRunning }
+
 // ── Builds window open/close ─────────────────────────────────
 var _buildsOpen = false
 var _buildsListeners = []

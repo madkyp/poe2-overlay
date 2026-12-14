@@ -236,7 +236,7 @@ git clone https://github.com/madkyp/poe2-overlay.git
 cp -r poe2-overlay ~/.config/quickshell/poe2
 ```
 
-The Foundry funciona como una app residente: arranca con la sesión, se queda en segundo plano sin mostrar nada y, en cuanto se abre **Path of Exile 2**, aparecen los widgets y la ventana de economía (con las guías, crafteo, builds…). Al cerrar el juego todo vuelve a esconderse.
+The Foundry funciona como una app residente: arranca con la sesión, se queda en segundo plano sin mostrar nada y, en cuanto se abre **Path of Exile 2**, aparecen los widgets y se activan los atajos: **Ctrl + P** abre la ventana de economía (con las guías, crafteo, builds…) y **Ctrl + D** consulta precios. Al cerrar el juego todo vuelve a esconderse.
 
 Copia el lanzador y añádelo al arranque de Hyprland:
 ```bash
@@ -255,7 +255,7 @@ bind = CTRL, P, global, poe2-foundry:toggle
 bind = CTRL, D, global, poe2-foundry:pricecheck
 ```
 
-- **Ctrl + P** — abre/cierra la ventana de economía (también sin el juego abierto).
+- **Ctrl + P** — abre/cierra la ventana de economía (con el juego abierto).
 - **Ctrl + D** — price check del item bajo el cursor.
 
 ---

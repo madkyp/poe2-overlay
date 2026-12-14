@@ -4,8 +4,9 @@ import QtQuick
 import "js/State.js" as State
 
 // The Foundry se queda en segundo plano (arranca con la sesión de Hyprland)
-// esperando a Path of Exile 2. Al abrirse el juego aparecen los widgets y la
-// ventana de economía; al cerrarlo todo vuelve a esconderse.
+// esperando a Path of Exile 2. Con el juego abierto aparecen los widgets y
+// funcionan los atajos: Ctrl+P abre/cierra la economía y Ctrl+D consulta el
+// precio. Al cerrar el juego todo vuelve a esconderse.
 ShellRoot {
     id: shell
 
@@ -24,9 +25,10 @@ ShellRoot {
         return false
     }
     onGameRunningChanged: {
-        // Abre la economía al arrancar el juego y cierra todo al salir.
-        State.setEconomyOpen(gameRunning)
+        State.setGameRunning(gameRunning)
+        // Al cerrar el juego se cierran también las ventanas abiertas.
         if (!gameRunning) {
+            State.setEconomyOpen(false)
             State.setBuildsOpen(false)
             State.setPassiveStandaloneOpen(false)
         }
@@ -45,13 +47,16 @@ ShellRoot {
         onTriggered: Hyprland.refreshToplevels()
     }
 
-    // ── Ctrl+P: abrir/cerrar la economía ──────────────────────────
+    // ── Ctrl+P: abrir/cerrar la economía (solo con el juego abierto) ──
     // Hyprland: hl.bind("CTRL + P", hl.dsp.global("poe2-foundry:toggle"))
     GlobalShortcut {
         appid: "poe2-foundry"
         name: "toggle"
         description: "Abrir/cerrar la ventana de economía"
-        onPressed: State.setEconomyOpen(!State.isEconomyOpen())
+        onPressed: {
+            if (!shell.gameRunning) return
+            State.setEconomyOpen(!State.isEconomyOpen())
+        }
     }
 
     // Ventanas: siempre cargadas (tienen atajos globales) pero ocultas hasta usarse.
