@@ -42,8 +42,8 @@ PanelWindow {
     property var    _zoneMandatory: ({})
 
     readonly property var _actOrder: [
-        "Act 1", "Act 2", "Act 3", "Act 4",
-        "Interludio 1", "Interludio 2", "Interludio 3", "Endgame"
+        "Act 1", "Act 2", "Act 3", "Act 4", "Act 5", "Act 6",
+        "Endgame"
     ]
     readonly property var _kindColor: ({
         "skill":   "#7adde0",
@@ -149,11 +149,7 @@ PanelWindow {
             if (!running) {
                 root._homeDir = homeOut.text.trim()
                 var base = root._homeDir + "/.config/quickshell/poe2"
-                loadDbProc.command = ["sh", "-c",
-                    "F=\"" + base + "/.cache/leveling.json\"; " +
-                    "if [ ! -f \"$F\" ]; then " +
-                    "  /usr/bin/python3 \"" + base + "/scripts/fetch-leveling.py\" >&2; " +
-                    "fi; cat \"$F\""]
+                loadDbProc.command = ["sh", base + "/scripts/ensure-cache.sh", "leveling"]
                 loadDbProc.running = true
                 posLoadProc.command = ["sh", "-c",
                     "cat \"" + base + "/.saved-pos-rewards\" 2>/dev/null"]

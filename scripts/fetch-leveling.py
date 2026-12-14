@@ -60,15 +60,29 @@ def main():
     guide = json.loads(guide_raw)
 
     # Build id → metadata map. areas is a list of sections, each section is
-    # a list of area entries. Sections map to the 0.5 campaign structure:
-    # 4 acts (g1–g4) + 3 interludes (p1–p3) + endgame.
-    act_names = ["Act 1", "Act 2", "Act 3", "Act 4",
-                 "Interludio 1", "Interludio 2", "Interludio 3", "Endgame"]
+    # a list of area entries. The act label is derived from the section's
+    # first area id instead of its position, so the mapping survives
+    # campaign restructures (0.5: 4 acts + 3 interludes; 1.0: 6 acts, no
+    # interludes):  g<N>_… → "Act N",  p<N>_… → "Interludio N",
+    # g_endgame… → "Endgame".
+    def act_label(sect, sect_idx):
+        first = ""
+        for entry in sect:
+            if isinstance(entry, dict) and entry.get("id"):
+                first = entry["id"]
+                break
+        if first.startswith("g_endgame"):
+            return "Endgame"
+        m = re.match(r"^([gp])(\d+)_", first)
+        if m:
+            return ("Act " if m.group(1) == "g" else "Interludio ") + m.group(2)
+        return f"Section {sect_idx + 1}"
+
     id_to_meta = {}
     for sect_idx, sect in enumerate(areas):
-        act = act_names[sect_idx] if sect_idx < len(act_names) else f"Section {sect_idx + 1}"
         if not isinstance(sect, list):
             continue
+        act = act_label(sect, sect_idx)
         for entry in sect:
             aid  = entry.get("id")
             name = entry.get("name") or ""
@@ -87,7 +101,7 @@ def main():
     # instructions run — i.e. the destination of the previous group's last
     # `enter`. Each section starts at that section's first area, derived
     # from the matching areas section (robust against id changes between
-    # versions, e.g. g4_town / p1_town in 0.5).
+    # versions, e.g. g4_town / p1_town in 0.5, g6_town in 1.0).
     enter_re   = re.compile(r"areaid([a-zA-Z0-9_]+)")
     sect_first = []
     for sect in areas:

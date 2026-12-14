@@ -12,9 +12,9 @@ Overlay de escritorio para **Path of Exile 2** construido con **Quickshell** (QM
 - **Currency Tracker** — Widget siempre visible con el valor actualizado de las divisas principales (Divine, Exalted, Annulment, Vaal). Incluye **alertas de precio** configurables: recibe un aviso visual cuando una divisa sube o baja del umbral que definas. Arrastrable a cualquier posición.
 - **Session Tracker** — Widget de sesión con cronómetro, contador de muertes (detectado automáticamente desde el log del juego) y zona actual. Arrastrable y colapsable. Reseteable con un clic.
 - **Notas de Build** — Panel lateral con editor Markdown para apuntar skills, items clave y pasivas de tu build.
-- **Economy Window** — Tabla completa de divisa con popup de tasas cruzadas al pasar el ratón. Selección de categoría lateral. Ventana redimensionable arrastrando los bordes (tamaño persistente entre sesiones).
-- **Opciones de liga** — Cambia al vuelo entre ligas (Runes of Aldur, HC, Standard, Hardcore…) sin reiniciar. Controla la visibilidad de los widgets desde la pestaña Opciones.
-- **Crafting Cheat Sheet** — Panel de referencia rápida con todos los orbes, essences, omens, catalysts y el crafteo rúnico de Runes of Aldur. Incluye descripción, a qué se aplica y tips de uso para cada uno.
+- **Economy Window** — Tabla completa de divisa con popup de tasas cruzadas al pasar el ratón. Selección de categoría lateral con las 15 categorías de poe.ninja (incluidas Forgemarks, Abyssal Bones, Lineage Gems y Verisium). Ventana redimensionable arrastrando los bordes (tamaño persistente entre sesiones).
+- **Opciones de liga** — Cambia al vuelo entre ligas (Conquerors of Wraeclast, HC, Standard, Hardcore…) sin reiniciar. Controla la visibilidad de los widgets desde la pestaña Opciones.
+- **Crafting Cheat Sheet** — Panel de referencia rápida con todos los orbes, essences, omens, catalysts, Runeforging y el Reforging Bench (Forgemarks y Bloodvials) de Conquerors of Wraeclast. Incluye descripción, a qué se aplica y tips de uso para cada uno.
 - **Instalador NeverSink** — Descarga e instala directamente los filtros NeverSink para PoE2 desde GitHub. Detecta automáticamente la carpeta del juego, muestra la versión instalada y avisa cuando hay actualizaciones.
 
 ---
@@ -78,7 +78,7 @@ Accesible desde el icono **📘** del widget Currency Tracker. Pegas una URL del
 - Hover sobre cualquier nodo → tooltip con nombre, stats y tipo (Notable / Keystone / Jewel Socket / Mastery)
 - Cambiar entre variantes de la build (tabs superiores) reencuadra automáticamente al camino de esa variante
 
-También hay un **🌲 visor standalone** del árbol (icono al lado de 📘 en el Currency Tracker) — explorador del árbol entero sin allocations, con selector de clase y ascendancy para ver cualquier combinación de la 8 clases × ascendancies.
+También hay un **🌲 visor standalone** del árbol (icono al lado de 📘 en el Currency Tracker) — explorador del árbol entero sin allocations, con selector de clase y ascendancy para ver cualquier combinación de las 10 clases × ascendancies (Duelist y Shadow incluidas desde la 1.0).
 
 ---
 
@@ -152,10 +152,11 @@ Accesible desde la pestaña **📖 Crafting** en la ventana de economía. La sub
 - **Cambio de rareza** — Transmutation, Augmentation, Regal, Alchemy, Chance
 - **Modificación de mods** — Chaos Orb *(⚠ en PoE2 solo cambia 1 mod)*, Exalted, Annulment, Divine, Fracturing, Hinekora's Lock
 - **Essences, Omens (Ritual), Catalysts (Breach)**
-- **Corrupción y Vaal** — Vaal Orb, Vaal Cultivation Orb
+- **Corrupción y Vaal** — Vaal Orb, Vaal Cultivation Orb, Architect's Orb, Vaal Siphoner, Orbs of Sacrifice, Crystallised Corruption, Ancient Infuser
 - **Desecramiento (Abyss)** — Collarbone, Jawbone, Rib, Cranium, Vertebrae
 - **Sockets de gema** — Artificer's Orb, Jeweller's Orbs
-- **Runes of Aldur (0.5)** — crafteo rúnico: Remnant, Verisium/Runeforging, Ancient Runes, Runic Ward Runes, runas de Augment/meta-crafting, Aldur's Legacy
+- **Runeforging y Runas** — Verisium/Runeforging, Ancient Runes, Runic Ward Runes, runas de Augment/meta-crafting, Aldur's Legacy (Socket-Bound en 1.0)
+- **Conquerors of Wraeclast (1.0)** — Reforging Bench: Forgemarks por slot y tier, Forgemarks de mejora y Bloodvials
 - **Soul Cores** — Trial of Chaos, Core Destabiliser → Ancient Soul Core, Orb of Extraction
 
 ---
@@ -164,7 +165,7 @@ Accesible desde la pestaña **📖 Crafting** en la ventana de economía. La sub
 
 <p align="center">
   <img src="screenshots/crafting-guides.png" alt="Guías de Crafting — listado" width="680">
-  <br><em>Sub-pestaña Guías — 28 guías con buscador y filtros por categoría</em>
+  <br><em>Sub-pestaña Guías — 29 guías con buscador y filtros por categoría</em>
 </p>
 
 <p align="center">
@@ -172,13 +173,14 @@ Accesible desde la pestaña **📖 Crafting** en la ventana de economía. La sub
   <br><em>Vista expandida de una guía — pasos numerados, materiales necesarios y tips</em>
 </p>
 
-> ⚠️ **Aviso sobre las guías de crafting y ejemplos:** El contenido de las guías está generado en base a las mecánicas conocidas de PoE2 hasta **Runes of Aldur (0.5)**. Algunos valores numéricos exactos, nombres de mods o builds meta pueden estar ligeramente desactualizados respecto a los últimos patches y balance changes. **La base conceptual del crafteo (prefijos/sufijos, tiers, Essences, Catalysts, Exalted, Chaos, Divine, Corruption…) sigue siendo la misma** y las guías son una referencia válida para entender el sistema. Para valores exactos y mods actuales consulta siempre [poe2db.tw](https://poe2db.tw).
+> ⚠️ **Aviso sobre las guías de crafting y ejemplos:** El contenido de las guías está generado en base a las mecánicas conocidas de PoE2 hasta la **1.0 (Conquerors of Wraeclast)**. Algunos valores numéricos exactos, nombres de mods o builds meta pueden estar ligeramente desactualizados respecto a los últimos patches y balance changes. **La base conceptual del crafteo (prefijos/sufijos, tiers, Essences, Catalysts, Exalted, Chaos, Divine, Corruption…) sigue siendo la misma** y las guías son una referencia válida para entender el sistema. Para valores exactos y mods actuales consulta siempre [poe2db.tw](https://poe2db.tw).
 
-La sub-pestaña **Guías** incluye 28 guías de crafting organizadas en dos grupos:
+La sub-pestaña **Guías** incluye 29 guías de crafting organizadas en dos grupos:
 
 - **Guías** — fundamentos, mecánicas avanzadas y referencia rápida:
   - Cómo leer un ítem: Tiers, Prefijos y Sufijos
   - Fracturing Orb: cuándo y cómo usarla
+  - Reforging Bench: Forgemarks y Bloodvials (1.0)
   - Tabla de Essences por slot
   - Recombinator: estrategia y riesgos
   - Corrupción por slot (qué buscar en cada pieza)

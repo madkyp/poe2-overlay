@@ -111,7 +111,7 @@ PanelWindow {
         return v.toFixed(3) + " c"
     }
 
-    property string selectedLeague:  "Runes of Aldur"
+    property string selectedLeague:  "Conquerors of Wraeclast"
     property var    availableLeagues: []
     property bool   leaguesFetched:  false
     property var    categoryIcons:   ({})
@@ -131,17 +131,21 @@ PanelWindow {
         (_homeDir + "/.steam/steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/My Documents/My Games/Path of Exile 2")
 
     readonly property var categories: [
-        { label: "Currency",   type: "Currency"   },
-        { label: "Fragments",  type: "Fragments"  },
-        { label: "Essences",   type: "Essences"   },
-        { label: "Soul Cores", type: "SoulCores"  },
-        { label: "Uncut Gems", type: "UncutGems"  },
-        { label: "Idols",      type: "Idols"      },
-        { label: "Runes",      type: "Runes"      },
-        { label: "Omens",      type: "Ritual"     },
-        { label: "Expedition", type: "Expedition" },
-        { label: "Catalysts",  type: "Breach"     },
-        { label: "Delirium",   type: "Delirium"   },
+        { label: "Currency",       type: "Currency"           },
+        { label: "Fragments",      type: "Fragments"          },
+        { label: "Forgemarks",     type: "Forgemarks"         },
+        { label: "Abyssal Bones",  type: "Abyss"              },
+        { label: "Essences",       type: "Essences"           },
+        { label: "Soul Cores",     type: "SoulCores"          },
+        { label: "Uncut Gems",     type: "UncutGems"          },
+        { label: "Lineage Gems",   type: "LineageSupportGems" },
+        { label: "Idols",          type: "Idols"              },
+        { label: "Runes",          type: "Runes"              },
+        { label: "Verisium",       type: "Verisium"           },
+        { label: "Omens",          type: "Ritual"             },
+        { label: "Expedition",     type: "Expedition"         },
+        { label: "Catalysts",      type: "Breach"             },
+        { label: "Delirium",       type: "Delirium"           },
         { label: "⚙ Options",  type: "__options__" }
     ]
 
@@ -207,7 +211,7 @@ PanelWindow {
             if (!running) {
                 root._homeDir = homeOut.text.trim()
                 leagueReadProc.command = ["sh", "-c",
-                    "cat \"" + root._homeDir + "/.config/quickshell/poe2/.saved-league\" 2>/dev/null || printf 'Runes of Aldur'"]
+                    "cat \"" + root._homeDir + "/.config/quickshell/poe2/.saved-league\" 2>/dev/null || printf 'Conquerors of Wraeclast'"]
                 leagueReadProc.running = true
                 versionCheckProc.command = ["sh", "-c",
                     "cat \"" + root.effectiveInstallPath + "/.neversink-version\" 2>/dev/null"]
@@ -440,63 +444,72 @@ PanelWindow {
                     color: "#111820"
 
                     // Category tabs (all except Options)
-                    Column {
-                        id: sidebarCol
-                        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 6 }
-                        spacing: 1
+                    // Scrollable: 15 categories since 1.0 don't fit the default height
+                    Flickable {
+                        id: sidebarFlick
+                        anchors { top: parent.top; left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 84 }
+                        contentHeight: sidebarCol.height + 12
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
 
-                        Repeater {
-                            model: root.categories.filter(function(c) { return c.type !== "__options__" })
-                            delegate: Rectangle {
-                                id: catRow
-                                property var cat: modelData
-                                width: sidebarCol.width
-                                height: 34
-                                color: cat.type === root.activeCategory ? "#1e3a50" : "transparent"
-                                radius: 4
+                        Column {
+                            id: sidebarCol
+                            y: 6; width: sidebarFlick.width
+                            spacing: 1
 
-                                // Active bar
-                                Rectangle {
-                                    visible: cat.type === root.activeCategory
-                                    width: 3; height: parent.height * 0.6; radius: 2
-                                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                    color: "#4fc3a0"
-                                }
+                            Repeater {
+                                model: root.categories.filter(function(c) { return c.type !== "__options__" })
+                                delegate: Rectangle {
+                                    id: catRow
+                                    property var cat: modelData
+                                    width: sidebarCol.width
+                                    height: 34
+                                    color: cat.type === root.activeCategory ? "#1e3a50" : "transparent"
+                                    radius: 4
 
-                                // Icon + label
-                                RowLayout {
-                                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 8; rightMargin: 6 }
-                                    spacing: 6
-
-                                    Image {
-                                        Layout.preferredWidth: 24
-                                        Layout.preferredHeight: 24
-                                        sourceSize.width: 24; sourceSize.height: 24
-                                        source: root.categoryIcons[cat.type] || ""
-                                        fillMode: Image.PreserveAspectFit
-                                        smooth: true
+                                    // Active bar
+                                    Rectangle {
+                                        visible: cat.type === root.activeCategory
+                                        width: 3; height: parent.height * 0.6; radius: 2
+                                        anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                                        color: "#4fc3a0"
                                     }
 
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: cat.label
-                                        color: cat.type === root.activeCategory ? "#4fc3a0" : "#6a8aaa"
-                                        font.pixelSize: 12
-                                        font.bold: cat.type === root.activeCategory
-                                        elide: Text.ElideRight
-                                    }
-                                }
+                                    // Icon + label
+                                    RowLayout {
+                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 8; rightMargin: 6 }
+                                        spacing: 6
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onEntered: catRow.color = cat.type === root.activeCategory ? "#1e3a50" : "#182838"
-                                    onExited:  catRow.color = cat.type === root.activeCategory ? "#1e3a50" : "transparent"
-                                    onClicked: {
-                                        if (cat.type !== root.activeCategory) {
-                                            root.activeCategory = cat.type
-                                            root.startFetch(true)
+                                        Image {
+                                            Layout.preferredWidth: 24
+                                            Layout.preferredHeight: 24
+                                            sourceSize.width: 24; sourceSize.height: 24
+                                            source: root.categoryIcons[cat.type] || ""
+                                            fillMode: Image.PreserveAspectFit
+                                            smooth: true
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: cat.label
+                                            color: cat.type === root.activeCategory ? "#4fc3a0" : "#6a8aaa"
+                                            font.pixelSize: 12
+                                            font.bold: cat.type === root.activeCategory
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onEntered: catRow.color = cat.type === root.activeCategory ? "#1e3a50" : "#182838"
+                                        onExited:  catRow.color = cat.type === root.activeCategory ? "#1e3a50" : "transparent"
+                                        onClicked: {
+                                            if (cat.type !== root.activeCategory) {
+                                                root.activeCategory = cat.type
+                                                root.startFetch(true)
+                                            }
                                         }
                                     }
                                 }

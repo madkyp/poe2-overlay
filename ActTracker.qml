@@ -62,12 +62,8 @@ PanelWindow {
                     "\"" + root._homeDir + "/.steam/steam\" " +
                     "-name 'Client.txt' -path '*/Path of Exile 2/*' 2>/dev/null | head -1"]
                 findLogProc.running = true
-                loadDbProc.command = ["sh", "-c",
-                    "F=\"" + root._homeDir + "/.config/quickshell/poe2/.cache/leveling.json\"; " +
-                    "if [ ! -f \"$F\" ]; then " +
-                    "  /usr/bin/python3 \"" + root._homeDir +
-                    "/.config/quickshell/poe2/scripts/fetch-leveling.py\" >&2; " +
-                    "fi; cat \"$F\""]
+                loadDbProc.command = ["sh",
+                    root._homeDir + "/.config/quickshell/poe2/scripts/ensure-cache.sh", "leveling"]
                 loadDbProc.running = true
                 posLoadProc.command = ["sh", "-c",
                     "cat \"" + root._homeDir + "/.config/quickshell/poe2/.saved-pos-acttracker\" 2>/dev/null"]

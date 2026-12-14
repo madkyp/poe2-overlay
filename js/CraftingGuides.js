@@ -405,7 +405,7 @@ var GUIDES = [
                 content: "Al corromper con Vaal Orb, uno de los resultados posibles es añadir un implicit corrupto al item (además de otros resultados: sin cambio, modificar un mod existente, o añadir un socket). Los implicits corruptos son únicos y no pueden conseguirse de ninguna otra forma. Cada tipo de item tiene su propio pool de implicits posibles.",
                 steps: [],
                 tips: [
-                    "⚠ En 0.5 (Runes of Aldur) el Omen of Corruption ya NO se obtiene — la corrupción es RNG puro, no puedes forzar el implicit",
+                    "⚠ Desde 0.5 el Omen of Corruption ya NO se obtiene — la corrupción es RNG puro, no puedes forzar el implicit",
                     "Hinekora's Lock previsualiza el resultado de la Vaal Orb — úsalo en items valiosos para no corromper a ciegas",
                     "El resultado de corrupción que rerollea valores numéricos ahora MULTIPLICA cada mod según su valor actual (antes era totalmente aleatorio)"
                 ]
@@ -430,7 +430,7 @@ var GUIDES = [
             },
             {
                 heading: "Cuándo corromper para implicits",
-                content: "Solo merece la pena cuando el item base ya es casi perfecto y aceptas el riesgo: la corrupción puede no añadir nada (o bloquear el item) y es irreversible. En 0.5 ya no existe el Omen of Corruption, así que no hay forma de garantizar el implicit — es RNG. Previsualiza con Hinekora's Lock antes de tirar.",
+                content: "Solo merece la pena cuando el item base ya es casi perfecto y aceptas el riesgo: la corrupción puede no añadir nada (o bloquear el item) y es irreversible. Desde 0.5 ya no existe el Omen of Corruption, así que no hay forma de garantizar el implicit — es RNG. Previsualiza con Hinekora's Lock antes de tirar.",
                 steps: [],
                 tips: [
                     "Comprar items ya corrompidos con el implicit que buscas en el trade suele ser más barato que intentar conseguirlo tú mismo",
@@ -484,6 +484,40 @@ var GUIDES = [
                     "Un item 'bueno pero no perfecto' con el que farmeas más currency para craftear el perfecto es siempre mejor que quedarte sin resources",
                     "Desenchanta (Salvage) todo el gear que no uses — los shards de currency suman con el tiempo"
                 ]
+            }
+        ]
+    },
+    {
+        id: "reforging_bench",
+        title: "Reforging Bench: Forgemarks y Bloodvials (1.0)",
+        category: "Mecánicas",
+        categoryColor: "#b04040",
+        difficulty: "Intermediate",
+        summary: "El crafteo de la liga Conquerors of Wraeclast: marca mods y reforjalos en mods Fractured que ya no se pueden tocar.",
+        sections: [
+            {
+                heading: "Cómo funciona",
+                content: "Los materiales de Forgemark salen sobre todo de los tesoros de los castillos de la liga. Clic derecho sobre un item Rare para marcar como 'Forgemarked' el modificador que elijas (varios materiales marcan varios mods). En el Reforging Bench los mods marcados se cambian por modificadores aleatorios que quedan Fractured: bloqueados aunque después sigas crafteando con Chaos, Annulment, etc.",
+                steps: [],
+                tips: ["Un item ya reforjado no se puede volver a reforjar", "Es la forma de 'fijar' una base antes de gastar currency cara en el resto de mods"]
+            },
+            {
+                heading: "Materiales por slot y tier",
+                content: "Iron → arma o carcaj · Hide → armadura o cinturón · Gold → amuleto o anillo. Tier básico: Crimson Iron / Scarlet Hide / Vermilion Gold (solo hasta item level 64). Greater (caen desde nivel 65): Sanguine Iron / Incurable Hide / Auric Gold, más Raw Bloodstone para joyas. Perfect (caen desde nivel 75): Sovereign Iron / Undying Hide / Eternal Gold.",
+                steps: [],
+                tips: ["Separa tus bases Rare buenas de item level 65+ — los materiales básicos no sirven en ellas", "Los precios de todos están en la categoría Forgemarks de Economía"]
+            },
+            {
+                heading: "Forgemarks de mejora",
+                content: "Crimson Copper (arma/carcaj), Crimson Leather (armadura/cinturón) y Crimson Silver (amuleto/anillo) no cambian el mod marcado: suben su tier en el Reforging Bench.",
+                steps: [],
+                tips: ["Úsalos cuando el mod ya es el que quieres pero en un tier bajo"]
+            },
+            {
+                heading: "Bloodvials",
+                content: "Ponen un Bloodmark en un sufijo que elijas: al reforjar, el item puede sacar modificadores de la reserva del linaje. Komaki → arma, Eldra → armadura, Rithva → amuleto/anillo, Sevira → amuleto/cinturón. Pensados para mods de nivel alto (65+) y salen de los encuentros de endgame de la liga.",
+                steps: [],
+                tips: ["Son el material caro de la liga: guárdalos para bases de endgame"]
             }
         ]
     },
@@ -1059,7 +1093,7 @@ var GUIDES = [
                 heading: "What Corruption Does",
                 content: "Applies a random effect to the item — stats can go up, down, or the item may simply become locked with no change. Once corrupted, the item cannot be modified further by any standard crafting currency.",
                 steps: [],
-                tips: ["Always corrupt as the very last crafting step", "⚠ Omen of Corruption was removed in 0.5 (Runes of Aldur) — corruption can no longer be steered, it's pure RNG", "Use Hinekora's Lock to preview the result before committing the Vaal Orb"]
+                tips: ["Always corrupt as the very last crafting step", "⚠ Omen of Corruption was removed in 0.5 — corruption can no longer be steered, it's pure RNG", "Use Hinekora's Lock to preview the result before committing the Vaal Orb"]
             },
             {
                 heading: "How to Corrupt",
@@ -1069,7 +1103,7 @@ var GUIDES = [
             },
             {
                 heading: "Manipulating corrupted items",
-                content: "Vaal Cultivation Orb can further alter already-corrupted Uniques: it replaces up to 2 mods on corrupted Uniques, or converts a normal Unique into a corrupted variant of the same item class. In 0.5 its outcome values were reduced on certain specific Uniques.",
+                content: "Vaal Cultivation Orb can further alter already-corrupted Uniques: it replaces up to 2 mods on corrupted Uniques, or converts a normal Unique into a corrupted variant of the same item class.",
                 steps: [],
                 tips: ["Corrupted items can't be touched by standard currency — Vaal Cultivation Orb is one of the few exceptions, and only on Uniques"]
             }
@@ -1097,7 +1131,7 @@ var GUIDES = [
             },
             {
                 heading: "Locations",
-                content: "Available at all major encampments: Clearfell Encampment (Act 1), The Ardura Caravan (Act 2), Ziggurat Encampment (Act 3), Kingsmarch (Act 4), and all Interlude Act towns and Hideouts.",
+                content: "Available at all major encampments: Clearfell Encampment (Act 1), The Ardura Caravan (Act 2), Ziggurat Encampment (Act 3), Kingsmarch (Act 4) and Hideouts. (1.0 removed the Interludes and their towns.)",
                 steps: [],
                 tips: []
             }
@@ -1153,9 +1187,9 @@ var GUIDES = [
             },
             {
                 heading: "Runes",
-                content: "Standard Runes come in 4 tiers — Lesser, Normal, Greater, Perfect — across categories: Elemental (Desert/Glacial/Storm — elemental damage or resistance), Attribute (Robust/Adept/Resolve — Str/Dex/Int), Resource (Body/Mind/Rebirth/Inspiration — leech and recovery), Utility (Iron/Stone/Vision/Tempered — damage scaling and defence). 0.5 (Runes of Aldur) added: Ancient Runes (special weapon-specific effects), Runic Ward runes (Ward/Charging/Warding, tied to the new Runic Ward defence) and Augment/meta-crafting runes that add a whole new modifier line instead of a fixed bonus (e.g. Uhtred's Sidereus on Boots grants Chronomancy modifiers).",
+                content: "Standard Runes come in 4 tiers — Lesser, Normal, Greater, Perfect — across categories: Elemental (Desert/Glacial/Storm — elemental damage or resistance), Attribute (Robust/Adept/Resolve — Str/Dex/Int), Resource (Body/Mind/Rebirth/Inspiration — leech and recovery), Utility (Iron/Stone/Vision/Tempered — damage scaling and defence). Since 0.5 there are also: Ancient Runes (special weapon-specific effects), Runic Ward runes (Ward/Charging/Warding, tied to the new Runic Ward defence) and Augment/meta-crafting runes that add a whole new modifier line instead of a fixed bonus (e.g. Uhtred's Sidereus on Boots grants Chronomancy modifiers).",
                 steps: [],
-                tips: ["Match rune tier to your character level — Greater/Perfect runes are an endgame investment", "Aldur's Legacy destroys a Kalguuran or Ezomyte Unique to forge a rune that inherits part of its modifiers (named variants like Passion/Breath/Ire of Aldur)"]
+                tips: ["Match rune tier to your character level — Greater/Perfect runes are an endgame investment", "Aldur's Legacy destroys a Kalguuran or Ezomyte Unique to forge a rune that inherits part of its modifiers (named variants like Passion/Breath/Ire of Aldur). 1.0 added 7 new Legacy runes and made them Socket-Bound: they can't go back into the Unique they came from"]
             },
             {
                 heading: "Soul Cores",

@@ -205,12 +205,8 @@ PanelWindow {
     function _ensureTree() {
         if (_treeData || _treeLoading || _homeDir === "") return
         _treeLoading = true
-        treeFetchProc.command = ["sh", "-c",
-            "F=\"" + _homeDir + "/.config/quickshell/poe2/.cache/tree.json\"; " +
-            "if [ ! -f \"$F\" ]; then " +
-            "  /usr/bin/python3 \"" + _homeDir + "/.config/quickshell/poe2/scripts/fetch-tree.py\" >&2 || exit 1; " +
-            "fi; " +
-            "cat \"$F\""]
+        treeFetchProc.command = ["sh",
+            _homeDir + "/.config/quickshell/poe2/scripts/ensure-cache.sh", "tree"]
         treeFetchProc.running = true
     }
 
