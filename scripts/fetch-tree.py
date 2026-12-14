@@ -158,6 +158,9 @@ def convert(data, tag):
             "isMastery":      n.get("isMastery"),
             "ascendancyName": asc_name,
             "classStartIndex": n.get("classStartIndex"),
+            # Connections the game itself doesn't draw (e.g. some notable
+            # pairs in 1.0); the QML canvases skip them.
+            "hideConnection": bool(n.get("hideConnection")),
         }
 
     # ── Classes table: same shape as before (id → { name, ascendancies })

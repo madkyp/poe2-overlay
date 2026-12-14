@@ -13,6 +13,9 @@
 # If the refresh fails (offline, GitHub down) the old file is still served.
 
 SEASON="1.0"
+# Bump when fetch-*.py changes the shape of what it writes (r2: tree nodes
+# carry hideConnection).
+DATA_REV="r2"
 MAX_AGE_DAYS=7
 
 BASE="$HOME/.config/quickshell/poe2"
@@ -34,7 +37,7 @@ command -v flock >/dev/null 2>&1 && flock 9
 need=0
 if [ ! -s "$FILE" ]; then
     need=1
-elif [ "$(cat "$STAMP" 2>/dev/null)" != "$SEASON" ]; then
+elif [ "$(cat "$STAMP" 2>/dev/null)" != "$SEASON/$DATA_REV" ]; then
     need=1
 elif [ -n "$(find "$FILE" -mtime +"$MAX_AGE_DAYS" 2>/dev/null)" ]; then
     need=1
@@ -42,7 +45,7 @@ fi
 
 if [ "$need" = 1 ]; then
     if /usr/bin/python3 "$FETCH" >&2; then
-        printf '%s' "$SEASON" > "$STAMP"
+        printf '%s' "$SEASON/$DATA_REV" > "$STAMP"
     else
         echo "ensure-cache: refresh of $1 failed, using the existing file" >&2
     fi

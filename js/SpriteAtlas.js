@@ -74,3 +74,39 @@ function iconRect(skillsData, kind, iconPath, active) {
     var key = iconKey(kind, iconPath, active)
     return frame(skillsData, key)
 }
+
+// GGG's export wraps keywords in link markup: "[Hit|Hits]", "[Evasion]".
+// Show only the visible text: "[Key|Text]" -> "Text", "[Text]" -> "Text".
+function statText(s) {
+    if (!s) return ""
+    return String(s)
+        .replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2")
+        .replace(/\[([^\]]*)\]/g, "$1")
+}
+
+// Draw one tree connection into the current path. Two nodes on the same
+// orbit of the same group are joined in-game by an arc of that orbit
+// circle, not a straight chord; straight lines there make every cluster
+// look deformed. Position objects may carry grp/orb (group id, orbit) and
+// gx/gy (group centre, in the same coordinate space as x/y).
+function edge(ctx, pa, pb, s, ox, oy) {
+    var ax = pa.x * s + ox, ay = pa.y * s + oy
+    var bx = pb.x * s + ox, by = pb.y * s + oy
+    if (pa.grp !== undefined && pa.grp === pb.grp && pa.orb === pb.orb &&
+        pa.orb > 0 && pa.gx !== undefined && pa.gy !== undefined) {
+        var cx = pa.gx * s + ox, cy = pa.gy * s + oy
+        var r = Math.sqrt((ax - cx) * (ax - cx) + (ay - cy) * (ay - cy))
+        if (r > 0.5) {
+            var a1 = Math.atan2(ay - cy, ax - cx)
+            var a2 = Math.atan2(by - cy, bx - cx)
+            var d = a2 - a1
+            while (d >  Math.PI) d -= 2 * Math.PI
+            while (d < -Math.PI) d += 2 * Math.PI
+            ctx.moveTo(ax, ay)
+            ctx.arc(cx, cy, r, a1, a1 + d, d < 0)
+            return
+        }
+    }
+    ctx.moveTo(ax, ay)
+    ctx.lineTo(bx, by)
+}

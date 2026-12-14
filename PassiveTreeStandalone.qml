@@ -438,8 +438,8 @@ PanelWindow {
                             var key = parseInt(nid) < parseInt(oid) ? nid+"_"+oid : oid+"_"+nid
                             if (drawn[key]) continue
                             drawn[key] = true
-                            ctx.moveTo(pa.x * s + ox, pa.y * s + oy)
-                            ctx.lineTo(pb.x * s + ox, pb.y * s + oy)
+                            if (n.hideConnection || (nOther && nOther.hideConnection)) continue
+                            SpriteAtlas.edge(ctx, pa, pb, s, ox, oy)
                         }
                     }
                     ctx.stroke()
@@ -510,16 +510,20 @@ PanelWindow {
                                    n.isNotable  ? "notable"  :
                                    n.isJewelSocket ? "jewel" :
                                    n.isMastery ? "mastery" : "normal"
+                        var gc = groups[String(n.group)]
+                        var gx = gc ? gc.x : undefined, gy = gc ? gc.y : undefined
                         if (ascName === "") {
                             out[nid] = { x: rx, y: ry,
                                          icon: root._iconUrl(n.icon),
                                          iconPath: n.icon || "",
-                                         kind: kind, asc: "" }
+                                         kind: kind, asc: "",
+                                         grp: n.group, orb: n.orbit || 0, gx: gx, gy: gy }
                         } else {
                             ascNatural.push({ nid: nid, rx: rx, ry: ry,
                                               icon: root._iconUrl(n.icon),
                                               iconPath: n.icon || "",
-                                              kind: kind, asc: ascName })
+                                              kind: kind, asc: ascName,
+                                              grp: n.group, orb: n.orbit || 0, gx: gx, gy: gy })
                         }
                     }
 
@@ -557,7 +561,10 @@ PanelWindow {
                                 icon: ap.icon,
                                 iconPath: ap.iconPath,
                                 kind: ap.kind,
-                                asc:  ap.asc
+                                asc:  ap.asc,
+                                grp:  ap.grp, orb: ap.orb,
+                                gx:   ap.gx === undefined ? undefined : (ap.gx - cx) * ascZoom + ascOffsetX,
+                                gy:   ap.gy === undefined ? undefined : (ap.gy - cy) * ascZoom + ascOffsetY
                             }
                         }
                     }
@@ -760,8 +767,8 @@ PanelWindow {
                             var key = parseInt(nid) < parseInt(oid) ? nid+"_"+oid : oid+"_"+nid
                             if (drawn[key]) continue
                             drawn[key] = true
-                            ctx.moveTo(pa.x * s + ox, pa.y * s + oy)
-                            ctx.lineTo(pb.x * s + ox, pb.y * s + oy)
+                            if (n.hideConnection || (nOther && nOther.hideConnection)) continue
+                            SpriteAtlas.edge(ctx, pa, pb, s, ox, oy)
                         }
                     }
                     ctx.stroke()
@@ -780,10 +787,13 @@ PanelWindow {
                 Repeater {
                     model: nodesView.ascPosList
                     Item {
-                        property real baseSize: modelData.kind === "keystone" ? 220
-                                              : modelData.kind === "notable"  ? 180
-                                              : modelData.kind === "jewel"    ? 160
-                                              : 120
+                        // Ascendancy nodes sit ~150 units apart once the
+                        // cluster is fitted into the portrait (Invoker,
+                        // Amazon…): bigger icons overlapped each other.
+                        property real baseSize: modelData.kind === "keystone" ? 150
+                                              : modelData.kind === "notable"  ? 125
+                                              : modelData.kind === "jewel"    ? 110
+                                              : 85
                         property real renderSize: Math.max(12, baseSize * root.scale)
                         width:  renderSize
                         height: renderSize
@@ -916,7 +926,7 @@ PanelWindow {
                         Repeater {
                             model: tip.n && tip.n.stats ? tip.n.stats : []
                             Text {
-                                text: modelData
+                                text: SpriteAtlas.statText(modelData)
                                 color: "#9aa8b8"; font.pixelSize: 10
                                 wrapMode: Text.WordWrap
                                 Layout.maximumWidth: 320

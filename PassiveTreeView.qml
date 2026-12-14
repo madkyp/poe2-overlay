@@ -151,14 +151,18 @@ Rectangle {
                        n.isNotable  ? "notable"  :
                        n.isJewelSocket ? "jewel" :
                        n.isMastery ? "mastery" : "normal"
+            var gc = groups[String(n.group)]
+            var gx = gc ? gc.x : undefined, gy = gc ? gc.y : undefined
             if (ascName === "") {
                 out[nid] = { id: nid, x: rx, y: ry,
                              icon: _iconUrl(n.icon), iconPath: n.icon || "",
-                             k: kind, a: "" }
+                             k: kind, a: "",
+                             grp: n.group, orb: n.orbit || 0, gx: gx, gy: gy }
             } else {
                 ascNatural.push({ nid: nid, rx: rx, ry: ry,
                                   icon: _iconUrl(n.icon), iconPath: n.icon || "",
-                                  k: kind, a: ascName })
+                                  k: kind, a: ascName,
+                                  grp: n.group, orb: n.orbit || 0, gx: gx, gy: gy })
             }
         }
 
@@ -191,7 +195,10 @@ Rectangle {
                     id: ap.nid,
                     x:  (ap.rx - cx) * ascZoom + ascOffsetX,
                     y:  (ap.ry - cy) * ascZoom + ascOffsetY,
-                    icon: ap.icon, iconPath: ap.iconPath, k: ap.k, a: ap.a
+                    icon: ap.icon, iconPath: ap.iconPath, k: ap.k, a: ap.a,
+                    grp: ap.grp, orb: ap.orb,
+                    gx: ap.gx === undefined ? undefined : (ap.gx - cx) * ascZoom + ascOffsetX,
+                    gy: ap.gy === undefined ? undefined : (ap.gy - cy) * ascZoom + ascOffsetY
                 }
             }
         }
@@ -290,9 +297,9 @@ Rectangle {
                     var key = parseInt(nid) < parseInt(oid) ? nid+"_"+oid : oid+"_"+nid
                     if (drawn[key]) continue
                     drawn[key] = true
+                    if (n.hideConnection || (nOther && nOther.hideConnection)) continue
                     if (alloc[nid] && alloc[oid]) { allocEdges.push([pa, pb]); continue }
-                    ctx.moveTo(pa.x * s + ox, pa.y * s + oy)
-                    ctx.lineTo(pb.x * s + ox, pb.y * s + oy)
+                    SpriteAtlas.edge(ctx, pa, pb, s, ox, oy)
                 }
             }
             ctx.stroke()
@@ -304,8 +311,7 @@ Rectangle {
             ctx.beginPath()
             for (var e = 0; e < allocEdges.length; e++) {
                 var ea = allocEdges[e][0], eb = allocEdges[e][1]
-                ctx.moveTo(ea.x * s + ox, ea.y * s + oy)
-                ctx.lineTo(eb.x * s + ox, eb.y * s + oy)
+                SpriteAtlas.edge(ctx, ea, eb, s, ox, oy)
             }
             ctx.stroke()
         }
@@ -486,9 +492,9 @@ Rectangle {
                     var key = parseInt(nid) < parseInt(oid) ? nid+"_"+oid : oid+"_"+nid
                     if (drawn[key]) continue
                     drawn[key] = true
+                    if (n.hideConnection || (nOther && nOther.hideConnection)) continue
                     if (alloc[nid] && alloc[oid]) { allocEdges.push([pa, pb]); continue }
-                    ctx.moveTo(pa.x * s + ox, pa.y * s + oy)
-                    ctx.lineTo(pb.x * s + ox, pb.y * s + oy)
+                    SpriteAtlas.edge(ctx, pa, pb, s, ox, oy)
                 }
             }
             ctx.stroke()
@@ -498,8 +504,7 @@ Rectangle {
             ctx.beginPath()
             for (var e = 0; e < allocEdges.length; e++) {
                 var ea = allocEdges[e][0], eb = allocEdges[e][1]
-                ctx.moveTo(ea.x * s + ox, ea.y * s + oy)
-                ctx.lineTo(eb.x * s + ox, eb.y * s + oy)
+                SpriteAtlas.edge(ctx, ea, eb, s, ox, oy)
             }
             ctx.stroke()
         }
@@ -514,10 +519,12 @@ Rectangle {
             model: root._ascPosList
             Item {
                 property bool isAlloc: !!root._ascAllocSet[modelData.id]
-                property real baseSize: modelData.k === "keystone" ? 220
-                                      : modelData.k === "notable"  ? 180
-                                      : modelData.k === "jewel"    ? 160
-                                      : 120
+                // Same sizes as the standalone view: the fitted cluster's
+                // nodes are ~150 units apart, larger icons overlapped.
+                property real baseSize: modelData.k === "keystone" ? 150
+                                      : modelData.k === "notable"  ? 125
+                                      : modelData.k === "jewel"    ? 110
+                                      : 85
                 property real renderSize: Math.max(12, baseSize * root.scale)
                 width:  renderSize * (isAlloc ? 1.1 : 1)
                 height: width
@@ -654,7 +661,7 @@ Rectangle {
             Repeater {
                 model: tip.n && tip.n.stats ? tip.n.stats : []
                 Text {
-                    text: modelData
+                    text: SpriteAtlas.statText(modelData)
                     color: "#9aa8b8"; font.pixelSize: 10
                     wrapMode: Text.WordWrap
                     Layout.maximumWidth: 280
