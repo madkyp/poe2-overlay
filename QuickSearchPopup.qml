@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "js/State.js" as State
+import "js/Theme.js" as Theme
 
 // Popup with pre-canned search strings. Press Ctrl+Q to open; click any
 // entry to copy it to the clipboard (and inject Ctrl+V into the focused
@@ -100,10 +101,10 @@ PanelWindow {
     Rectangle {
         visible: root.isOpen
         anchors.fill: parent
-        color: "#1c1c1e"
-        border.color: "#5a6a80"
+        color: Theme.bg2
+        border.color: Theme.text3
         border.width: 1
-        radius: 8
+        radius: 10
 
         ColumnLayout {
             anchors { fill: parent; margins: 10 }
@@ -111,14 +112,14 @@ PanelWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                Text {
+                Text { font.family: Theme.serif;
                     text: "🔎 Quick Search"
-                    color: "#d4a843"; font.pixelSize: 13; font.bold: true
+                    color: Theme.accent; font.pixelSize: 13; font.bold: true
                     Layout.fillWidth: true
                 }
-                Text {
+                Text { font.family: Theme.sans;
                     text: "Ctrl+V para pegar  ·  ✕"
-                    color: "#7a7a7a"; font.pixelSize: 9
+                    color: Theme.text3; font.pixelSize: 9
                     MouseArea {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: root.isOpen = false
@@ -142,33 +143,33 @@ PanelWindow {
                             Layout.fillWidth: true
                             spacing: 2
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 text: modelData.name
-                                color: "#7adde0"
+                                color: Theme.info
                                 font.pixelSize: 10; font.bold: true
                             }
-                            Rectangle { Layout.fillWidth: true; height: 1; color: "#2a2d35" }
+                            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }
 
                             Repeater {
                                 model: modelData.entries
                                 Rectangle {
                                     Layout.fillWidth: true
                                     height: 24
-                                    radius: 3
-                                    color: rowMouse.containsMouse ? "#2a3040" : "transparent"
-                                    border.color: rowMouse.containsMouse ? "#3a4060" : "transparent"
+                                    radius: 6
+                                    color: rowMouse.containsMouse ? Theme.line2 : "transparent"
+                                    border.color: rowMouse.containsMouse ? Theme.text4 : "transparent"
                                     border.width: 1
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             text: modelData.label
-                                            color: "#c0b090"; font.pixelSize: 11
+                                            color: Theme.text2; font.pixelSize: 11
                                             Layout.fillWidth: true
                                         }
                                         Text {
                                             text: modelData.query
-                                            color: "#5a6a80"; font.pixelSize: 9
-                                            font.family: "monospace"
+                                            color: Theme.text3; font.pixelSize: 9
+                                            font.family: Theme.mono
                                             elide: Text.ElideRight
                                             Layout.preferredWidth: 200
                                             horizontalAlignment: Text.AlignRight
@@ -188,9 +189,9 @@ PanelWindow {
                 }
             }
 
-            Text {
+            Text { font.family: Theme.sans;
                 text: "Click una entrada → copia al portapapeles → pega en el buscador del juego con Ctrl+V"
-                color: "#5a5a5a"; font.pixelSize: 9
+                color: Theme.text4; font.pixelSize: 9
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }

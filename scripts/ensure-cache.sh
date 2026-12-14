@@ -2,7 +2,6 @@
 # Prints a cached data file, (re)downloading it first when needed.
 #
 #   ensure-cache.sh tree       -> .cache/tree.json      (scripts/fetch-tree.py)
-#   ensure-cache.sh leveling   -> .cache/leveling.json  (scripts/fetch-leveling.py)
 #
 # The QML used to download these only when the file was missing, so a
 # cache made in one season (e.g. the 0.5 tree) was kept forever. Now the
@@ -23,13 +22,12 @@ CACHE="$BASE/.cache"
 
 case "$1" in
     tree)     FILE="$CACHE/tree.json";     FETCH="$BASE/scripts/fetch-tree.py" ;;
-    leveling) FILE="$CACHE/leveling.json"; FETCH="$BASE/scripts/fetch-leveling.py" ;;
-    *) echo "usage: $0 tree|leveling" >&2; exit 2 ;;
+    *) echo "usage: $0 tree" >&2; exit 2 ;;
 esac
 STAMP="$CACHE/$1.season"
 
-# ActTracker and RewardChecklist ask for "leveling" at the same moment on
-# startup: serialise so only one downloads and nobody reads a half-written file.
+# Two views can ask for the tree at the same moment: serialise so only one
+# downloads and nobody reads a half-written file.
 mkdir -p "$CACHE"
 exec 9>"$CACHE/.$1.lock"
 command -v flock >/dev/null 2>&1 && flock 9

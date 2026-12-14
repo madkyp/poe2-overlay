@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import "js/State.js" as State
+import "js/Theme.js" as Theme
 
 PanelWindow {
     id: root
@@ -167,10 +168,10 @@ PanelWindow {
     // ── UI ────────────────────────────────────────────────────────
     Rectangle {
         anchors.fill: parent
-        color: "#1c1c1e"
-        border.color: "#8B7355"
+        color: Theme.bg2
+        border.color: Theme.accentDim
         border.width: 1
-        radius: 6
+        radius: 8
         opacity: 0.93
 
         ColumnLayout {
@@ -181,10 +182,10 @@ PanelWindow {
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                Text {
+                Text { font.family: Theme.sans;
                     Layout.fillWidth: true
                     text: "⠿ " + root.leagueName
-                    color: "#d4a843"; font.pixelSize: 11; font.bold: true
+                    color: Theme.accent; font.pixelSize: 11; font.bold: true
                     MouseArea {
                         anchors.fill: parent
                         property real mx: 0; property real my: 0
@@ -195,24 +196,24 @@ PanelWindow {
                         onReleased:        root._savePos()
                     }
                 }
-                Text {
-                    text: "▶"; color: "#8B7355"; font.pixelSize: 9; rightPadding: 4
+                Text { font.family: Theme.sans;
+                    text: "▶"; color: Theme.accentDim; font.pixelSize: 9; rightPadding: 4
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.setEconomyOpen(true) }
                 }
-                Text {
-                    text: "📘"; color: "#8B7355"; font.pixelSize: 10; rightPadding: 4
+                Text { font.family: Theme.sans;
+                    text: "📘"; color: Theme.accentDim; font.pixelSize: 10; rightPadding: 4
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.setBuildsOpen(true) }
                 }
-                Text {
-                    text: "🌲"; color: "#8B7355"; font.pixelSize: 10; rightPadding: 4
+                Text { font.family: Theme.sans;
+                    text: "🌲"; color: Theme.accentDim; font.pixelSize: 10; rightPadding: 4
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.setPassiveStandaloneOpen(true) }
                 }
-                Text {
-                    text: State.isFetching() ? "..." : "↺"; color: "#7a6a50"; font.pixelSize: 11
+                Text { font.family: Theme.sans;
+                    text: State.isFetching() ? "..." : "↺"; color: Theme.text3; font.pixelSize: 11
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor }
                 }
-                Text {
-                    text: root.collapsed ? "v" : "^"; color: "#7a6a50"; font.pixelSize: 10
+                Text { font.family: Theme.sans;
+                    text: root.collapsed ? "v" : "^"; color: Theme.text3; font.pixelSize: 10
                     MouseArea { anchors.fill: parent; onClicked: root.collapsed = !root.collapsed }
                 }
             }
@@ -223,10 +224,10 @@ PanelWindow {
                 Layout.fillWidth: true
                 spacing: 5
 
-                Text {
+                Text { font.family: Theme.sans;
                     visible: State.getError() !== ""
                     text: State.getError()
-                    color: "#d20000"; font.pixelSize: 10
+                    color: Theme.neg; font.pixelSize: 10
                     wrapMode: Text.WordWrap; Layout.fillWidth: true
                 }
 
@@ -247,17 +248,17 @@ PanelWindow {
                                 source: root.icons[modelData] || ""
                                 fillMode: Image.PreserveAspectFit; smooth: true
                             }
-                            Text {
+                            Text { font.family: Theme.sans;
                                 text: modelData.replace("Orb of ", "").replace(" Orb", "")
-                                color: "#c0b090"; font.pixelSize: 11; Layout.fillWidth: true
+                                color: Theme.text2; font.pixelSize: 11; Layout.fillWidth: true
                             }
 
                             // Bell icon
-                            Text {
+                            Text { font.family: Theme.sans;
                                 text: root.alerts[modelData] ? "🔔" : "🔕"
                                 font.pixelSize: 10
-                                color: root.firing[modelData]  ? "#ff6060" :
-                                       root.alerts[modelData]  ? "#d4a843" : "#2a2a2a"
+                                color: root.firing[modelData]  ? Theme.neg :
+                                       root.alerts[modelData]  ? Theme.accent : Theme.line
                                 opacity: root.alerts[modelData] || root.alertTarget === modelData ? 1.0 : 0.35
                                 MouseArea {
                                     anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -284,15 +285,15 @@ PanelWindow {
                                     fillMode: Image.PreserveAspectFit
                                     visible: !!root.rates[modelData]
                                 }
-                                Text {
+                                Text { font.family: Theme.sans;
                                     text: {
                                         var r = root.rates[modelData]
                                         if (!r) return "..."
                                         var v = r.chaosValue
                                         return v >= 10 ? v.toFixed(0) : v.toFixed(1)
                                     }
-                                    color: root.firing[modelData] ? "#ff6060" :
-                                           root.rates[modelData]  ? "#d4a843" : "#5a5a5a"
+                                    color: root.firing[modelData] ? Theme.neg :
+                                           root.rates[modelData]  ? Theme.accent : Theme.text4
                                     font.pixelSize: 12; font.bold: true
                                 }
                             }
@@ -302,17 +303,17 @@ PanelWindow {
                         Rectangle {
                             visible: !!root.firing[modelData]
                             Layout.fillWidth: true
-                            height: 16; radius: 3
-                            color: "#3a0f0f"
-                            border.color: "#7a2020"; border.width: 1
-                            Text {
+                            height: 16; radius: 6
+                            color: Theme.negBg
+                            border.color: Theme.negLine; border.width: 1
+                            Text { font.family: Theme.sans;
                                 anchors.centerIn: parent
                                 text: {
                                     var al = root.alerts[modelData]
                                     if (!al) return ""
                                     return "⚠ " + (al.dir === "below" ? "▼" : "▲") + " " + al.value + " c"
                                 }
-                                color: "#ff8080"; font.pixelSize: 9; font.bold: true
+                                color: Theme.neg; font.pixelSize: 9; font.bold: true
                             }
                         }
 
@@ -321,9 +322,9 @@ PanelWindow {
                             id: alertPanel
                             visible: root.alertTarget === modelData
                             Layout.fillWidth: true
-                            height: 26; radius: 3
-                            color: "#0d1520"
-                            border.color: "#2d4060"; border.width: 1
+                            height: 26; radius: 6
+                            color: Theme.bg1
+                            border.color: Theme.text4; border.width: 1
 
                             onVisibleChanged: {
                                 if (visible) configInput.text = root.alertEditVal
@@ -335,12 +336,12 @@ PanelWindow {
 
                                 // Direction toggle
                                 Rectangle {
-                                    width: 58; height: 20; radius: 3
-                                    color: "#1a2535"; border.color: "#2d4060"; border.width: 1
-                                    Text {
+                                    width: 58; height: 20; radius: 6
+                                    color: Theme.bg3; border.color: Theme.text4; border.width: 1
+                                    Text { font.family: Theme.sans;
                                         anchors.centerIn: parent
                                         text: root.alertEditDir === "below" ? "▼ below" : "▲ above"
-                                        color: "#8ab4d4"; font.pixelSize: 9
+                                        color: Theme.info; font.pixelSize: 9
                                     }
                                     MouseArea {
                                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -350,27 +351,27 @@ PanelWindow {
 
                                 // Chaos value input
                                 Rectangle {
-                                    Layout.fillWidth: true; height: 20; radius: 3
-                                    color: "#060e18"; border.color: "#2d4060"; border.width: 1
-                                    TextInput {
+                                    Layout.fillWidth: true; height: 20; radius: 6
+                                    color: Theme.bg0; border.color: Theme.text4; border.width: 1
+                                    TextInput { font.family: Theme.sans;
                                         id: configInput
                                         anchors { fill: parent; leftMargin: 4; rightMargin: 14 }
-                                        color: "#dde8f0"; font.pixelSize: 10
+                                        color: Theme.text; font.pixelSize: 10
                                         verticalAlignment: TextInput.AlignVCenter
                                         validator: IntValidator { bottom: 0; top: 99999 }
                                         onTextChanged: root.alertEditVal = text
                                     }
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
-                                        text: "c"; color: "#4a6a8a"; font.pixelSize: 9
+                                        text: "c"; color: Theme.text3; font.pixelSize: 9
                                     }
                                 }
 
                                 // Set
                                 Rectangle {
-                                    width: 28; height: 20; radius: 3
-                                    color: "#0f2a18"; border.color: "#1e5030"; border.width: 1
-                                    Text { anchors.centerIn: parent; text: "Set"; color: "#4fc3a0"; font.pixelSize: 9 }
+                                    width: 28; height: 20; radius: 6
+                                    color: Theme.posBg; border.color: Theme.posLine; border.width: 1
+                                    Text { font.family: Theme.sans; anchors.centerIn: parent; text: "Set"; color: Theme.accent; font.pixelSize: 9 }
                                     MouseArea {
                                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                         onClicked: {
@@ -391,9 +392,9 @@ PanelWindow {
                                 // Clear (only if alert exists)
                                 Rectangle {
                                     visible: !!root.alerts[root.alertTarget]
-                                    width: 20; height: 20; radius: 3
-                                    color: "#2a0f0f"; border.color: "#501818"; border.width: 1
-                                    Text { anchors.centerIn: parent; text: "✕"; color: "#d05050"; font.pixelSize: 9 }
+                                    width: 20; height: 20; radius: 6
+                                    color: Theme.negBg; border.color: Theme.negLine; border.width: 1
+                                    Text { font.family: Theme.sans; anchors.centerIn: parent; text: "✕"; color: Theme.neg; font.pixelSize: 9 }
                                     MouseArea {
                                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                         onClicked: {
@@ -411,11 +412,11 @@ PanelWindow {
                     }
                 }
 
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#2a2a2d" }
+                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: "act. " + root.lastUpdate + "  trade API"
-                    color: "#3a3a3a"; font.pixelSize: 9
+                    color: Theme.line2; font.pixelSize: 9
                 }
             }
         }

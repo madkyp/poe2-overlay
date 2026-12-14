@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import "js/State.js" as State
 import "js/SpriteAtlas.js" as SpriteAtlas
+import "js/Theme.js" as Theme
 
 // Standalone fullscreen-ish viewer for the PoE2 passive tree.
 // Uses real passive icons from Mobalytics' public CDN (which mirrors
@@ -231,26 +232,26 @@ PanelWindow {
         id: panel
         visible: root.isOpen
         anchors.fill: parent
-        color: "#080a0f"
-        border.color: "#8B7355"
+        color: Theme.bg0
+        border.color: Theme.accentDim
         border.width: 1
-        radius: 8
+        radius: 10
 
         // ── Header bar ────────────────────────────────────────
         Rectangle {
             id: header
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 36
-            color: "#1c1c1e"
-            radius: 8
+            color: Theme.bg2
+            radius: 10
 
             RowLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                 spacing: 10
 
-                Text {
-                    text: "⠿  🌲  PoE2 Passive Tree"
-                    color: "#d4a843"; font.pixelSize: 13; font.bold: true
+                Text { font.family: Theme.serif;
+                    text: "⠿  Árbol de pasivas"
+                    color: Theme.accent; font.pixelSize: 13; font.bold: true
                     Layout.fillWidth: true
                     MouseArea {
                         anchors.fill: parent
@@ -262,9 +263,9 @@ PanelWindow {
                     }
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: "Zoom: " + Math.round(root.scale * 1000) / 10 + "%"
-                    color: "#5a5a5a"; font.pixelSize: 10
+                    color: Theme.text4; font.pixelSize: 10
                 }
 
                 ComboBox {
@@ -287,12 +288,12 @@ PanelWindow {
                     }
 
                     background: Rectangle {
-                        color: "#1a1d24"; border.color: "#3a3a45"; border.width: 1; radius: 3
+                        color: Theme.bg2; border.color: Theme.line2; border.width: 1; radius: 6
                     }
-                    contentItem: Text {
+                    contentItem: Text { font.family: Theme.sans;
                         leftPadding: 8; rightPadding: classCombo.indicator.width + 4
                         text: classCombo.displayText
-                        color: "#d4a843"
+                        color: Theme.accent
                         font.pixelSize: 11; font.bold: true
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
@@ -308,20 +309,20 @@ PanelWindow {
                             model: classCombo.popup.visible ? classCombo.delegateModel : null
                             currentIndex: classCombo.highlightedIndex
                         }
-                        background: Rectangle { color: "#0d0f15"; border.color: "#3a3a45"; border.width: 1; radius: 3 }
+                        background: Rectangle { color: Theme.bg0; border.color: Theme.line2; border.width: 1; radius: 6 }
                     }
                     delegate: ItemDelegate {
                         width: classCombo.width
                         height: 24
-                        contentItem: Text {
+                        contentItem: Text { font.family: Theme.sans;
                             text: modelData
-                            color: classCombo.highlightedIndex === index ? "#ffe080" : "#c0b090"
+                            color: classCombo.highlightedIndex === index ? Theme.accentHi : Theme.text2
                             font.pixelSize: 11
                             verticalAlignment: Text.AlignVCenter
                             leftPadding: 8
                         }
                         background: Rectangle {
-                            color: classCombo.highlightedIndex === index ? "#2a2530" : "transparent"
+                            color: classCombo.highlightedIndex === index ? Theme.line : "transparent"
                         }
                     }
                 }
@@ -342,12 +343,12 @@ PanelWindow {
                     }
 
                     background: Rectangle {
-                        color: "#1a1d24"; border.color: "#3a3a45"; border.width: 1; radius: 3
+                        color: Theme.bg2; border.color: Theme.line2; border.width: 1; radius: 6
                     }
-                    contentItem: Text {
+                    contentItem: Text { font.family: Theme.sans;
                         leftPadding: 8; rightPadding: ascCombo.indicator.width + 4
                         text: ascCombo.displayText
-                        color: "#7adde0"
+                        color: Theme.info
                         font.pixelSize: 11; font.bold: true
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
@@ -363,34 +364,34 @@ PanelWindow {
                             model: ascCombo.popup.visible ? ascCombo.delegateModel : null
                             currentIndex: ascCombo.highlightedIndex
                         }
-                        background: Rectangle { color: "#0d0f15"; border.color: "#3a3a45"; border.width: 1; radius: 3 }
+                        background: Rectangle { color: Theme.bg0; border.color: Theme.line2; border.width: 1; radius: 6 }
                     }
                     delegate: ItemDelegate {
                         width: ascCombo.width
                         height: 24
-                        contentItem: Text {
+                        contentItem: Text { font.family: Theme.sans;
                             text: modelData
-                            color: ascCombo.highlightedIndex === index ? "#c0f5f8" : "#9aa8b8"
+                            color: ascCombo.highlightedIndex === index ? Theme.info : Theme.text2
                             font.pixelSize: 11
                             verticalAlignment: Text.AlignVCenter
                             leftPadding: 8
                         }
                         background: Rectangle {
-                            color: ascCombo.highlightedIndex === index ? "#1e2a3a" : "transparent"
+                            color: ascCombo.highlightedIndex === index ? Theme.line : "transparent"
                         }
                     }
                 }
 
                 Rectangle {
-                    width: 28; height: 22; radius: 3
-                    color: "#161a20"; border.color: "#2a3040"; border.width: 1
-                    Text { anchors.centerIn: parent; text: "Fit"; color: "#7adde0"; font.pixelSize: 9 }
+                    width: 28; height: 22; radius: 6
+                    color: Theme.bg2; border.color: Theme.line2; border.width: 1
+                    Text { font.family: Theme.sans; anchors.centerIn: parent; text: "Fit"; color: Theme.info; font.pixelSize: 9 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.scale = 0.05; root._centreTree(); canvas.requestPaint() } }
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: "✕"
-                    color: "#9a6a50"; font.pixelSize: 14
+                    color: Theme.accentDim; font.pixelSize: 14
                     MouseArea {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: State.setPassiveStandaloneOpen(false)
@@ -422,7 +423,7 @@ PanelWindow {
                     var drawn = {}
                     // Brighter steely-blue lines so the tree structure pops
                     ctx.lineWidth   = Math.max(0.5, 6 * s)
-                    ctx.strokeStyle = "#5a708a"
+                    ctx.strokeStyle = Theme.text3
                     ctx.beginPath()
                     for (var nid in nodes) {
                         var n  = nodes[nid]
@@ -722,7 +723,7 @@ PanelWindow {
                     anchors.fill: parent
                     radius: width / 2
                     color: "transparent"
-                    border.color: "#8b7355"
+                    border.color: Theme.accentDim
                     border.width: Math.max(1, 3 * root.scale * 20)
                 }
             }
@@ -751,7 +752,7 @@ PanelWindow {
                     var nodes = root.treeData.nodes
                     var drawn = {}
                     ctx.lineWidth   = Math.max(0.7, 7 * s)
-                    ctx.strokeStyle = "#8a9ab0"
+                    ctx.strokeStyle = Theme.text2
                     ctx.beginPath()
                     for (var nid in nodes) {
                         var n = nodes[nid]
@@ -887,8 +888,8 @@ PanelWindow {
                 readonly property var n: visible && root.treeData && root.treeData.nodes
                                          ? root.treeData.nodes[root._hoverId] : null
                 z: 10
-                color: "#0c0e14"
-                border.color: "#5a6a80"; border.width: 1; radius: 4
+                color: Theme.bg0
+                border.color: Theme.text3; border.width: 1; radius: 6
                 property real targetX: root._hoverScreenX + 14
                 property real targetY: root._hoverScreenY - implicitHeight - 8
                 x: Math.max(4, Math.min(viewport.width  - implicitWidth  - 4, targetX))
@@ -914,42 +915,42 @@ PanelWindow {
 
                     ColumnLayout {
                         spacing: 2
-                        Text {
+                        Text { font.family: Theme.sans;
                             visible: tip.n
                             text: tip.n ? (tip.n.name || "") : ""
-                            color: tip.n && tip.n.isKeystone ? "#ff7a3a" :
-                                   tip.n && tip.n.isNotable  ? "#d4a843" :
-                                   tip.n && tip.n.isJewelSocket ? "#7adde0" :
-                                   tip.n && tip.n.isMastery ? "#e08545" : "#c0b090"
+                            color: tip.n && tip.n.isKeystone ? Theme.warn :
+                                   tip.n && tip.n.isNotable  ? Theme.accent :
+                                   tip.n && tip.n.isJewelSocket ? Theme.info :
+                                   tip.n && tip.n.isMastery ? Theme.warn : Theme.text2
                             font.pixelSize: 12; font.bold: true
                         }
                         Repeater {
                             model: tip.n && tip.n.stats ? tip.n.stats : []
-                            Text {
+                            Text { font.family: Theme.sans;
                                 text: SpriteAtlas.statText(modelData)
-                                color: "#9aa8b8"; font.pixelSize: 10
+                                color: Theme.text2; font.pixelSize: 10
                                 wrapMode: Text.WordWrap
                                 Layout.maximumWidth: 320
                             }
                         }
-                        Text {
+                        Text { font.family: Theme.sans;
                             visible: tip.n && (tip.n.isKeystone || tip.n.isNotable || tip.n.isJewelSocket || tip.n.isMastery)
                             text: tip.n && tip.n.isKeystone ? "Keystone" :
                                   tip.n && tip.n.isNotable  ? "Notable"  :
                                   tip.n && tip.n.isJewelSocket ? "Jewel Socket" :
                                   tip.n && tip.n.isMastery  ? "Mastery"  : ""
-                            color: "#5a6a80"; font.pixelSize: 9; font.italic: true
+                            color: Theme.text3; font.pixelSize: 9; font.italic: true
                         }
                     }
                 }
             }
 
             // Loading state
-            Text {
+            Text { font.family: Theme.sans;
                 visible: !root.treeData
                 anchors.centerIn: parent
                 text: "Cargando árbol…"
-                color: "#7a6a50"; font.pixelSize: 12
+                color: Theme.text3; font.pixelSize: 12
             }
         }
     }

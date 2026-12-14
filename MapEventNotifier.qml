@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import "js/Theme.js" as Theme
 
 // Watches Client.txt for in-game events and shows brief toast
 // notifications. Currently detects:
@@ -165,20 +166,20 @@ PanelWindow {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
-                radius: 4
-                color: "#1a1d24"
-                border.color: modelData.kind === "level"   ? "#d4a843"
-                            : modelData.kind === "whisper" ? "#7adde0"
-                            : modelData.kind === "kill"    ? "#e08545"
-                            : modelData.kind === "afk"     ? "#8a8a8a"
-                                                           : "#5a6a80"
+                radius: 6
+                color: Theme.bg2
+                border.color: modelData.kind === "level"   ? Theme.accent
+                            : modelData.kind === "whisper" ? Theme.info
+                            : modelData.kind === "kill"    ? Theme.warn
+                            : modelData.kind === "afk"     ? Theme.text2
+                                                           : Theme.text3
                 border.width: 1
                 opacity: 0.96
 
                 RowLayout {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     spacing: 6
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: modelData.kind === "level"   ? "⬆"
                             : modelData.kind === "whisper" ? "💬"
                             : modelData.kind === "kill"    ? "💀"
@@ -186,15 +187,15 @@ PanelWindow {
                                                            : "•"
                         font.pixelSize: 12
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: modelData.text
-                        color: "#dde8f0"
+                        color: Theme.text
                         font.pixelSize: 10
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
-                    Text {
-                        text: "✕"; color: "#5a5a5a"; font.pixelSize: 10
+                    Text { font.family: Theme.sans;
+                        text: "✕"; color: Theme.text4; font.pixelSize: 10
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 var arr = root.toasts.filter(function(t) { return t.id !== modelData.id })

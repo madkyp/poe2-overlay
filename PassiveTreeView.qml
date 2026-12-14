@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import "js/SpriteAtlas.js" as SpriteAtlas
+import "js/Theme.js" as Theme
 
 // Renders the PoE2 passive tree for a build guide, with the build's
 // allocated nodes highlighted gold and the ascendancy overlaid on a
@@ -18,10 +19,10 @@ import "js/SpriteAtlas.js" as SpriteAtlas
 
 Rectangle {
     id: root
-    color: "#060810"
-    border.color: "#2a2a2d"
+    color: Theme.bg0
+    border.color: Theme.line
     border.width: 1
-    radius: 4
+    radius: 6
     clip: true
 
     property var    treeData:          null
@@ -282,7 +283,7 @@ Rectangle {
             var allocEdges = []
             var drawn = {}
             ctx.lineWidth   = Math.max(0.4, 5 * s)
-            ctx.strokeStyle = "#3a4a60"
+            ctx.strokeStyle = Theme.text4
             ctx.beginPath()
             for (var nid in nodes) {
                 var n = nodes[nid]
@@ -307,7 +308,7 @@ Rectangle {
             // Gold path: thicker minimum so it stays visible when the
             // build has so many nodes that auto-fit zooms quite far out.
             ctx.lineWidth   = Math.max(2.5, 12 * s)
-            ctx.strokeStyle = "#d4a843"
+            ctx.strokeStyle = Theme.accent
             ctx.beginPath()
             for (var e = 0; e < allocEdges.length; e++) {
                 var ea = allocEdges[e][0], eb = allocEdges[e][1]
@@ -454,7 +455,7 @@ Rectangle {
             anchors.fill: parent
             radius: width / 2
             color: "transparent"
-            border.color: "#8b7355"
+            border.color: Theme.accentDim
             border.width: Math.max(1, 3 * root.scale * 20)
         }
     }
@@ -477,7 +478,7 @@ Rectangle {
             var allocEdges = []
             var drawn = {}
             ctx.lineWidth   = Math.max(0.7, 7 * s)
-            ctx.strokeStyle = "#8a9ab0"
+            ctx.strokeStyle = Theme.text2
             ctx.beginPath()
             for (var nid in nodes) {
                 var n = nodes[nid]
@@ -500,7 +501,7 @@ Rectangle {
             ctx.stroke()
             // Allocated ascendancy edges in gold
             ctx.lineWidth   = Math.max(1.5, 9 * s)
-            ctx.strokeStyle = "#d4a843"
+            ctx.strokeStyle = Theme.accent
             ctx.beginPath()
             for (var e = 0; e < allocEdges.length; e++) {
                 var ea = allocEdges[e][0], eb = allocEdges[e][1]
@@ -638,8 +639,8 @@ Rectangle {
         readonly property var n: visible && root.treeData && root.treeData.nodes
                                  ? root.treeData.nodes[root._hoverId] : null
         z: 10
-        color: "#0c0e14"
-        border.color: "#5a6a80"; border.width: 1; radius: 4
+        color: Theme.bg0
+        border.color: Theme.text3; border.width: 1; radius: 6
         property real targetX: root._hoverScreenX + 14
         property real targetY: root._hoverScreenY - implicitHeight - 8
         x: Math.max(4, Math.min(root.width  - implicitWidth  - 4, targetX))
@@ -650,19 +651,19 @@ Rectangle {
             id: tipCol
             x: 7; y: 5
             spacing: 2
-            Text {
+            Text { font.family: Theme.sans;
                 visible: tip.n
                 text: tip.n ? (tip.n.name || "") : ""
-                color: tip.n && tip.n.isKeystone ? "#ff7a3a" :
-                       tip.n && tip.n.isNotable  ? "#d4a843" :
-                       tip.n && tip.n.isJewelSocket ? "#7adde0" : "#c0b090"
+                color: tip.n && tip.n.isKeystone ? Theme.warn :
+                       tip.n && tip.n.isNotable  ? Theme.accent :
+                       tip.n && tip.n.isJewelSocket ? Theme.info : Theme.text2
                 font.pixelSize: 11; font.bold: true
             }
             Repeater {
                 model: tip.n && tip.n.stats ? tip.n.stats : []
-                Text {
+                Text { font.family: Theme.sans;
                     text: SpriteAtlas.statText(modelData)
-                    color: "#9aa8b8"; font.pixelSize: 10
+                    color: Theme.text2; font.pixelSize: 10
                     wrapMode: Text.WordWrap
                     Layout.maximumWidth: 280
                 }
@@ -675,9 +676,9 @@ Rectangle {
         anchors { right: parent.right; top: parent.top; margins: 6 }
         spacing: 4; z: 6
         Rectangle {
-            width: 50; height: 22; radius: 3
-            color: "#161a20"; border.color: "#2a3040"; border.width: 1
-            Text { anchors.centerIn: parent; text: "Fit"; color: "#7adde0"; font.pixelSize: 10 }
+            width: 50; height: 22; radius: 6
+            color: Theme.bg2; border.color: Theme.line2; border.width: 1
+            Text { font.family: Theme.sans; anchors.centerIn: parent; text: "Fit"; color: Theme.info; font.pixelSize: 10 }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root._refit() }
         }
     }

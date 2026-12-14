@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "js/State.js" as State
+import "js/Theme.js" as Theme
 
 PanelWindow {
     id: root
@@ -76,10 +77,10 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: "#1c1c1e"
-        border.color: "#8B7355"
+        color: Theme.bg2
+        border.color: Theme.accentDim
         border.width: 1
-        radius: 6
+        radius: 8
         opacity: 0.93
         clip: true
 
@@ -92,21 +93,21 @@ PanelWindow {
             anchors.right: parent.right
             anchors.margins: 4
             color: "transparent"
-            radius: 4
+            radius: 6
 
-            Text {
+            Text { font.family: Theme.sans;
                 anchors.centerIn: parent
                 text: root.collapsed ? "N" : "x"
                 font.pixelSize: root.collapsed ? 14 : 12
                 font.bold: true
-                color: "#d4a843"
+                color: Theme.accent
             }
 
             MouseArea {
                 anchors.fill: parent
                 onClicked: root.collapsed = !root.collapsed
                 hoverEnabled: true
-                onEntered: toggleBtn.color = "#2a2a2d"
+                onEntered: toggleBtn.color = Theme.line
                 onExited:  toggleBtn.color = "transparent"
             }
         }
@@ -120,17 +121,17 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: "Notas de Build"
-                    color: "#d4a843"
+                    color: Theme.accent
                     font.pixelSize: 12
                     font.bold: true
                     Layout.fillWidth: true
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: State.getLeague()
-                    color: "#5a5a5a"
+                    color: Theme.text4
                     font.pixelSize: 10
                 }
             }
@@ -138,7 +139,7 @@ PanelWindow {
             Rectangle {
                 Layout.fillWidth: true
                 height: 1
-                color: "#2a2a2d"
+                color: Theme.line
             }
 
             ScrollView {
@@ -151,13 +152,13 @@ PanelWindow {
                     id: editor
                     width: parent.width
                     text: "# Notas de Build\n\n## Skills\n\n## Items necesarios\n\n## Pasivas clave"
-                    color: "#c0b090"
-                    selectionColor: "#8B7355"
-                    selectedTextColor: "#ffffff"
+                    color: Theme.text2
+                    selectionColor: Theme.accentDim
+                    selectedTextColor: Theme.text
                     font.pixelSize: 11
-                    font.family: "monospace"
+                    font.family: Theme.mono
                     wrapMode: TextArea.WordWrap
-                    background: Rectangle { color: "#111113"; radius: 3 }
+                    background: Rectangle { color: Theme.bg0; radius: 6 }
                     padding: 6
 
                     onTextChanged: {
@@ -169,17 +170,17 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: editor.text ? editor.text.length + " chars" : "0 chars"
-                    color: "#3a3a3a"
+                    color: Theme.line2
                     font.pixelSize: 9
                 }
 
                 Item { Layout.fillWidth: true }
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: "auto-guardado"
-                    color: "#3a5a3a"
+                    color: Theme.posLine
                     font.pixelSize: 9
                 }
             }

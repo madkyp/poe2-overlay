@@ -3,7 +3,6 @@ import Quickshell
 ShellRoot {
     PriceChecker {}
     CurrencyTracker {}
-    SessionTracker {}
     BuildNotes {}
     EconomyWindow {}
     BuildsWindow {}
@@ -11,6 +10,4 @@ ShellRoot {
     StopwatchWidget {}
     QuickSearchPopup {}
     MapEventNotifier {}
-    ActTracker {}
-    RewardChecklist {}
 }

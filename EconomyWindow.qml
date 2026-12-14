@@ -9,6 +9,7 @@ import "js/State.js" as State
 import "js/NeverSink.js" as NeverSink
 import "js/CraftingData.js" as CraftingData
 import "js/CraftingGuides.js" as CraftingGuides
+import "js/Theme.js" as Theme
 
 PanelWindow {
     id: root
@@ -44,10 +45,7 @@ PanelWindow {
     property var    currencyEntries:  []
 
     property bool   currencyWidgetOn:   true
-    property bool   sessionWidgetOn:    true
     property bool   stopwatchWidgetOn:  true
-    property bool   actTrackerWidgetOn: true
-    property bool   rewardWidgetOn:     false
     property string craftSubTab:    "chuleta"
     property int    guideExpanded:  -1
     property string guideSearch:    ""
@@ -153,15 +151,9 @@ PanelWindow {
         root.filteredGuides = CraftingGuides.GUIDES
         State.addEconomyListener(function(v) { root.isOpen = v })
         root.currencyWidgetOn   = State.isCurrencyVisible()
-        root.sessionWidgetOn    = State.isSessionVisible()
         root.stopwatchWidgetOn  = State.isStopwatchVisible()
-        root.actTrackerWidgetOn = State.isActTrackerVisible()
-        root.rewardWidgetOn     = State.isRewardChecklistVisible()
         State.addCurrencyVisibleListener(function(v)        { root.currencyWidgetOn   = v })
-        State.addSessionVisibleListener(function(v)         { root.sessionWidgetOn    = v })
         State.addStopwatchVisibleListener(function(v)       { root.stopwatchWidgetOn  = v })
-        State.addActTrackerVisibleListener(function(v)      { root.actTrackerWidgetOn = v })
-        State.addRewardChecklistVisibleListener(function(v) { root.rewardWidgetOn     = v })
         // fetchLeagues / startFetch / prefetchCategoryIcons are deferred until
         // homeProc → leagueReadProc chain completes, so selectedLeague is correct first.
         NeverSink.checkLatestVersion(function(err, data) {
@@ -354,10 +346,10 @@ PanelWindow {
         id: panel
         anchors.fill: parent
         visible: root.isOpen
-        color: "#1b2430"
-        border.color: "#2d3d50"
+        color: Theme.bg3
+        border.color: Theme.line2
         border.width: 1
-        radius: 8
+        radius: 10
 
         ColumnLayout {
             anchors.fill: parent
@@ -368,8 +360,8 @@ PanelWindow {
                 id: headerBar
                 Layout.fillWidth: true
                 height: 42
-                color: "#111820"
-                radius: 8
+                color: Theme.bg1
+                radius: 10
                 Rectangle {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     height: 8; color: parent.color
@@ -389,18 +381,18 @@ PanelWindow {
                 }
                 RowLayout {
                     anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: root.selectedLeague + "  ›  " + root.activeCategory
-                        color: "#6a8aaa"; font.pixelSize: 11
+                        color: Theme.text2; font.pixelSize: 11
                         Layout.fillWidth: true
                     }
-                    Text {
+                    Text { font.family: Theme.serif;
                         text: "The Foundry: PoE2"
-                        color: "#d4a843"; font.pixelSize: 15; font.bold: true
+                        color: Theme.accent; font.pixelSize: 15; font.bold: true
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: {
                             if (root.fetching) return "Loading..."
                             if (root.fetchErr)  return (root.fetchErr.indexOf("No data") !== -1 ? "ℹ " : "⚠ ") + root.fetchErr
@@ -409,20 +401,20 @@ PanelWindow {
                         var shown = root.filteredEntries.length
                         return shown < total ? shown + " / " + total + " items" : total + " items"
                         }
-                        color: (root.fetchErr && root.fetchErr.indexOf("No data") === -1) ? "#d20000" : "#4a5a6a"
+                        color: (root.fetchErr && root.fetchErr.indexOf("No data") === -1) ? Theme.neg : Theme.text4
                         font.pixelSize: 10
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: root.fetching ? "..." : "↺"
-                        color: "#7a8a99"; font.pixelSize: 14; leftPadding: 8
+                        color: Theme.text2; font.pixelSize: 14; leftPadding: 8
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: if (!root.fetching) root.startFetch(true)
                         }
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: "✕"
-                        color: "#7a8a99"; font.pixelSize: 14; leftPadding: 12
+                        color: Theme.text2; font.pixelSize: 14; leftPadding: 12
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: State.setEconomyOpen(false)
@@ -441,7 +433,7 @@ PanelWindow {
                 Rectangle {
                     width: 150
                     Layout.fillHeight: true
-                    color: "#111820"
+                    color: Theme.bg1
 
                     // Category tabs (all except Options)
                     // Scrollable: 15 categories since 1.0 don't fit the default height
@@ -464,15 +456,15 @@ PanelWindow {
                                     property var cat: modelData
                                     width: sidebarCol.width
                                     height: 34
-                                    color: cat.type === root.activeCategory ? "#1e3a50" : "transparent"
-                                    radius: 4
+                                    color: cat.type === root.activeCategory ? Theme.accentBg : "transparent"
+                                    radius: 6
 
                                     // Active bar
                                     Rectangle {
                                         visible: cat.type === root.activeCategory
                                         width: 3; height: parent.height * 0.6; radius: 2
                                         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                        color: "#4fc3a0"
+                                        color: Theme.accent
                                     }
 
                                     // Icon + label
@@ -489,10 +481,10 @@ PanelWindow {
                                             smooth: true
                                         }
 
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             Layout.fillWidth: true
                                             text: cat.label
-                                            color: cat.type === root.activeCategory ? "#4fc3a0" : "#6a8aaa"
+                                            color: cat.type === root.activeCategory ? Theme.accent : Theme.text2
                                             font.pixelSize: 12
                                             font.bold: cat.type === root.activeCategory
                                             elide: Text.ElideRight
@@ -503,8 +495,8 @@ PanelWindow {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onEntered: catRow.color = cat.type === root.activeCategory ? "#1e3a50" : "#182838"
-                                        onExited:  catRow.color = cat.type === root.activeCategory ? "#1e3a50" : "transparent"
+                                        onEntered: catRow.color = cat.type === root.activeCategory ? Theme.accentBg : Theme.bg3
+                                        onExited:  catRow.color = cat.type === root.activeCategory ? Theme.accentBg : "transparent"
                                         onClicked: {
                                             if (cat.type !== root.activeCategory) {
                                                 root.activeCategory = cat.type
@@ -521,31 +513,31 @@ PanelWindow {
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                         height: 84
-                        color: "#111820"
+                        color: Theme.bg1
 
                         Rectangle {
                             anchors { left: parent.left; right: parent.right; top: parent.top }
-                            height: 1; color: "#1e2d3e"
+                            height: 1; color: Theme.line
                         }
 
                         Rectangle {
                             id: craftRow
                             anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
                             height: 34
-                            color: root.activeCategory === "__crafting__" ? "#1e3a50" : "transparent"
-                            radius: 4
+                            color: root.activeCategory === "__crafting__" ? Theme.accentBg : "transparent"
+                            radius: 6
 
                             Rectangle {
                                 visible: root.activeCategory === "__crafting__"
                                 width: 3; height: parent.height * 0.6; radius: 2
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                color: "#4fc3a0"
+                                color: Theme.accent
                             }
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                                 text: "📖  Crafting"
-                                color: root.activeCategory === "__crafting__" ? "#4fc3a0" : "#6a8aaa"
+                                color: root.activeCategory === "__crafting__" ? Theme.accent : Theme.text2
                                 font.pixelSize: 12
                                 font.bold: root.activeCategory === "__crafting__"
                             }
@@ -554,8 +546,8 @@ PanelWindow {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onEntered: craftRow.color = root.activeCategory === "__crafting__" ? "#1e3a50" : "#182838"
-                                onExited:  craftRow.color = root.activeCategory === "__crafting__" ? "#1e3a50" : "transparent"
+                                onEntered: craftRow.color = root.activeCategory === "__crafting__" ? Theme.accentBg : Theme.bg3
+                                onExited:  craftRow.color = root.activeCategory === "__crafting__" ? Theme.accentBg : "transparent"
                                 onClicked: root.activeCategory = "__crafting__"
                             }
                         }
@@ -564,20 +556,20 @@ PanelWindow {
                             id: optRow
                             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                             height: 34
-                            color: root.activeCategory === "__options__" ? "#1e3a50" : "transparent"
-                            radius: 4
+                            color: root.activeCategory === "__options__" ? Theme.accentBg : "transparent"
+                            radius: 6
 
                             Rectangle {
                                 visible: root.activeCategory === "__options__"
                                 width: 3; height: parent.height * 0.6; radius: 2
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                color: "#4fc3a0"
+                                color: Theme.accent
                             }
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                                 text: "⚙  Options"
-                                color: root.activeCategory === "__options__" ? "#4fc3a0" : "#6a8aaa"
+                                color: root.activeCategory === "__options__" ? Theme.accent : Theme.text2
                                 font.pixelSize: 12
                                 font.bold: root.activeCategory === "__options__"
                             }
@@ -585,8 +577,8 @@ PanelWindow {
                             // Update available badge
                             Rectangle {
                                 visible: root.filterUpdateAvailable
-                                width: 8; height: 8; radius: 4
-                                color: "#e0a030"
+                                width: 8; height: 8; radius: 6
+                                color: Theme.accent
                                 anchors { right: parent.right; top: parent.top; rightMargin: 8; topMargin: 6 }
                             }
 
@@ -594,15 +586,15 @@ PanelWindow {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onEntered: optRow.color = root.activeCategory === "__options__" ? "#1e3a50" : "#182838"
-                                onExited:  optRow.color = root.activeCategory === "__options__" ? "#1e3a50" : "transparent"
+                                onEntered: optRow.color = root.activeCategory === "__options__" ? Theme.accentBg : Theme.bg3
+                                onExited:  optRow.color = root.activeCategory === "__options__" ? Theme.accentBg : "transparent"
                                 onClicked: root.activeCategory = "__options__"
                             }
                         }
                     }
                 }
 
-                Rectangle { width: 1; Layout.fillHeight: true; color: "#1e2d3e" }
+                Rectangle { width: 1; Layout.fillHeight: true; color: Theme.line }
 
                 // ── Main content ───────────────────────────────
                 ColumnLayout {
@@ -614,46 +606,46 @@ PanelWindow {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 32
-                        color: "#0d141c"
+                        color: Theme.bg1
                         Rectangle {
                             anchors { fill: parent; leftMargin: 10; rightMargin: 10; topMargin: 5; bottomMargin: 5 }
-                            color: "#111e2c"
-                            border.color: searchInput.activeFocus ? "#4a7aaa" : "#1e2d3e"
+                            color: Theme.bg2
+                            border.color: searchInput.activeFocus ? Theme.info : Theme.line
                             border.width: 1
-                            radius: 4
+                            radius: 6
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                                 text: "🔍"
                                 font.pixelSize: 10
-                                color: "#3a5070"
+                                color: Theme.text4
                             }
 
-                            TextInput {
+                            TextInput { font.family: Theme.sans;
                                 id: searchInput
                                 anchors { left: parent.left; right: clearBtn.left; leftMargin: 24; rightMargin: 4; verticalCenter: parent.verticalCenter }
                                 text: root.searchText
                                 onTextChanged: root.searchText = text
-                                color: "#dde8f0"
+                                color: Theme.text
                                 font.pixelSize: 12
                                 clip: true
                                 selectByMouse: true
 
-                                Text {
+                                Text { font.family: Theme.sans;
                                     visible: searchInput.text.length === 0
                                     text: "Search items..."
-                                    color: "#2a4060"
+                                    color: Theme.text4
                                     font.pixelSize: 12
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 id: clearBtn
                                 visible: root.searchText.length > 0
                                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                                 text: "✕"
-                                color: "#3a5070"
+                                color: Theme.text4
                                 font.pixelSize: 11
                                 MouseArea {
                                     anchors.fill: parent
@@ -669,38 +661,38 @@ PanelWindow {
                         visible: root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
                         Layout.fillWidth: true
                         height: 28
-                        color: "#0f161f"
+                        color: Theme.bg1
                         RowLayout {
                             anchors { fill: parent; leftMargin: 62; rightMargin: 14 }
                             spacing: 0
-                            Text { text: "Name"; color: "#4a6a8a"; font.pixelSize: 11; Layout.fillWidth: true }
+                            Text { font.family: Theme.sans; text: "Name"; color: Theme.text3; font.pixelSize: 11; Layout.fillWidth: true }
                             Item {
                                 Layout.preferredWidth: 210
-                                Text { text: "Value  ⓘ"; color: "#4a6a8a"; font.pixelSize: 11; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter }
+                                Text { font.family: Theme.sans; text: "Value  ⓘ"; color: Theme.text3; font.pixelSize: 11; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter }
                             }
                             Item {
                                 Layout.preferredWidth: 155
-                                Text { text: "Last 7 days"; color: "#4a6a8a"; font.pixelSize: 11; anchors.centerIn: parent }
+                                Text { font.family: Theme.sans; text: "Last 7 days"; color: Theme.text3; font.pixelSize: 11; anchors.centerIn: parent }
                             }
                             Item {
                                 Layout.preferredWidth: 130
-                                Text { text: "Volume / Hour  ⓘ"; color: "#4a6a8a"; font.pixelSize: 11; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter }
+                                Text { font.family: Theme.sans; text: "Volume / Hour  ⓘ"; color: Theme.text3; font.pixelSize: 11; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter }
                             }
                         }
                     }
                     Rectangle {
                         visible: root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
-                        Layout.fillWidth: true; height: 1; color: "#1e2d3e"
+                        Layout.fillWidth: true; height: 1; color: Theme.line
                     }
 
                     // Empty / loading state
                     Item {
                         visible: root.entries.length === 0 && root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
                         Layout.fillWidth: true; Layout.fillHeight: true
-                        Text {
+                        Text { font.family: Theme.sans;
                             anchors.centerIn: parent
                             text: root.fetching ? "Loading..." : (root.fetchErr ? root.fetchErr : "Press ↺ to load")
-                            color: (root.fetchErr && root.fetchErr.indexOf("No data") === -1) ? "#d04040" : "#3a5070"
+                            color: (root.fetchErr && root.fetchErr.indexOf("No data") === -1) ? Theme.neg : Theme.text4
                             font.pixelSize: 13
                         }
                     }
@@ -721,7 +713,7 @@ PanelWindow {
                             id: row
                             width: listView.width
                             height: 52
-                            color: rowHH.hovered ? "#263347" : (index % 2 === 0 ? "#1b2430" : "#1e2a38")
+                            color: rowHH.hovered ? Theme.line2 : (index % 2 === 0 ? Theme.bg3 : Theme.line)
 
                             RowLayout {
                                 anchors { fill: parent; leftMargin: 12; rightMargin: 14 }
@@ -734,9 +726,9 @@ PanelWindow {
                                     fillMode: Image.PreserveAspectFit; smooth: true
                                 }
                                 Item { width: 12 }
-                                Text {
+                                Text { font.family: Theme.sans;
                                     text: modelData.name
-                                    color: "#dde8f0"; font.pixelSize: 13
+                                    color: Theme.text; font.pixelSize: 13
                                     Layout.fillWidth: true; elide: Text.ElideRight
                                 }
 
@@ -746,9 +738,9 @@ PanelWindow {
                                     Row {
                                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                         spacing: 5
-                                        Text {
+                                        Text { font.family: Theme.serif;
                                             text: root.fmtVal(modelData.primaryValue)
-                                            color: "#4fc3a0"; font.pixelSize: 14; font.bold: true
+                                            color: Theme.accent; font.pixelSize: 14; font.bold: true
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
                                         Image {
@@ -757,8 +749,8 @@ PanelWindow {
                                             fillMode: Image.PreserveAspectFit
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
-                                        Text { text: "⇄"; color: "#3a5470"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
-                                        Text { text: "1.0"; color: "#8a9aaa"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                                        Text { font.family: Theme.sans; text: "⇄"; color: Theme.text4; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                                        Text { font.family: Theme.sans; text: "1.0"; color: Theme.text2; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                                         Image {
                                             width: 20; height: 20; sourceSize.width: 20; sourceSize.height: 20
                                             source: modelData.icon; fillMode: Image.PreserveAspectFit
@@ -797,7 +789,7 @@ PanelWindow {
                                                 }
                                                 var rng = mx - mn; if (rng < 0.0001) rng = 1
                                                 var nmax = pts.length - 1; if (nmax < 1) nmax = 1
-                                                c.strokeStyle = chg >= 0 ? "#4caf8b" : "#e05252"
+                                                c.strokeStyle = chg >= 0 ? Theme.pos : Theme.neg
                                                 c.lineWidth = 1.5; c.lineJoin = "round"; c.lineCap = "round"
                                                 c.beginPath()
                                                 for (var j = 0; j < filtered.length; j++) {
@@ -808,13 +800,13 @@ PanelWindow {
                                                 c.stroke()
                                             }
                                         }
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: {
                                                 var v = modelData.sparkChange || 0
                                                 return (v >= 0 ? "+" : "") + v.toFixed(0) + "%"
                                             }
-                                            color: (modelData.sparkChange || 0) >= 0 ? "#4caf8b" : "#e05252"
+                                            color: (modelData.sparkChange || 0) >= 0 ? Theme.pos : Theme.neg
                                             font.pixelSize: 11; width: 40; horizontalAlignment: Text.AlignRight
                                         }
                                     }
@@ -826,9 +818,9 @@ PanelWindow {
                                     Row {
                                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                         spacing: 5
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             text: modelData.volume > 0 ? root.fmtVal(modelData.volume) : "—"
-                                            color: "#6a8aaa"; font.pixelSize: 12
+                                            color: Theme.text2; font.pixelSize: 12
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
                                         Image {
@@ -868,11 +860,11 @@ PanelWindow {
                             Rectangle {
                                 Layout.fillWidth: true
                                 height: 34
-                                color: "#0d1520"
+                                color: Theme.bg1
 
                                 Rectangle {
                                     anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                                    height: 1; color: "#1e2d3e"
+                                    height: 1; color: Theme.line
                                 }
 
                                 Row {
@@ -887,20 +879,20 @@ PanelWindow {
                                         delegate: Rectangle {
                                             height: 24
                                             width: tabLabel.implicitWidth + 20
-                                            radius: 4
-                                            color: root.craftSubTab === modelData.id ? "#1e3a50" : "transparent"
+                                            radius: 6
+                                            color: root.craftSubTab === modelData.id ? Theme.accentBg : "transparent"
 
                                             Rectangle {
                                                 visible: root.craftSubTab === modelData.id
                                                 anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                                                height: 2; color: "#4fc3a0"; radius: 1
+                                                height: 2; color: Theme.accent; radius: 1
                                             }
 
-                                            Text {
+                                            Text { font.family: Theme.sans;
                                                 id: tabLabel
                                                 anchors.centerIn: parent
                                                 text: modelData.label
-                                                color: root.craftSubTab === modelData.id ? "#4fc3a0" : "#5a7a8a"
+                                                color: root.craftSubTab === modelData.id ? Theme.accent : Theme.text3
                                                 font.pixelSize: 11
                                                 font.bold: root.craftSubTab === modelData.id
                                             }
@@ -943,7 +935,7 @@ PanelWindow {
                                                     width: parent.width; height: 1
                                                     color: modelData.color; opacity: 0.4
                                                 }
-                                                Text {
+                                                Text { font.family: Theme.sans;
                                                     anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                                                     text: modelData.title
                                                     color: modelData.color
@@ -956,8 +948,8 @@ PanelWindow {
                                                 delegate: Rectangle {
                                                     width: craftCol.width
                                                     height: orbCol.implicitHeight + 16
-                                                    color: index % 2 === 0 ? "#111e2c" : "#0f1a28"
-                                                    radius: 3
+                                                    color: index % 2 === 0 ? Theme.bg2 : Theme.bg2
+                                                    radius: 6
 
                                                     Column {
                                                         id: orbCol
@@ -966,35 +958,35 @@ PanelWindow {
 
                                                         RowLayout {
                                                             width: parent.width
-                                                            Text {
+                                                            Text { font.family: Theme.sans;
                                                                 text: modelData.name
-                                                                color: "#dde8f0"; font.pixelSize: 12; font.bold: true
+                                                                color: Theme.text; font.pixelSize: 12; font.bold: true
                                                                 Layout.fillWidth: true
                                                             }
-                                                            Text {
+                                                            Text { font.family: Theme.sans;
                                                                 visible: root._orbPrice(modelData.name) !== ""
                                                                 text: root._orbPrice(modelData.name)
-                                                                color: "#d4a843"; font.pixelSize: 10
+                                                                color: Theme.accent; font.pixelSize: 10
                                                             }
-                                                            Text {
+                                                            Text { font.family: Theme.sans;
                                                                 text: modelData.applies
-                                                                color: "#4a6a8a"; font.pixelSize: 10
+                                                                color: Theme.text3; font.pixelSize: 10
                                                                 horizontalAlignment: Text.AlignRight
                                                             }
                                                         }
 
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             width: parent.width
                                                             text: modelData.effect
-                                                            color: "#8a9aaa"; font.pixelSize: 11
+                                                            color: Theme.text2; font.pixelSize: 11
                                                             wrapMode: Text.WordWrap
                                                         }
 
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             visible: modelData.tip !== ""
                                                             width: parent.width
                                                             text: "💡 " + modelData.tip
-                                                            color: "#6a8a6a"; font.pixelSize: 10
+                                                            color: Theme.text3; font.pixelSize: 10
                                                             wrapMode: Text.WordWrap
                                                             topPadding: 2
                                                         }
@@ -1018,10 +1010,10 @@ PanelWindow {
                                 Rectangle {
                                     Layout.fillWidth: true
                                     height: 76
-                                    color: "#0d1520"
+                                    color: Theme.bg1
                                     Rectangle {
                                         anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                                        height: 1; color: "#1e2d3e"
+                                        height: 1; color: Theme.line
                                     }
 
                                     Column {
@@ -1031,29 +1023,29 @@ PanelWindow {
                                         // Search input
                                         Rectangle {
                                             width: parent.width; height: 26
-                                            color: "#111e2c"; radius: 4
-                                            border.color: "#2a3a4a"; border.width: 1
+                                            color: Theme.bg2; radius: 6
+                                            border.color: Theme.line2; border.width: 1
 
                                             RowLayout {
                                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                                Text { text: "🔍"; font.pixelSize: 10; color: "#4a6a8a" }
-                                                TextInput {
+                                                Text { font.family: Theme.sans; text: "🔍"; font.pixelSize: 10; color: Theme.text3 }
+                                                TextInput { font.family: Theme.sans;
                                                     id: guideSearchInput
                                                     Layout.fillWidth: true
                                                     text: root.guideSearch
-                                                    color: "#c0d0e0"; font.pixelSize: 11
+                                                    color: Theme.text; font.pixelSize: 11
                                                     selectByMouse: true
                                                     onTextChanged: root.guideSearch = text
-                                                    Text {
+                                                    Text { font.family: Theme.sans;
                                                         visible: parent.text === ""
                                                         anchors.verticalCenter: parent.verticalCenter
                                                         text: "Buscar guía..."
-                                                        color: "#3a5070"; font.pixelSize: 11
+                                                        color: Theme.text4; font.pixelSize: 11
                                                     }
                                                 }
-                                                Text {
+                                                Text { font.family: Theme.sans;
                                                     visible: root.guideSearch !== ""
-                                                    text: "✕"; color: "#5a7a8a"; font.pixelSize: 10
+                                                    text: "✕"; color: Theme.text3; font.pixelSize: 10
                                                     MouseArea {
                                                         anchors.fill: parent
                                                         cursorShape: Qt.PointingHandCursor
@@ -1075,15 +1067,15 @@ PanelWindow {
                                                 delegate: Rectangle {
                                                     height: 20
                                                     width: catFilterLabel.implicitWidth + 14
-                                                    radius: 3
-                                                    color: root.guideCatFilter === modelData.id ? "#1e3a50" : "#0f1a28"
-                                                    border.color: root.guideCatFilter === modelData.id ? "#4fc3a0" : "#1e2d3e"
+                                                    radius: 6
+                                                    color: root.guideCatFilter === modelData.id ? Theme.accentBg : Theme.bg2
+                                                    border.color: root.guideCatFilter === modelData.id ? Theme.accent : Theme.line
                                                     border.width: 1
-                                                    Text {
+                                                    Text { font.family: Theme.sans;
                                                         id: catFilterLabel
                                                         anchors.centerIn: parent
                                                         text: modelData.label
-                                                        color: root.guideCatFilter === modelData.id ? "#4fc3a0" : "#4a6a8a"
+                                                        color: root.guideCatFilter === modelData.id ? Theme.accent : Theme.text3
                                                         font.pixelSize: 10
                                                     }
                                                     MouseArea {
@@ -1093,10 +1085,10 @@ PanelWindow {
                                                     }
                                                 }
                                             }
-                                            Text {
+                                            Text { font.family: Theme.sans;
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: root.filteredGuides.length + " guías"
-                                                color: "#2a4a5a"; font.pixelSize: 9
+                                                color: Theme.line2; font.pixelSize: 9
                                                 leftPadding: 6
                                             }
                                         }
@@ -1121,10 +1113,10 @@ PanelWindow {
                                             id: guideCard
                                             width: guidesCol.width
                                             height: guideCardCol.implicitHeight + 16
-                                            color: "#0f1a28"
-                                            border.color: root.guideExpanded === index ? modelData.categoryColor : "#1e2d3e"
+                                            color: Theme.bg2
+                                            border.color: root.guideExpanded === index ? modelData.categoryColor : Theme.line
                                             border.width: 1
-                                            radius: 4
+                                            radius: 6
                                             clip: true
 
                                             Behavior on height { NumberAnimation { duration: 150 } }
@@ -1145,14 +1137,14 @@ PanelWindow {
                                                         RowLayout {
                                                             spacing: 6
                                                             Rectangle {
-                                                                radius: 3
+                                                                radius: 6
                                                                 width: catLabel.implicitWidth + 10; height: 16
                                                                 color: Qt.rgba(
                                                                     parseInt(modelData.categoryColor.slice(1,3),16)/255 * 0.25,
                                                                     parseInt(modelData.categoryColor.slice(3,5),16)/255 * 0.25,
                                                                     parseInt(modelData.categoryColor.slice(5,7),16)/255 * 0.25, 1)
                                                                 border.color: modelData.categoryColor; border.width: 1
-                                                                Text {
+                                                                Text { font.family: Theme.sans;
                                                                     id: catLabel
                                                                     anchors.centerIn: parent
                                                                     text: modelData.category
@@ -1160,30 +1152,30 @@ PanelWindow {
                                                                     font.pixelSize: 9
                                                                 }
                                                             }
-                                                            Text {
+                                                            Text { font.family: Theme.sans;
                                                                 text: modelData.difficulty
-                                                                color: modelData.difficulty === "Advanced" ? "#aa4a4a" :
-                                                                       modelData.difficulty === "Intermediate" ? "#aaa06a" : "#4a8a4a"
+                                                                color: modelData.difficulty === "Advanced" ? Theme.neg :
+                                                                       modelData.difficulty === "Intermediate" ? Theme.accentDim : Theme.pos
                                                                 font.pixelSize: 9
                                                             }
                                                         }
 
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             width: parent.width
                                                             text: modelData.title
-                                                            color: "#dde8f0"; font.pixelSize: 12; font.bold: true
+                                                            color: Theme.text; font.pixelSize: 12; font.bold: true
                                                         }
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             width: parent.width
                                                             text: modelData.summary
-                                                            color: "#5a7a8a"; font.pixelSize: 10
+                                                            color: Theme.text3; font.pixelSize: 10
                                                             wrapMode: Text.WordWrap
                                                         }
                                                     }
 
-                                                    Text {
+                                                    Text { font.family: Theme.sans;
                                                         text: root.guideExpanded === index ? "▲" : "▼"
-                                                        color: "#3a5a70"; font.pixelSize: 10
+                                                        color: Theme.text4; font.pixelSize: 10
                                                         topPadding: 4
                                                     }
                                                 }
@@ -1203,7 +1195,7 @@ PanelWindow {
                                                             topPadding: 8
 
                                                             // Section heading
-                                                            Text {
+                                                            Text { font.family: Theme.sans;
                                                                 width: parent.width
                                                                 text: modelData.heading
                                                                 color: guideCard.border.color
@@ -1211,11 +1203,11 @@ PanelWindow {
                                                             }
 
                                                             // Section text
-                                                            Text {
+                                                            Text { font.family: Theme.sans;
                                                                 visible: modelData.content !== ""
                                                                 width: parent.width
                                                                 text: modelData.content
-                                                                color: "#8a9aaa"; font.pixelSize: 10
+                                                                color: Theme.text2; font.pixelSize: 10
                                                                 wrapMode: Text.WordWrap
                                                             }
 
@@ -1228,28 +1220,28 @@ PanelWindow {
 
                                                                     Rectangle {
                                                                         width: 18; height: 18; radius: 9
-                                                                        color: "#1e3a50"
+                                                                        color: Theme.accentBg
                                                                         Layout.alignment: Qt.AlignTop
-                                                                        Text {
+                                                                        Text { font.family: Theme.sans;
                                                                             anchors.centerIn: parent
                                                                             text: modelData.n
-                                                                            color: "#4fc3a0"; font.pixelSize: 9; font.bold: true
+                                                                            color: Theme.accent; font.pixelSize: 9; font.bold: true
                                                                         }
                                                                     }
 
                                                                     Column {
                                                                         Layout.fillWidth: true
                                                                         spacing: 1
-                                                                        Text {
+                                                                        Text { font.family: Theme.sans;
                                                                             width: parent.width
                                                                             text: modelData.action
-                                                                            color: "#c8d8e0"; font.pixelSize: 10; font.bold: true
+                                                                            color: Theme.text; font.pixelSize: 10; font.bold: true
                                                                         }
-                                                                        Text {
+                                                                        Text { font.family: Theme.sans;
                                                                             visible: modelData.detail !== ""
                                                                             width: parent.width
                                                                             text: modelData.detail
-                                                                            color: "#6a8a9a"; font.pixelSize: 10
+                                                                            color: Theme.text2; font.pixelSize: 10
                                                                             wrapMode: Text.WordWrap
                                                                         }
                                                                     }
@@ -1262,11 +1254,11 @@ PanelWindow {
                                                                 delegate: RowLayout {
                                                                     width: parent.width
                                                                     spacing: 6
-                                                                    Text { text: "💡"; font.pixelSize: 9; Layout.alignment: Qt.AlignTop }
-                                                                    Text {
+                                                                    Text { font.family: Theme.sans; text: "💡"; font.pixelSize: 9; Layout.alignment: Qt.AlignTop }
+                                                                    Text { font.family: Theme.sans;
                                                                         Layout.fillWidth: true
                                                                         text: modelData
-                                                                        color: "#6a8a6a"; font.pixelSize: 10
+                                                                        color: Theme.text3; font.pixelSize: 10
                                                                         wrapMode: Text.WordWrap
                                                                     }
                                                                 }
@@ -1307,7 +1299,7 @@ PanelWindow {
                                 spacing: 8
 
                                 // ── Widgets ─────────────────────────────────
-                                Text { text: "Widgets"; color: "#d4a843"; font.pixelSize: 14; font.bold: true }
+                                Text { font.family: Theme.serif; text: "Widgets"; color: Theme.accent; font.pixelSize: 14; font.bold: true }
 
                                 GridLayout {
                                     width: parent.width
@@ -1315,14 +1307,14 @@ PanelWindow {
                                     columnSpacing: 8
                                     rowSpacing: 8
                                     Rectangle {
-                                        Layout.fillWidth: true; height: 36; radius: 5
-                                        color:        root.currencyWidgetOn ? "#0e2a1a" : "#131b26"
-                                        border.color: root.currencyWidgetOn ? "#4fc3a0" : "#2a3d50"
+                                        Layout.fillWidth: true; height: 36; radius: 8
+                                        color:        root.currencyWidgetOn ? Theme.accentBg : Theme.bg2
+                                        border.color: root.currencyWidgetOn ? Theme.accent : Theme.line2
                                         border.width: 1
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             anchors.centerIn: parent
                                             text: (root.currencyWidgetOn ? "✓ " : "") + "💰 Currency Tracker"
-                                            color: root.currencyWidgetOn ? "#4fc3a0" : "#6a8aaa"; font.pixelSize: 11
+                                            color: root.currencyWidgetOn ? Theme.accent : Theme.text2; font.pixelSize: 11
                                         }
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -1330,76 +1322,31 @@ PanelWindow {
                                         }
                                     }
                                     Rectangle {
-                                        Layout.fillWidth: true; height: 36; radius: 5
-                                        color:        root.sessionWidgetOn ? "#0e2a1a" : "#131b26"
-                                        border.color: root.sessionWidgetOn ? "#4fc3a0" : "#2a3d50"
+                                        Layout.fillWidth: true; height: 36; radius: 8
+                                        color:        root.stopwatchWidgetOn ? Theme.accentBg : Theme.bg2
+                                        border.color: root.stopwatchWidgetOn ? Theme.accent : Theme.line2
                                         border.width: 1
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: (root.sessionWidgetOn ? "✓ " : "") + "⏱ Session Tracker"
-                                            color: root.sessionWidgetOn ? "#4fc3a0" : "#6a8aaa"; font.pixelSize: 11
-                                        }
-                                        MouseArea {
-                                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                            onClicked: State.setSessionVisible(!root.sessionWidgetOn)
-                                        }
-                                    }
-                                    Rectangle {
-                                        Layout.fillWidth: true; height: 36; radius: 5
-                                        color:        root.stopwatchWidgetOn ? "#0e2a1a" : "#131b26"
-                                        border.color: root.stopwatchWidgetOn ? "#4fc3a0" : "#2a3d50"
-                                        border.width: 1
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             anchors.centerIn: parent
                                             text: (root.stopwatchWidgetOn ? "✓ " : "") + "⏲ Cronómetro"
-                                            color: root.stopwatchWidgetOn ? "#4fc3a0" : "#6a8aaa"; font.pixelSize: 11
+                                            color: root.stopwatchWidgetOn ? Theme.accent : Theme.text2; font.pixelSize: 11
                                         }
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                             onClicked: State.setStopwatchVisible(!root.stopwatchWidgetOn)
                                         }
                                     }
-                                    Rectangle {
-                                        Layout.fillWidth: true; height: 36; radius: 5
-                                        color:        root.actTrackerWidgetOn ? "#0e2a1a" : "#131b26"
-                                        border.color: root.actTrackerWidgetOn ? "#4fc3a0" : "#2a3d50"
-                                        border.width: 1
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: (root.actTrackerWidgetOn ? "✓ " : "") + "📜 Guía de leveo"
-                                            color: root.actTrackerWidgetOn ? "#4fc3a0" : "#6a8aaa"; font.pixelSize: 11
-                                        }
-                                        MouseArea {
-                                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                            onClicked: State.setActTrackerVisible(!root.actTrackerWidgetOn)
-                                        }
-                                    }
-                                    Rectangle {
-                                        Layout.fillWidth: true; height: 36; radius: 5
-                                        color:        root.rewardWidgetOn ? "#0e2a1a" : "#131b26"
-                                        border.color: root.rewardWidgetOn ? "#4fc3a0" : "#2a3d50"
-                                        border.width: 1
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: (root.rewardWidgetOn ? "✓ " : "") + "🏆 Recompensas/acto"
-                                            color: root.rewardWidgetOn ? "#4fc3a0" : "#6a8aaa"; font.pixelSize: 11
-                                        }
-                                        MouseArea {
-                                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                            onClicked: State.setRewardChecklistVisible(!root.rewardWidgetOn)
-                                        }
-                                    }
                                 }
 
-                                Rectangle { width: parent.width; height: 1; color: "#1e2d3e" }
+                                Rectangle { width: parent.width; height: 1; color: Theme.line }
 
                                 // ── League ──────────────────────────────────
-                                Text { text: "Liga activa"; color: "#d4a843"; font.pixelSize: 14; font.bold: true }
+                                Text { font.family: Theme.serif; text: "Liga activa"; color: Theme.accent; font.pixelSize: 14; font.bold: true }
 
-                                Text {
+                                Text { font.family: Theme.sans;
                                     visible: root.availableLeagues.length === 0
                                     text: "Cargando ligas..."
-                                    color: "#3a5070"; font.pixelSize: 12
+                                    color: Theme.text4; font.pixelSize: 12
                                 }
 
                                 Repeater {
@@ -1407,20 +1354,20 @@ PanelWindow {
                                     delegate: Rectangle {
                                         id: lgRow
                                         property string lgName: modelData
-                                        width: parent.width; height: 42; radius: 5
-                                        color:        root.selectedLeague === lgName ? "#0e2a1a" : "#131b26"
-                                        border.color: root.selectedLeague === lgName ? "#4fc3a0" : "#1e2d3e"
+                                        width: parent.width; height: 42; radius: 8
+                                        color:        root.selectedLeague === lgName ? Theme.accentBg : Theme.bg2
+                                        border.color: root.selectedLeague === lgName ? Theme.accent : Theme.line
                                         border.width: 1
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                                             text: lgRow.lgName
-                                            color: root.selectedLeague === lgRow.lgName ? "#4fc3a0" : "#8a9aaa"
+                                            color: root.selectedLeague === lgRow.lgName ? Theme.accent : Theme.text2
                                             font.pixelSize: 13; font.bold: root.selectedLeague === lgRow.lgName
                                         }
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             visible: root.selectedLeague === lgRow.lgName
                                             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                                            text: "✓"; color: "#4fc3a0"; font.pixelSize: 14
+                                            text: "✓"; color: Theme.accent; font.pixelSize: 14
                                         }
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -1429,33 +1376,33 @@ PanelWindow {
                                     }
                                 }
 
-                                Rectangle { width: parent.width; height: 1; color: "#1e2d3e" }
+                                Rectangle { width: parent.width; height: 1; color: Theme.line }
 
-                                Text { text: "Liga personalizada"; color: "#4a6a8a"; font.pixelSize: 11 }
+                                Text { font.family: Theme.sans; text: "Liga personalizada"; color: Theme.text3; font.pixelSize: 11 }
 
                                 Rectangle {
-                                    width: parent.width; height: 36; radius: 5
-                                    color: customInput.activeFocus ? "#131b26" : "#0f161f"
-                                    border.color: customInput.activeFocus ? "#4fc3a0" : "#2a3d50"
+                                    width: parent.width; height: 36; radius: 8
+                                    color: customInput.activeFocus ? Theme.bg2 : Theme.bg1
+                                    border.color: customInput.activeFocus ? Theme.accent : Theme.line2
                                     border.width: 1
-                                    TextInput {
+                                    TextInput { font.family: Theme.sans;
                                         id: customInput
                                         anchors { left: parent.left; right: confirmBtn.left; top: parent.top; bottom: parent.bottom; leftMargin: 12; rightMargin: 4; topMargin: 2; bottomMargin: 2 }
-                                        color: "#dde8f0"; font.pixelSize: 13
+                                        color: Theme.text; font.pixelSize: 13
                                         verticalAlignment: TextInput.AlignVCenter; clip: true
                                         onAccepted: { var t = text.trim(); if (t.length > 0) root.applyLeague(t) }
                                     }
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         visible: customInput.text.length === 0 && !customInput.activeFocus
                                         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                                        text: "Nombre de liga..."; color: "#2a3d50"; font.pixelSize: 13
+                                        text: "Nombre de liga..."; color: Theme.line2; font.pixelSize: 13
                                     }
                                     Rectangle {
                                         id: confirmBtn
                                         anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 }
-                                        width: 32; radius: 4
-                                        color: customInput.activeFocus ? "#1a3a28" : "transparent"
-                                        Text { anchors.centerIn: parent; text: "↵"; color: customInput.activeFocus ? "#4fc3a0" : "#2a3d50"; font.pixelSize: 14 }
+                                        width: 32; radius: 6
+                                        color: customInput.activeFocus ? Theme.posBg : "transparent"
+                                        Text { font.family: Theme.sans; anchors.centerIn: parent; text: "↵"; color: customInput.activeFocus ? Theme.accent : Theme.line2; font.pixelSize: 14 }
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                             onClicked: { var t = customInput.text.trim(); if (t.length > 0) root.applyLeague(t) }
@@ -1463,25 +1410,25 @@ PanelWindow {
                                     }
                                 }
 
-                                Text { text: "Usando: " + root.selectedLeague; color: "#3a6a5a"; font.pixelSize: 11 }
+                                Text { font.family: Theme.sans; text: "Usando: " + root.selectedLeague; color: Theme.posLine; font.pixelSize: 11 }
 
                                 // ── NeverSink Filter ─────────────────────────
                                 Item { width: parent.width; height: 12 }
 
-                                Rectangle { width: parent.width; height: 1; color: "#1e2d3e" }
+                                Rectangle { width: parent.width; height: 1; color: Theme.line }
 
                                 Item { width: parent.width; height: 4 }
 
-                                Text { text: "NeverSink Loot Filter"; color: "#d4a843"; font.pixelSize: 14; font.bold: true }
+                                Text { font.family: Theme.serif; text: "NeverSink Loot Filter"; color: Theme.accent; font.pixelSize: 14; font.bold: true }
 
-                                Text {
+                                Text { font.family: Theme.sans;
                                     text: root.localInstalledVersion ? "Instalado: " + root.localInstalledVersion : "No instalado"
-                                    color: root.localInstalledVersion ? "#3a9a3a" : "#4a6a8a"
+                                    color: root.localInstalledVersion ? Theme.pos : Theme.text3
                                     font.pixelSize: 11
                                 }
 
                                 // Style selector — selecting a style installs all strictness levels
-                                Text { text: "Estilo (instala todos los niveles de strictness)"; color: "#4a6a8a"; font.pixelSize: 11 }
+                                Text { font.family: Theme.sans; text: "Estilo (instala todos los niveles de strictness)"; color: Theme.text3; font.pixelSize: 11 }
 
                                 RowLayout {
                                     width: parent.width
@@ -1490,12 +1437,12 @@ PanelWindow {
                                         model: ["DARKMODE", "COBALT", "MYTHIC", "ZEN", "CUSTOMSOUNDS"]
                                         Rectangle {
                                             property bool sel: root.localFilterStyle === modelData
-                                            Layout.fillWidth: true; height: 30; radius: 4
-                                            color: sel ? "#1a3a50" : "#111e2c"
-                                            border.color: sel ? "#4a8aaa" : "#1e2d3e"; border.width: 1
-                                            Text {
+                                            Layout.fillWidth: true; height: 30; radius: 6
+                                            color: sel ? Theme.line2 : Theme.bg2
+                                            border.color: sel ? Theme.info : Theme.line; border.width: 1
+                                            Text { font.family: Theme.sans;
                                                 anchors.centerIn: parent; text: modelData
-                                                color: sel ? "#90c0e0" : "#4a6a8a"
+                                                color: sel ? Theme.info : Theme.text3
                                                 font.pixelSize: 10; font.bold: sel
                                             }
                                             MouseArea {
@@ -1509,11 +1456,11 @@ PanelWindow {
                                 // Install path
                                 RowLayout {
                                     width: parent.width
-                                    Text { text: "Ruta de instalación"; color: "#4a6a8a"; font.pixelSize: 11; Layout.fillWidth: true }
-                                    Text {
+                                    Text { font.family: Theme.sans; text: "Ruta de instalación"; color: Theme.text3; font.pixelSize: 11; Layout.fillWidth: true }
+                                    Text { font.family: Theme.sans;
                                         visible: root.filterDetecting
                                         text: "Detectando..."
-                                        color: "#4a7aaa"; font.pixelSize: 10
+                                        color: Theme.info; font.pixelSize: 10
                                     }
                                 }
 
@@ -1522,27 +1469,27 @@ PanelWindow {
                                     spacing: 4
 
                                     Rectangle {
-                                        Layout.fillWidth: true; height: 32; radius: 4
-                                        color: "#0f161f"
-                                        border.color: "#1e2d3e"; border.width: 1
+                                        Layout.fillWidth: true; height: 32; radius: 6
+                                        color: Theme.bg1
+                                        border.color: Theme.line; border.width: 1
 
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             id: filterPathInput
                                             anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
                                             text: root.effectiveInstallPath
-                                            color: "#6a8aaa"
+                                            color: Theme.text2
                                             font.pixelSize: 10; elide: Text.ElideLeft; clip: true
                                         }
                                     }
 
                                     Rectangle {
-                                        width: 76; height: 32; radius: 4
-                                        color: root.filterDetecting ? "#1a2a3a" : "#131b26"
-                                        border.color: root.filterDetecting ? "#2a4a6a" : "#2a4060"; border.width: 1
-                                        Text {
+                                        width: 76; height: 32; radius: 6
+                                        color: root.filterDetecting ? Theme.line : Theme.bg2
+                                        border.color: root.filterDetecting ? Theme.text4 : Theme.text4; border.width: 1
+                                        Text { font.family: Theme.sans;
                                             anchors.centerIn: parent
                                             text: root.filterDetecting ? "..." : "Detectar"
-                                            color: root.filterDetecting ? "#3a5070" : "#6a8aaa"; font.pixelSize: 11
+                                            color: root.filterDetecting ? Theme.text4 : Theme.text2; font.pixelSize: 11
                                         }
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -1557,18 +1504,18 @@ PanelWindow {
                                     spacing: 4
 
                                 Rectangle {
-                                    Layout.fillWidth: true; height: 40; radius: 5
-                                    color: root.filterInstalling ? "#1a2a3a"
-                                         : root.filterUpdateAvailable ? "#1a3020"
-                                         : root.localInstalledVersion === root.filterLatestVersion && root.filterLatestVersion !== "" ? "#111e2c"
-                                         : "#0e1f14"
-                                    border.color: root.filterInstalling ? "#2a4a6a"
-                                               : root.filterUpdateAvailable ? "#3a7050"
-                                               : root.localInstalledVersion === root.filterLatestVersion && root.filterLatestVersion !== "" ? "#2a3a4a"
-                                               : "#2a6040"
+                                    Layout.fillWidth: true; height: 40; radius: 8
+                                    color: root.filterInstalling ? Theme.line
+                                         : root.filterUpdateAvailable ? Theme.posBg
+                                         : root.localInstalledVersion === root.filterLatestVersion && root.filterLatestVersion !== "" ? Theme.bg2
+                                         : Theme.posBg
+                                    border.color: root.filterInstalling ? Theme.text4
+                                               : root.filterUpdateAvailable ? Theme.posLine
+                                               : root.localInstalledVersion === root.filterLatestVersion && root.filterLatestVersion !== "" ? Theme.line2
+                                               : Theme.posLine
                                     border.width: 1
 
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         anchors.centerIn: parent
                                         text: {
                                             if (root.filterInstalling) return "⏳  Instalando..."
@@ -1578,11 +1525,11 @@ PanelWindow {
                                             return "✓  Instalado " + root.localInstalledVersion
                                         }
                                         color: {
-                                            if (root.filterInstalling) return "#3a5070"
-                                            if (root.filterLatestVersion === "") return "#3a5070"
-                                            if (!root.localInstalledVersion) return "#4fc3a0"
-                                            if (root.filterUpdateAvailable) return "#4fc3a0"
-                                            return "#5a7a5a"
+                                            if (root.filterInstalling) return Theme.text4
+                                            if (root.filterLatestVersion === "") return Theme.text4
+                                            if (!root.localInstalledVersion) return Theme.accent
+                                            if (root.filterUpdateAvailable) return Theme.accent
+                                            return Theme.text3
                                         }
                                         font.pixelSize: 12
                                     }
@@ -1597,11 +1544,11 @@ PanelWindow {
 
                                 // Trash button — deletes all installed filters
                                 Rectangle {
-                                    width: 40; height: 40; radius: 5
+                                    width: 40; height: 40; radius: 8
                                     visible: !!root.localInstalledVersion
-                                    color: trashArea.containsMouse ? "#2a1010" : "#1a1010"
-                                    border.color: trashArea.containsMouse ? "#7a3030" : "#3a2020"; border.width: 1
-                                    Text {
+                                    color: trashArea.containsMouse ? Theme.negBg : Theme.negBg
+                                    border.color: trashArea.containsMouse ? Theme.negLine : Theme.negBg; border.width: 1
+                                    Text { font.family: Theme.sans;
                                         anchors.centerIn: parent; text: "🗑"
                                         font.pixelSize: 16
                                     }
@@ -1623,11 +1570,11 @@ PanelWindow {
                                 } // end RowLayout
 
                                 // Status / error
-                                Text {
+                                Text { font.family: Theme.sans;
                                     visible: root.filterInstallStatus !== "" || root.filterInstallError !== ""
                                     width: parent.width
                                     text: root.filterInstallError !== "" ? root.filterInstallError : root.filterInstallStatus
-                                    color: root.filterInstallError !== "" ? "#d04040" : "#3a9a3a"
+                                    color: root.filterInstallError !== "" ? Theme.neg : Theme.pos
                                     font.pixelSize: 11; wrapMode: Text.WordWrap
                                 }
 
@@ -1695,7 +1642,7 @@ PanelWindow {
                 anchors.fill: parent
                 onPaint: {
                     var c = getContext("2d"); c.clearRect(0, 0, width, height)
-                    c.strokeStyle = "#3a5060"; c.lineWidth = 1.5
+                    c.strokeStyle = Theme.text4; c.lineWidth = 1.5
                     for (var i = 1; i <= 3; i++) {
                         c.beginPath(); c.moveTo(width - i * 4, height); c.lineTo(width, height - i * 4); c.stroke()
                     }
@@ -1715,8 +1662,8 @@ PanelWindow {
                 var ideal = root.hoveredRowY - height / 2
                 return Math.max(44, Math.min(ideal, panel.height - height - 5))
             }
-            color: "#0d1117"
-            border.color: "#2d3d50"; border.width: 1; radius: 6
+            color: Theme.bg0
+            border.color: Theme.line2; border.width: 1; radius: 8
 
             ColumnLayout {
                 id: crossCol
@@ -1730,13 +1677,13 @@ PanelWindow {
                         source: root.hoveredEntry ? root.hoveredEntry.icon : ""
                         fillMode: Image.PreserveAspectFit
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: root.hoveredEntry ? root.hoveredEntry.name : ""
-                        color: "#d4a843"; font.pixelSize: 11; font.bold: true
+                        color: Theme.accent; font.pixelSize: 11; font.bold: true
                         Layout.fillWidth: true
                     }
                 }
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#1e2d3e" }
+                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }
 
                 Repeater {
                     id: crossRepeater
@@ -1758,19 +1705,19 @@ PanelWindow {
                             width: 16; height: 16; sourceSize.width: 16; sourceSize.height: 16
                             source: modelData.icon; fillMode: Image.PreserveAspectFit
                         }
-                        Text {
-                            text: modelData.name; color: "#c0ccd8"; font.pixelSize: 10
+                        Text { font.family: Theme.sans;
+                            text: modelData.name; color: Theme.text; font.pixelSize: 10
                             Layout.fillWidth: true; elide: Text.ElideRight
                         }
-                        Text {
+                        Text { font.family: Theme.sans;
                             text: root.fmtVal(root.hoveredEntry.chaosValue / modelData.chaosValue)
-                            color: "#4fc3a0"; font.pixelSize: 11; font.bold: true
+                            color: Theme.accent; font.pixelSize: 11; font.bold: true
                         }
                         Image {
                             width: 13; height: 13; sourceSize.width: 13; sourceSize.height: 13
                             source: modelData.icon; fillMode: Image.PreserveAspectFit
                         }
-                        Text { text: "⇄ 1"; color: "#3a5070"; font.pixelSize: 10 }
+                        Text { font.family: Theme.sans; text: "⇄ 1"; color: Theme.text4; font.pixelSize: 10 }
                         Image {
                             width: 13; height: 13; sourceSize.width: 13; sourceSize.height: 13
                             source: root.hoveredEntry ? root.hoveredEntry.icon : ""

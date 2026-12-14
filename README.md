@@ -10,7 +10,6 @@ Overlay de escritorio para **Path of Exile 2** construido con **Quickshell** (QM
 - **Waystone Danger Analyzer** — Al copiar un Waystone, la app analiza sus mods y avisa de combinaciones letales (Reflect, No Regen + Less Recovery, etc.) con código de severidad ☠/⚠. Detecta inglés y español.
 - **Importador de builds de Mobalytics** — Pega una URL de `mobalytics.gg/poe-2/builds/…` y la app extrae la guía completa: overview, strengths/weaknesses, todas las variantes (Acts/Mapping/Endgame) con sus tabs, gear con mods, gemas + supports, resumen del árbol de pasivas con jewels y código PoB copiable. Builds agrupadas por clase con icono, refrescables con un clic.
 - **Currency Tracker** — Widget siempre visible con el valor actualizado de las divisas principales (Divine, Exalted, Annulment, Vaal). Incluye **alertas de precio** configurables: recibe un aviso visual cuando una divisa sube o baja del umbral que definas. Arrastrable a cualquier posición.
-- **Session Tracker** — Widget de sesión con cronómetro, contador de muertes (detectado automáticamente desde el log del juego) y zona actual. Arrastrable y colapsable. Reseteable con un clic.
 - **Notas de Build** — Panel lateral con editor Markdown para apuntar skills, items clave y pasivas de tu build.
 - **Economy Window** — Tabla completa de divisa con popup de tasas cruzadas al pasar el ratón. Selección de categoría lateral con las 15 categorías de poe.ninja (incluidas Forgemarks, Abyssal Bones, Lineage Gems y Verisium). Ventana redimensionable arrastrando los bordes (tamaño persistente entre sesiones).
 - **Opciones de liga** — Cambia al vuelo entre ligas (Conquerors of Wraeclast, HC, Standard, Hardcore…) sin reiniciar. Controla la visibilidad de los widgets desde la pestaña Opciones.
@@ -102,21 +101,6 @@ Cada alerta explica por qué ese mod es peligroso. Detecta tanto texto en inglé
 </p>
 
 Haz clic en el icono 🔕 junto a cualquier divisa para configurar una alerta. Elige si disparar cuando el precio sube o baja del umbral y el valor en chaos. El icono se vuelve 🔔 dorado cuando hay alerta y rojo cuando se dispara.
-
----
-
-### Session Tracker
-
-<p align="center">
-  <img src="screenshots/session-tracker.png" alt="Session Tracker" width="240">
-  <br><em>Cronómetro de sesión, muertes automáticas y zona actual</em>
-</p>
-
-- **Cronómetro** — tiempo acumulado desde que se inició o resetó la sesión.
-- **Muertes** — detectadas automáticamente del log de PoE2 (`Client.txt`); se actualizan cada 12 segundos.
-- **Zona** — última zona visitada leída del log.
-- **↺** — resetea el cronómetro y las muertes a 0.
-- Arrastrable a cualquier posición (posición persistente).
 
 ---
 

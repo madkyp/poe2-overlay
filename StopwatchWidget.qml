@@ -4,9 +4,9 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import "js/State.js" as State
+import "js/Theme.js" as Theme
 
 // Small draggable stopwatch — manual timer with start/stop/reset.
-// Independent from SessionTracker (which auto-tracks the whole session).
 
 PanelWindow {
     id: root
@@ -125,10 +125,10 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: "#1c1c1e"
-        border.color: "#5a6a80"
+        color: Theme.bg2
+        border.color: Theme.text3
         border.width: 1
-        radius: 6
+        radius: 8
         opacity: 0.93
 
         ColumnLayout {
@@ -137,9 +137,9 @@ PanelWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                Text {
+                Text { font.family: Theme.sans;
                     text: "⠿ ⏱ Timer"
-                    color: "#7adde0"; font.pixelSize: 10; font.bold: true
+                    color: Theme.info; font.pixelSize: 10; font.bold: true
                     Layout.fillWidth: true
                     MouseArea {
                         anchors.fill: parent
@@ -151,17 +151,17 @@ PanelWindow {
                         onReleased:        root._savePos()
                     }
                 }
-                Text {
-                    text: "✕"; color: "#5a3a3a"; font.pixelSize: 10; leftPadding: 4
+                Text { font.family: Theme.sans;
+                    text: "✕"; color: Theme.negLine; font.pixelSize: 10; leftPadding: 4
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.setStopwatchVisible(false) }
                 }
             }
 
             Text {
                 text: root._fmt(root.elapsedMs)
-                color: root.running ? "#dde8f0" : "#7a8aaa"
+                color: root.running ? Theme.text : Theme.text2
                 font.pixelSize: 18; font.bold: true
-                font.family: "monospace"
+                font.family: Theme.mono
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -169,22 +169,22 @@ PanelWindow {
                 Layout.fillWidth: true
                 spacing: 4
                 Rectangle {
-                    Layout.fillWidth: true; height: 18; radius: 3
-                    color: root.running ? "#3a0f0f" : "#0f2a18"
-                    border.color: root.running ? "#7a2020" : "#1e5030"
+                    Layout.fillWidth: true; height: 18; radius: 6
+                    color: root.running ? Theme.negBg : Theme.posBg
+                    border.color: root.running ? Theme.negLine : Theme.posLine
                     border.width: 1
-                    Text {
+                    Text { font.family: Theme.sans;
                         anchors.centerIn: parent
                         text: root.running ? "Stop" : "Start"
-                        color: root.running ? "#d05050" : "#4fc3a0"
+                        color: root.running ? Theme.neg : Theme.accent
                         font.pixelSize: 9; font.bold: true
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.running = !root.running }
                 }
                 Rectangle {
-                    Layout.fillWidth: true; height: 18; radius: 3
-                    color: "#1a1d24"; border.color: "#3a3a45"; border.width: 1
-                    Text { anchors.centerIn: parent; text: "Reset"; color: "#9aa8b8"; font.pixelSize: 9; font.bold: true }
+                    Layout.fillWidth: true; height: 18; radius: 6
+                    color: Theme.bg2; border.color: Theme.line2; border.width: 1
+                    Text { font.family: Theme.sans; anchors.centerIn: parent; text: "Reset"; color: Theme.text2; font.pixelSize: 9; font.bold: true }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: { root.running = false; root.elapsedMs = 0 } }
                 }

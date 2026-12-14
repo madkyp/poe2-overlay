@@ -9,6 +9,7 @@ import "js/TradeApi.js" as TradeApi
 import "js/StatIds.js" as StatIds
 import "js/State.js" as State
 import "js/MapMods.js" as MapMods
+import "js/Theme.js" as Theme
 
 PanelWindow {
     id: root
@@ -242,8 +243,8 @@ PanelWindow {
             case "Rare":     return "#ffff77"
             case "Unique":   return "#af6025"
             case "Magic":    return "#8888ff"
-            case "Currency": return "#aa9e82"
-            default:         return "#c0c0c0"
+            case "Currency": return Theme.text2
+            default:         return Theme.text
         }
     }
 
@@ -252,10 +253,10 @@ PanelWindow {
         id: panel
         anchors { fill: parent; margins: 10 }
         visible: root.showing
-        color: "#1c1c1e"
-        border.color: "#8B7355"
+        color: Theme.bg2
+        border.color: Theme.accentDim
         border.width: 1
-        radius: 6
+        radius: 8
         implicitHeight: col.implicitHeight + 20
 
         ColumnLayout {
@@ -267,7 +268,7 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true
 
-                Text {
+                Text { font.family: Theme.sans;
                     Layout.fillWidth: true
                     text: {
                         if (!root.currentItem) return "Price Check"
@@ -275,46 +276,46 @@ PanelWindow {
                         if (it.rarity === "Rare") return it.name + "  ·  " + it.baseType
                         return it.name
                     }
-                    color: root.currentItem ? root.rarityColor(root.currentItem.rarity) : "#c0b090"
+                    color: root.currentItem ? root.rarityColor(root.currentItem.rarity) : Theme.text2
                     font.pixelSize: 13
                     font.bold: true
                     elide: Text.ElideRight
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     visible: !!root.currentItem
                     text: root.currentItem ? root.currentItem.rarity : ""
-                    color: "#5a5a5a"
+                    color: Theme.text4
                     font.pixelSize: 10
                 }
 
                 // Green dot = mod stat IDs loaded, red = still loading
                 Rectangle {
-                    width: 6; height: 6; radius: 3
-                    color: root.statsReady ? "#3a9a3a" : "#7a3a3a"
+                    width: 6; height: 6; radius: 6
+                    color: root.statsReady ? Theme.pos : Theme.negLine
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     text: "  ✕"
-                    color: "#7a6a50"
+                    color: Theme.text3
                     font.pixelSize: 12
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showing = false }
                 }
             }
 
             // Loading
-            Text {
+            Text { font.family: Theme.sans;
                 visible: root.loading
                 text: "Searching price..."
-                color: "#7a6a50"
+                color: Theme.text3
                 font.pixelSize: 11
             }
 
             // Error
-            Text {
+            Text { font.family: Theme.sans;
                 visible: !root.loading && root.errorMsg !== ""
                 text: root.errorMsg
-                color: "#d20000"
+                color: Theme.neg
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
@@ -328,25 +329,25 @@ PanelWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 22; radius: 3
+                    height: 22; radius: 6
                     color: {
-                        if (!root.mapWarning) return "#2a2a2d"
+                        if (!root.mapWarning) return Theme.line
                         var s = root.mapWarning.summary
-                        if (s === "deadly") return "#3a0f0f"
+                        if (s === "deadly") return Theme.negBg
                         if (s === "danger") return "#3a2a0f"
-                        if (s === "warn")   return "#2a2a0f"
-                        return "#0f2a18"
+                        if (s === "warn")   return Theme.bg2
+                        return Theme.posBg
                     }
                     border.color: {
-                        if (!root.mapWarning) return "#3a3a3a"
+                        if (!root.mapWarning) return Theme.line2
                         var s = root.mapWarning.summary
-                        if (s === "deadly") return "#7a2020"
+                        if (s === "deadly") return Theme.negLine
                         if (s === "danger") return "#7a5020"
                         if (s === "warn")   return "#7a7a20"
-                        return "#1e5030"
+                        return Theme.posLine
                     }
                     border.width: 1
-                    Text {
+                    Text { font.family: Theme.sans;
                         anchors.centerIn: parent
                         text: {
                             if (!root.mapWarning) return ""
@@ -357,12 +358,12 @@ PanelWindow {
                             return "✓  Waystone seguro"
                         }
                         color: {
-                            if (!root.mapWarning) return "#c0c0c0"
+                            if (!root.mapWarning) return Theme.text
                             var s = root.mapWarning.summary
-                            if (s === "deadly") return "#ff7070"
+                            if (s === "deadly") return Theme.neg
                             if (s === "danger") return "#ffaa50"
                             if (s === "warn")   return "#dddd60"
-                            return "#4fc3a0"
+                            return Theme.accent
                         }
                         font.pixelSize: 11; font.bold: true
                     }
@@ -378,7 +379,7 @@ PanelWindow {
                             width: 4
                             Layout.preferredHeight: alertBody.implicitHeight + 4
                             radius: 2
-                            color: modelData.sev === "deadly" ? "#d20000" :
+                            color: modelData.sev === "deadly" ? Theme.neg :
                                    modelData.sev === "danger" ? "#d28030" : "#c0c060"
                         }
 
@@ -387,16 +388,16 @@ PanelWindow {
                             Layout.fillWidth: true
                             spacing: 1
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 text: modelData.label
-                                color: modelData.sev === "deadly" ? "#ff8080" :
+                                color: modelData.sev === "deadly" ? Theme.neg :
                                        modelData.sev === "danger" ? "#ffb060" : "#dddd80"
                                 font.pixelSize: 11
                                 font.bold: true
                             }
-                            Text {
+                            Text { font.family: Theme.sans;
                                 text: modelData.why
-                                color: "#9a9a9a"
+                                color: Theme.text2
                                 font.pixelSize: 9
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
@@ -405,10 +406,10 @@ PanelWindow {
                     }
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     visible: root.mapWarning && root.mapWarning.alerts.length === 0
                     text: "Ningún mod peligroso detectado."
-                    color: "#7a9a7a"
+                    color: Theme.text3
                     font.pixelSize: 10
                     Layout.fillWidth: true
                 }
@@ -430,15 +431,15 @@ PanelWindow {
 
                 ColumnLayout {
                     spacing: 2
-                    Text {
+                    Text { font.family: Theme.serif;
                         text: root.priceResult ? root.fmtChaos(root.priceResult.chaosValue) + "  chaos" : ""
-                        color: "#d4a843"
+                        color: Theme.accent
                         font.pixelSize: 18
                         font.bold: true
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: "poe.ninja price  ·  " + State.getLeague()
-                        color: "#3a3a3a"
+                        color: Theme.line2
                         font.pixelSize: 9
                     }
                 }
@@ -452,7 +453,7 @@ PanelWindow {
 
                 RowLayout {
                     spacing: 6
-                    Text {
+                    Text { font.family: Theme.sans;
                         visible: !!root.priceResult && root.priceResult.type !== "unique"
                         text: {
                             if (!root.priceResult) return ""
@@ -463,28 +464,28 @@ PanelWindow {
                             return "[ not enough data ]"
                         }
                         color: {
-                            if (!root.priceResult) return "#5a5a5a"
+                            if (!root.priceResult) return Theme.text4
                             var c = root.priceResult.confidence
-                            if (c === "high")   return "#3a7a3a"
+                            if (c === "high")   return Theme.pos
                             if (c === "medium") return "#7a7a3a"
-                            return "#7a3a3a"
+                            return Theme.negLine
                         }
                         font.pixelSize: 10
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         visible: !!root.priceResult
                         text: root.priceResult ? root.priceResult.total + " listings" : ""
-                        color: "#3a3a3a"
+                        color: Theme.line2
                         font.pixelSize: 10
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         visible: !!root.priceResult && root.priceResult.type !== "unique"
                                  && root.priceResult.modsTotal !== undefined
                         text: root.priceResult
                               ? (root.priceResult.modsUsed + "/" + root.priceResult.modsTotal + " mods")
                               : ""
                         color: root.priceResult && root.priceResult.modsUsed < root.priceResult.modsTotal
-                               ? "#a06030" : "#3a3a3a"
+                               ? "#a06030" : Theme.line2
                         font.pixelSize: 10
                     }
                 }
@@ -496,25 +497,25 @@ PanelWindow {
                              && root.priceResult.unmapped.length > 0
                     Layout.fillWidth: true
                     spacing: 1
-                    Text {
+                    Text { font.family: Theme.sans;
                         text: "✗ no mapeados (no se buscan):"
                         color: "#a06030"; font.pixelSize: 9; font.italic: true
                     }
                     Repeater {
                         model: root.priceResult ? (root.priceResult.unmapped || []) : []
-                        Text {
+                        Text { font.family: Theme.sans;
                             text: "  • " + modelData
-                            color: "#806040"; font.pixelSize: 9
+                            color: Theme.accentDim; font.pixelSize: 9
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }
                     }
                 }
 
-                Text {
+                Text { font.family: Theme.sans;
                     visible: !!root.priceResult && root.priceResult.listings.length === 0
                     text: "No online listings"
-                    color: "#5a5a5a"
+                    color: Theme.text4
                     font.pixelSize: 11
                 }
 
@@ -522,16 +523,16 @@ PanelWindow {
                     model: root.priceResult ? root.priceResult.listings : []
                     RowLayout {
                         spacing: 10
-                        Text {
+                        Text { font.family: Theme.sans;
                             text: modelData.price
-                            color: "#d4a843"
+                            color: Theme.accent
                             font.pixelSize: 12
                             font.bold: true
                             Layout.minimumWidth: 120
                         }
-                        Text {
+                        Text { font.family: Theme.sans;
                             text: modelData.account
-                            color: "#5a5a5a"
+                            color: Theme.text4
                             font.pixelSize: 11
                             elide: Text.ElideRight
                             Layout.fillWidth: true
@@ -540,10 +541,10 @@ PanelWindow {
                 }
 
                 // Trade link
-                Text {
+                Text { font.family: Theme.sans;
                     visible: !!root.priceResult && root.priceResult.tradeUrl !== ""
                     text: "→ view on trade site"
-                    color: "#4a7aaa"
+                    color: Theme.info
                     font.pixelSize: 10
                     topPadding: 4
                     MouseArea {

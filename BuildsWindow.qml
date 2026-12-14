@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "js/State.js" as State
+import "js/Theme.js" as Theme
 
 PanelWindow {
     id: root
@@ -428,10 +429,10 @@ PanelWindow {
         id: panel
         visible: root.isOpen
         anchors.fill: parent
-        color: "#1c1c1e"
-        border.color: "#8B7355"
+        color: Theme.bg2
+        border.color: Theme.accentDim
         border.width: 1
-        radius: 8
+        radius: 10
 
         // Resize handles
         Item {
@@ -496,9 +497,9 @@ PanelWindow {
                 Layout.fillWidth: true
                 spacing: 8
 
-                Text {
-                    text: "⠿ 📘 Builds importadas (Mobalytics)"
-                    color: "#d4a843"; font.pixelSize: 14; font.bold: true
+                Text { font.family: Theme.sans;
+                    text: "⠿  Builds importadas"
+                    color: Theme.accent; font.pixelSize: 14; font.bold: true
                     Layout.fillWidth: true
                     MouseArea {
                         anchors.fill: parent
@@ -510,9 +511,9 @@ PanelWindow {
                         onReleased:        root._savePos()
                     }
                 }
-                Text {
+                Text { font.family: Theme.sans;
                     text: "✕"
-                    color: "#9a6a50"; font.pixelSize: 14
+                    color: Theme.accentDim; font.pixelSize: 14
                     MouseArea {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: State.setBuildsOpen(false)
@@ -526,32 +527,32 @@ PanelWindow {
                 spacing: 6
 
                 Rectangle {
-                    Layout.fillWidth: true; height: 28; radius: 4
-                    color: "#0d0f12"; border.color: "#3a3a3a"; border.width: 1
-                    TextInput {
+                    Layout.fillWidth: true; height: 28; radius: 6
+                    color: Theme.bg0; border.color: Theme.line2; border.width: 1
+                    TextInput { font.family: Theme.sans;
                         id: urlInput
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                        color: "#dde8f0"; font.pixelSize: 11
+                        color: Theme.text; font.pixelSize: 11
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true
                         onAccepted: if (text.length > 10) root._import(text)
                     }
-                    Text {
+                    Text { font.family: Theme.sans;
                         visible: urlInput.text === ""
                         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                         text: "https://mobalytics.gg/poe-2/builds/…"
-                        color: "#5a5a5a"; font.pixelSize: 11
+                        color: Theme.text4; font.pixelSize: 11
                     }
                 }
 
                 Rectangle {
-                    width: 90; height: 28; radius: 4
-                    color: root.importing ? "#3a3a3a" : "#1e4a3a"
-                    border.color: "#3a7a5a"; border.width: 1
-                    Text {
+                    width: 90; height: 28; radius: 6
+                    color: root.importing ? Theme.line2 : Theme.posBg
+                    border.color: Theme.posLine; border.width: 1
+                    Text { font.family: Theme.sans;
                         anchors.centerIn: parent
                         text: root.importing ? "..." : "Importar"
-                        color: "#7adda0"; font.pixelSize: 11; font.bold: true
+                        color: Theme.pos; font.pixelSize: 11; font.bold: true
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -562,10 +563,10 @@ PanelWindow {
                 }
             }
 
-            Text {
+            Text { font.family: Theme.sans;
                 visible: root.importErr !== ""
                 text: "⚠ " + root.importErr
-                color: "#d05050"; font.pixelSize: 11; Layout.fillWidth: true
+                color: Theme.neg; font.pixelSize: 11; Layout.fillWidth: true
             }
 
             // Body — list + detail
@@ -577,7 +578,7 @@ PanelWindow {
                 Rectangle {
                     Layout.preferredWidth: 230
                     Layout.fillHeight: true
-                    color: "#0d0f12"; border.color: "#2a2a2d"; border.width: 1; radius: 4
+                    color: Theme.bg0; border.color: Theme.line; border.width: 1; radius: 6
 
                     ScrollView {
                         id: listScroll
@@ -591,10 +592,10 @@ PanelWindow {
                             width: listScroll.availableWidth
                             spacing: 2
 
-                            Text {
+                            Text { font.family: Theme.sans;
                                 visible: root.builds.length === 0
                                 text: "  Pega una URL de Mobalytics arriba para importar tu primera build."
-                                color: "#5a5a5a"; font.pixelSize: 10
+                                color: Theme.text4; font.pixelSize: 10
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
                                 Layout.margins: 6
@@ -617,8 +618,8 @@ PanelWindow {
                                 Rectangle {
                                     width: parent ? parent.width : 0
                                     height: 26
-                                    color: "#161a20"
-                                    radius: 3
+                                    color: Theme.bg2
+                                    radius: 6
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
                                         spacing: 6
@@ -629,14 +630,14 @@ PanelWindow {
                                             width: 18; height: 18
                                             fillMode: Image.PreserveAspectFit
                                         }
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             text: rowData ? rowData.className : ""
-                                            color: "#d4a843"; font.pixelSize: 11; font.bold: true
+                                            color: Theme.accent; font.pixelSize: 11; font.bold: true
                                             Layout.fillWidth: true
                                         }
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             text: rowData ? "(" + rowData.count + ")" : ""
-                                            color: "#5a5a5a"; font.pixelSize: 9
+                                            color: Theme.text4; font.pixelSize: 9
                                         }
                                     }
                                 }
@@ -647,9 +648,9 @@ PanelWindow {
                                 Rectangle {
                                     width: parent ? parent.width : 0
                                     height: 42
-                                    radius: 3
-                                    color: rowData && rowData.origIndex === root.selected ? "#2a2a3a" : (rowMouse.containsMouse ? "#181820" : "transparent")
-                                    border.color: rowData && rowData.origIndex === root.selected ? "#5a5a7a" : "transparent"
+                                    radius: 6
+                                    color: rowData && rowData.origIndex === root.selected ? Theme.line : (rowMouse.containsMouse ? Theme.bg2 : "transparent")
+                                    border.color: rowData && rowData.origIndex === root.selected ? Theme.text3 : "transparent"
                                     border.width: 1
 
                                     MouseArea {
@@ -667,20 +668,20 @@ PanelWindow {
                                         ColumnLayout {
                                             Layout.fillWidth: true
                                             spacing: 1
-                                            Text {
+                                            Text { font.family: Theme.sans;
                                                 text: rowData && rowData.build ? rowData.build.name : ""
-                                                color: "#c0b090"; font.pixelSize: 10; font.bold: true
+                                                color: Theme.text2; font.pixelSize: 10; font.bold: true
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
                                             }
-                                            Text {
+                                            Text { font.family: Theme.sans;
                                                 text: {
                                                     if (!rowData || !rowData.build) return ""
                                                     var b = rowData.build
                                                     var asc = b.ascendancy ? "  ·  " + b.ascendancy : ""
                                                     return "by " + b.author + asc
                                                 }
-                                                color: "#5a5a5a"; font.pixelSize: 9
+                                                color: Theme.text4; font.pixelSize: 9
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
                                             }
@@ -689,14 +690,14 @@ PanelWindow {
                                         Rectangle {
                                             visible: rowMouse.containsMouse || trashMouse.containsMouse
                                             Layout.alignment: Qt.AlignVCenter
-                                            width: 22; height: 22; radius: 3
-                                            color: trashMouse.containsMouse ? "#3a0f0f" : "transparent"
-                                            border.color: trashMouse.containsMouse ? "#7a2020" : "transparent"
+                                            width: 22; height: 22; radius: 6
+                                            color: trashMouse.containsMouse ? Theme.negBg : "transparent"
+                                            border.color: trashMouse.containsMouse ? Theme.negLine : "transparent"
                                             border.width: 1
-                                            Text {
+                                            Text { font.family: Theme.sans;
                                                 anchors.centerIn: parent
                                                 text: "🗑"
-                                                color: "#d05050"; font.pixelSize: 11
+                                                color: Theme.neg; font.pixelSize: 11
                                             }
                                             MouseArea {
                                                 id: trashMouse
@@ -716,7 +717,7 @@ PanelWindow {
                 // Detail
                 Rectangle {
                     Layout.fillWidth: true; Layout.fillHeight: true
-                    color: "#0d0f12"; border.color: "#2a2a2d"; border.width: 1; radius: 4
+                    color: Theme.bg0; border.color: Theme.line; border.width: 1; radius: 6
 
                     ScrollView {
                         id: detailScroll
@@ -741,10 +742,10 @@ PanelWindow {
                             }
 
                             // Empty state
-                            Text {
+                            Text { font.family: Theme.sans;
                                 visible: !detail.current
                                 text: "Selecciona una build de la lista o importa una nueva."
-                                color: "#5a5a5a"; font.pixelSize: 11
+                                color: Theme.text4; font.pixelSize: 11
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
                             }
@@ -754,30 +755,30 @@ PanelWindow {
                                 visible: !!detail.current
                                 Layout.fillWidth: true; spacing: 3
 
-                                Text {
+                                Text { font.family: Theme.serif;
                                     text: detail.current ? detail.current.name : ""
-                                    color: "#d4a843"; font.pixelSize: 13; font.bold: true
+                                    color: Theme.accent; font.pixelSize: 13; font.bold: true
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
                                 }
                                 RowLayout {
                                     spacing: 6
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         text: detail.current ? "by " + detail.current.author : ""
-                                        color: "#7a7a7a"; font.pixelSize: 10
+                                        color: Theme.text3; font.pixelSize: 10
                                     }
                                     Item { Layout.fillWidth: true }
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         text: "→ Mobalytics"
-                                        color: "#4a7aaa"; font.pixelSize: 10
+                                        color: Theme.info; font.pixelSize: 10
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                             onClicked: if (detail.current) Qt.openUrlExternally(detail.current.url)
                                         }
                                     }
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         text: root.importing ? "⏳" : "🔄"
-                                        color: "#7adda0"; font.pixelSize: 11
+                                        color: Theme.pos; font.pixelSize: 11
                                         MouseArea {
                                             id: refreshMouse
                                             anchors.fill: parent
@@ -787,16 +788,16 @@ PanelWindow {
                                             onClicked: if (detail.current && detail.current.url) root._import(detail.current.url)
                                         }
                                     }
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         text: "🗑"
-                                        color: "#9a5050"; font.pixelSize: 11
+                                        color: Theme.neg; font.pixelSize: 11
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                             onClicked: root._deleteSelected()
                                         }
                                     }
                                 }
-                                Rectangle { Layout.fillWidth: true; height: 1; color: "#2a2a2d" }
+                                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }
                             }
 
                             // Section delegate — reused for both top-level and variant sections
@@ -805,18 +806,18 @@ PanelWindow {
                                 ColumnLayout {
                                     Layout.fillWidth: true; spacing: 4
 
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         visible: !!modelData.title
                                         text: modelData.title || ""
-                                        color: "#8ab4d4"; font.pixelSize: 12; font.bold: true
+                                        color: Theme.info; font.pixelSize: 12; font.bold: true
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
                                     }
 
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         visible: modelData.kind === "text"
                                         text: modelData.body || ""
-                                        color: "#c0b090"; font.pixelSize: 11
+                                        color: Theme.text2; font.pixelSize: 11
                                         wrapMode: Text.WordWrap
                                         textFormat: Text.PlainText
                                         Layout.fillWidth: true
@@ -828,12 +829,12 @@ PanelWindow {
 
                                         ColumnLayout {
                                             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
-                                            Text { text: "Strengths"; color: "#5fa56f"; font.pixelSize: 10; font.bold: true }
+                                            Text { font.family: Theme.sans; text: "Strengths"; color: Theme.pos; font.pixelSize: 10; font.bold: true }
                                             Repeater {
                                                 model: modelData.strengths || []
-                                                Text {
+                                                Text { font.family: Theme.sans;
                                                     text: "✓ " + modelData
-                                                    color: "#9ac49a"; font.pixelSize: 10
+                                                    color: Theme.pos; font.pixelSize: 10
                                                     wrapMode: Text.WordWrap
                                                     Layout.fillWidth: true
                                                 }
@@ -841,12 +842,12 @@ PanelWindow {
                                         }
                                         ColumnLayout {
                                             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
-                                            Text { text: "Weaknesses"; color: "#a55f5f"; font.pixelSize: 10; font.bold: true }
+                                            Text { font.family: Theme.sans; text: "Weaknesses"; color: Theme.neg; font.pixelSize: 10; font.bold: true }
                                             Repeater {
                                                 model: modelData.weaknesses || []
-                                                Text {
+                                                Text { font.family: Theme.sans;
                                                     text: "✗ " + modelData
-                                                    color: "#c49a9a"; font.pixelSize: 10
+                                                    color: Theme.neg; font.pixelSize: 10
                                                     wrapMode: Text.WordWrap
                                                     Layout.fillWidth: true
                                                 }
@@ -875,14 +876,14 @@ PanelWindow {
                                                     Layout.fillWidth: true; spacing: 1
                                                     RowLayout {
                                                         spacing: 6
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             text: modelData.slot
-                                                            color: "#5a5a5a"; font.pixelSize: 9
+                                                            color: Theme.text4; font.pixelSize: 9
                                                             Layout.preferredWidth: 80
                                                         }
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             text: modelData.name
-                                                            color: modelData.isUnique ? "#af6025" : "#c0b090"
+                                                            color: modelData.isUnique ? "#af6025" : Theme.text2
                                                             font.pixelSize: 11; font.bold: true
                                                             wrapMode: Text.WordWrap
                                                             Layout.fillWidth: true
@@ -890,9 +891,9 @@ PanelWindow {
                                                     }
                                                     Repeater {
                                                         model: modelData.mods || []
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             text: "  " + modelData
-                                                            color: "#7a8aaa"; font.pixelSize: 9
+                                                            color: Theme.text2; font.pixelSize: 9
                                                             wrapMode: Text.WordWrap
                                                             Layout.fillWidth: true
                                                         }
@@ -921,14 +922,14 @@ PanelWindow {
                                                 }
                                                 ColumnLayout {
                                                     Layout.fillWidth: true; spacing: 1
-                                                    Text {
+                                                    Text { font.family: Theme.sans;
                                                         text: modelData.main + (modelData.level ? "  (lvl " + modelData.level + ")" : "")
-                                                        color: "#d4a843"; font.pixelSize: 11; font.bold: true
+                                                        color: Theme.accent; font.pixelSize: 11; font.bold: true
                                                     }
-                                                    Text {
+                                                    Text { font.family: Theme.sans;
                                                         visible: modelData.supports && modelData.supports.length > 0
                                                         text: "+ " + (modelData.supports || []).join(", ")
-                                                        color: "#7a8aaa"; font.pixelSize: 9
+                                                        color: Theme.text2; font.pixelSize: 9
                                                         wrapMode: Text.WordWrap
                                                         Layout.fillWidth: true
                                                     }
@@ -962,16 +963,16 @@ PanelWindow {
                                             ascendancyIds:    modelData.ascendancyIds || []
                                         }
 
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             visible: root._treeLoading
                                             text: "Cargando árbol de pasivas…"
-                                            color: "#7a6a50"; font.pixelSize: 10
+                                            color: Theme.text3; font.pixelSize: 10
                                             Layout.fillWidth: true
                                         }
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             visible: root._treeError !== ""
                                             text: "⚠ " + root._treeError
-                                            color: "#d05050"; font.pixelSize: 10
+                                            color: Theme.neg; font.pixelSize: 10
                                             wrapMode: Text.WordWrap
                                             Layout.fillWidth: true
                                         }
@@ -979,21 +980,21 @@ PanelWindow {
                                         RowLayout {
                                             Layout.fillWidth: true
                                             spacing: 8
-                                            Text {
+                                            Text { font.family: Theme.sans;
                                                 text: "▣ " + (modelData.mainCount || 0) + " nodos principales" +
                                                       (modelData.ascendancyCount ? "  ·  " + modelData.ascendancyCount + " ascendancy" : "") +
                                                       (modelData.jewels && modelData.jewels.length ? "  ·  " + modelData.jewels.length + " jewels" : "")
-                                                color: "#9aa8b8"; font.pixelSize: 11
+                                                color: Theme.text2; font.pixelSize: 11
                                                 Layout.fillWidth: true
                                             }
                                             Rectangle {
-                                                width: treeLinkText.implicitWidth + 14; height: 22; radius: 3
-                                                color: "#1a2535"; border.color: "#3a5060"; border.width: 1
-                                                Text {
+                                                width: treeLinkText.implicitWidth + 14; height: 22; radius: 6
+                                                color: Theme.bg3; border.color: Theme.text4; border.width: 1
+                                                Text { font.family: Theme.sans;
                                                     id: treeLinkText
                                                     anchors.centerIn: parent
                                                     text: "🌳 Ver árbol en Mobalytics"
-                                                    color: "#7adde0"; font.pixelSize: 10; font.bold: true
+                                                    color: Theme.info; font.pixelSize: 10; font.bold: true
                                                 }
                                                 MouseArea {
                                                     anchors.fill: parent
@@ -1012,9 +1013,9 @@ PanelWindow {
                                                 Rectangle {
                                                     width: jewelRow.implicitWidth + 14
                                                     height: 28
-                                                    radius: 3
-                                                    color: "#161a20"
-                                                    border.color: modelData.isUnique ? "#af6025" : "#2a3040"
+                                                    radius: 6
+                                                    color: Theme.bg2
+                                                    border.color: modelData.isUnique ? "#af6025" : Theme.line2
                                                     border.width: 1
                                                     RowLayout {
                                                         id: jewelRow
@@ -1027,9 +1028,9 @@ PanelWindow {
                                                             width: 20; height: 20
                                                             fillMode: Image.PreserveAspectFit
                                                         }
-                                                        Text {
+                                                        Text { font.family: Theme.sans;
                                                             text: modelData.name
-                                                            color: modelData.isUnique ? "#af6025" : "#9aa8b8"
+                                                            color: modelData.isUnique ? "#af6025" : Theme.text2
                                                             font.pixelSize: 9
                                                         }
                                                     }
@@ -1038,7 +1039,7 @@ PanelWindow {
                                         }
                                     }
 
-                                    Rectangle { Layout.fillWidth: true; height: 1; color: "#1a1a1d"; Layout.topMargin: 4 }
+                                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.bg2; Layout.topMargin: 4 }
                                 }
                             }
 
@@ -1062,16 +1063,16 @@ PanelWindow {
                                         property bool active: index === root.variantSel
                                         height: 26
                                         width: tabLabel.implicitWidth + 18
-                                        radius: 3
-                                        color: active ? "#2a3a4a" : "#161a20"
-                                        border.color: active ? "#7adde0" : "#2a3040"
+                                        radius: 6
+                                        color: active ? Theme.line2 : Theme.bg2
+                                        border.color: active ? Theme.info : Theme.line2
                                         border.width: 1
 
-                                        Text {
+                                        Text { font.family: Theme.sans;
                                             id: tabLabel
                                             anchors.centerIn: parent
                                             text: modelData.title || ("Variant " + index)
-                                            color: parent.active ? "#7adde0" : "#8a9aaa"
+                                            color: parent.active ? Theme.info : Theme.text2
                                             font.pixelSize: 10
                                             font.bold: parent.active
                                         }
@@ -1087,17 +1088,17 @@ PanelWindow {
                                             visible: parent.active
                                             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                                             height: 2
-                                            color: "#d4a843"
+                                            color: Theme.accent
                                         }
                                     }
                                 }
                             }
 
                             // Variant description
-                            Text {
+                            Text { font.family: Theme.sans;
                                 visible: !!detail.activeVariant && !!detail.activeVariant.description
                                 text: detail.activeVariant ? detail.activeVariant.description : ""
-                                color: "#9aa8b8"; font.pixelSize: 10
+                                color: Theme.text2; font.pixelSize: 10
                                 wrapMode: Text.WordWrap
                                 textFormat: Text.PlainText
                                 Layout.fillWidth: true
@@ -1119,18 +1120,18 @@ PanelWindow {
 
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    Text {
+                                    Text { font.family: Theme.sans;
                                         text: "Path of Building code"
-                                        color: "#8ab4d4"; font.pixelSize: 12; font.bold: true
+                                        color: Theme.info; font.pixelSize: 12; font.bold: true
                                         Layout.fillWidth: true
                                     }
                                     Rectangle {
-                                        width: 80; height: 22; radius: 3
-                                        color: "#1e4a3a"; border.color: "#3a7a5a"; border.width: 1
-                                        Text {
+                                        width: 80; height: 22; radius: 6
+                                        color: Theme.posBg; border.color: Theme.posLine; border.width: 1
+                                        Text { font.family: Theme.sans;
                                             anchors.centerIn: parent
                                             text: "📋 Copiar"
-                                            color: "#7adda0"; font.pixelSize: 10; font.bold: true
+                                            color: Theme.pos; font.pixelSize: 10; font.bold: true
                                         }
                                         MouseArea {
                                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -1150,7 +1151,7 @@ PanelWindow {
                                 Rectangle {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 80
-                                    color: "#060e18"; border.color: "#2d4060"; border.width: 1; radius: 3
+                                    color: Theme.bg0; border.color: Theme.text4; border.width: 1; radius: 6
                                     clip: true
 
                                     ScrollView {
@@ -1163,7 +1164,7 @@ PanelWindow {
                                             id: pobText
                                             width: parent.width
                                             text: detail.current ? (detail.current.pobCode || "") : ""
-                                            color: "#7a8aaa"; font.pixelSize: 9; font.family: "monospace"
+                                            color: Theme.text2; font.pixelSize: 9; font.family: Theme.mono
                                             wrapMode: TextEdit.WrapAnywhere
                                             readOnly: true
                                             selectByMouse: true
