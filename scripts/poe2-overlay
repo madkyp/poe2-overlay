@@ -10,4 +10,4 @@ case "$1" in
     restart) pkill -f "$PAT"; sleep 0.5 ;;
     *)       pgrep -f "$PAT" >/dev/null && exit 0 ;;
 esac
-cd "$DIR" && exec setsid qs -p "$DIR" >/dev/null 2>&1
+cd "$DIR" && setsid -f qs -p "$DIR" >/dev/null 2>&1 </dev/null
