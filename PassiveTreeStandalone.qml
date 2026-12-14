@@ -74,7 +74,12 @@ PanelWindow {
     function _classNames() {
         if (!treeData || !treeData.classes) return []
         var out = []
-        for (var k in treeData.classes) out.push(treeData.classes[k].name)
+        // Only playable classes: the export also lists Marauder/Templar with
+        // no ascendancies (not in the game yet as of 1.0).
+        for (var k in treeData.classes) {
+            var c = treeData.classes[k]
+            if ((c.ascendancies || []).length > 0) out.push(c.name)
+        }
         return out.sort()
     }
     function _portraitUrl(cls, asc) {
@@ -156,11 +161,8 @@ PanelWindow {
             if (!running) {
                 var home = homeOut.text.trim()
                 loadProc._ran = true
-                loadProc.command = ["sh", "-c",
-                    "F=\"" + home + "/.config/quickshell/poe2/.cache/tree.json\"; " +
-                    "if [ ! -f \"$F\" ]; then " +
-                    "/usr/bin/python3 \"" + home + "/.config/quickshell/poe2/scripts/fetch-tree.py\" >&2; " +
-                    "fi; cat \"$F\""]
+                loadProc.command = ["sh",
+                    home + "/.config/quickshell/poe2/scripts/ensure-cache.sh", "tree"]
                 loadProc.running = true
                 root._assetsBase = "file://" + home + "/.config/quickshell/poe2/.cache/assets/"
                 frameAtlasJsonProc.command = ["sh", "-c",

@@ -19,11 +19,11 @@ var RULES = [
     // ── DANGER ────────────────────────────────────────────────────
     { re: /less recovery rate/i,                         sev: "danger", label: "Less Recovery", why: "Flasks y leech curan menos — combinado con No Regen es letal" },
     { re: /menos.*recuperación/i,                        sev: "danger", label: "Less Recovery", why: "Flasks y leech curan menos" },
-    { re: /to maximum.*resistance/i,                     sev: "danger", label: "−Max Resists", why: "Reduce el cap de resistencias máximas — daño elemental se dispara" },
+    { re: /to maximum.*resistance|maximum player resistances/i, sev: "danger", label: "−Max Resists", why: "Reduce el cap de resistencias máximas — daño elemental se dispara" },
     { re: /máxima.*resistencia/i,                        sev: "danger", label: "−Max Resists", why: "Reduce el cap de resistencias máximas" },
     { re: /penetrat[ei]s?\s+\d+%.*resist/i,              sev: "danger", label: "Resist Penetration", why: "Los monstruos ignoran parte de tus resistencias" },
     { re: /penetran\s+\d+%.*resist/i,                    sev: "danger", label: "Resist Penetration", why: "Los monstruos ignoran parte de tus resistencias" },
-    { re: /extra damage as chaos/i,                      sev: "danger", label: "Extra Chaos Damage", why: "Daño caos extra — ignora la mayoría de defensas y resistencias" },
+    { re: /extra damage as chaos|damage as extra chaos/i, sev: "danger", label: "Extra Chaos Damage", why: "Daño caos extra — ignora la mayoría de defensas y resistencias" },
     { re: /daño adicional.*como caos/i,                  sev: "danger", label: "Extra Chaos Damage", why: "Daño caos extra" },
     { re: /cursed with vulnerability/i,                  sev: "danger", label: "Vulnerability", why: "Maldición: +30% daño físico recibido" },
     { re: /maldecidos con vulnerabilidad/i,              sev: "danger", label: "Vulnerability", why: "Maldición: +30% daño físico recibido" },

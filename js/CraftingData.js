@@ -38,7 +38,7 @@ var SECTIONS = [
             {
                 name: "Vaal Infusers (4 tipos)",
                 applies: "Item con 20%+ calidad",
-                effect: "Sube la calidad por encima del 20% corrompiendo el item. En 0.5 hay 4 variantes: Armourer's (armadura), Blacksmith's (armas marciales), Arcanist's (varita/bastón/cetro), Catalysing (joyería). Requieren ya 20% de calidad.",
+                effect: "Sube la calidad hasta un 10% por encima del máximo, con probabilidad de corromper el item. Hay 4 variantes: Armourer's (armadura), Blacksmith's (armas marciales), Arcanist's (varita/bastón/cetro), Catalysing (joyería). Requieren ya 20% de calidad.",
                 tip: "Solo úsalo si el item ya está bien crafteado — la corrupción es irreversible."
             }
         ]
@@ -105,12 +105,12 @@ var SECTIONS = [
                 name: "Divine Orb",
                 applies: "Magic / Rare / Unique",
                 effect: "Rerollea los valores numéricos de todos los mods del item. Los tipos de mod no cambian.",
-                tip: "Para maximizar valores. En 0.5 son más comunes que antes, así que optimizar valores es más asequible."
+                tip: "Para maximizar valores una vez tienes los mods que quieres."
             },
             {
                 name: "Fracturing Orb",
-                applies: "Rare (mínimo 4 mods)",
-                effect: "Fractura un modificador aleatorio del item bloqueándolo en su lugar. El mod fracturado no puede ser cambiado.",
+                applies: "Rare con al menos 4 mods fracturables",
+                effect: "Fractura un modificador aleatorio del item bloqueándolo en su lugar. El mod fracturado no puede ser cambiado. En 1.0 exige 4 mods *fracturables* (antes bastaban 4 mods cualesquiera).",
                 tip: "Úsalo cuando tienes el mod más importante que quieres conservar pase lo que pase."
             },
             {
@@ -147,7 +147,37 @@ var SECTIONS = [
                 name: "Vaal Cultivation Orb",
                 applies: "Unique Vaal corrompido / Unique normal",
                 effect: "En Uniques Vaal corrompidos: reemplaza hasta 2 modificadores. En otros Uniques: los convierte en un Unique corrompido de la misma clase de item.",
-                tip: "Útil para mejorar Uniques Vaal o transformar Uniques normales en variantes corrompidas. En 0.5 se rebajaron los valores en algunos uniques concretos."
+                tip: "Útil para mejorar Uniques Vaal o transformar Uniques normales en variantes corrompidas."
+            },
+            {
+                name: "Architect's Orb",
+                applies: "Equipo o Joya corrompidos",
+                effect: "Modifica un item corrompido de forma impredecible, o lo destruye.",
+                tip: "Segunda oportunidad para un item ya corrompido — solo si puedes asumir perderlo."
+            },
+            {
+                name: "Vaal Siphoner",
+                applies: "Joyería Rare corrompida",
+                effect: "Añade un umbral de muertes al item. Al cumplirlo, absorbe un modificador aleatorio y mejora los valores numéricos de los demás.",
+                tip: "Úsalo en joyería cuyo mod más flojo no te importe perder."
+            },
+            {
+                name: "Orbs of Sacrifice (Yaomac's / Kopec's / Kamasa's / Yugul's)",
+                applies: "Rare con Corruption Enchantment",
+                effect: "Mejoran el Corruption Enchantment del item y eliminan un modificador aleatorio. Cada una es para un tipo: Yaomac's → arma o carcaj, Kopec's → armadura, Kamasa's → amuleto/anillo/cinturón, Yugul's → joya.",
+                tip: "El mod eliminado es aleatorio: mejor en items con un enchant corrupto bueno y algún mod prescindible."
+            },
+            {
+                name: "Crystallised Corruption",
+                applies: "Gema de habilidad corrompida",
+                effect: "Modifica una gema corrompida de forma impredecible, o la destruye.",
+                tip: "Solo en gemas que puedas reponer."
+            },
+            {
+                name: "Ancient Infuser",
+                applies: "Tablet",
+                effect: "Modifica una Tablet de forma impredecible y la corrompe.",
+                tip: ""
             }
         ]
     },
@@ -308,26 +338,62 @@ var SECTIONS = [
         ]
     },
     {
-        title: "Runes of Aldur (0.5) — Crafteo rúnico",
+        title: "Runeforging y Runas",
         color: "#5a8aca",
         orbs: [
             {
-                name: "Remnant",
-                applies: "Mecánica de liga",
-                effect: "Aparece en cada zona de la liga. Te deja craftear un item a elegir grabando Runic Recipes en sus slots. Tiene entre 2 y 10 slots (más slots = más raro, pero permite craftear items mucho mejores). Al activarlo te enfrentas a un encuentro que debes superar para reclamar el item.",
-                tip: "Añadir más Runeshapes aumenta las oleadas de enemigos y les pone modificadores rúnicos, a cambio de mejores resultados."
-            },
-            {
                 name: "Verisium (Runeforging)",
-                applies: "Armadura",
-                effect: "Se desbloquea en el Acto 1 (misión en Ogham). Gastas Verisium para añadir Runic Ward (nueva defensa) a tus armaduras. Por debajo de nivel 55 la armadura gana Runic Ward sin penalización; las de nivel alto cambian parte de su defensa base por Runic Ward. El Runeforging de armas (con Transcendent Alloy, aplicable a Staves/Wands/Foci) se desbloquea en el Acto 3.",
-                tip: "Runic Ward se activa al llegar a 1 de vida y absorbe daño mientras dura — una capa extra de supervivencia."
+                applies: "Armadura / armas de lanzador",
+                effect: "Vino con la liga Runes of Aldur (0.5) y desde 0.5.5 es parte del juego base. Gastas Verisium para añadir Runic Ward (defensa) a tus armaduras: por debajo de nivel 55 la armadura gana Runic Ward sin penalización; las de nivel alto cambian parte de su defensa base por Runic Ward. También hay Runeforging de armas (Staves/Wands/Foci).",
+                tip: "Runic Ward se activa al llegar a 1 de vida y absorbe daño mientras dura — una capa extra de supervivencia. Precios de Verisium en la categoría Verisium de Economía."
             },
             {
-                name: "Runas nuevas (0.5)",
+                name: "Runas especiales",
                 applies: "Sockets de Rune",
-                effect: "Ancient Runes (efectos especiales según el tipo de arma), Runic Ward Runes (ligadas a la nueva defensa Runic Ward) y runas de Augment/meta-crafting que, en vez de un bonus fijo, añaden una línea de modificador nueva al item (ej. Uhtred's Sidereus en botas añade mods de Chronomancy).",
-                tip: "Aldur's Legacy destruye un Unique Kalguuran o Ezomyte y forja una runa que hereda parte de sus mods (variantes como Passion/Breath/Ire of Aldur). Cadigan's Epiphany convierte todos los sockets de Rune del item en un único socket de Joya."
+                effect: "Ancient Runes (efectos especiales según el tipo de arma), Runic Ward Runes (ligadas a Runic Ward) y runas de Augment/meta-crafting que, en vez de un bonus fijo, añaden una línea de modificador nueva al item.",
+                tip: "Cadigan's Epiphany convierte todos los sockets de Rune del item en un único socket de Joya."
+            },
+            {
+                name: "Aldur's Legacy",
+                applies: "Unique Kalguuran o Ezomyte",
+                effect: "Destruye el Unique y forja una runa que hereda parte de sus mods. En 1.0 hay 7 runas Legacy nuevas, y las runas Legacy son Socket-Bound: no se pueden poner en el mismo Unique del que salieron ni en los Runic Meridian Tattoos del Martial Artist.",
+                tip: "Si tenías runas Legacy tatuadas como Martial Artist, se recuperan con el comando /reclaimsocketboundtattooedrunes."
+            }
+        ]
+    },
+    {
+        title: "Conquerors of Wraeclast (1.0) — Reforging Bench",
+        color: "#b04040",
+        orbs: [
+            {
+                name: "Forgemark (Crimson Iron / Scarlet Hide / Vermilion Gold)",
+                applies: "Rare — Iron: arma/carcaj · Hide: armadura/cinturón · Gold: amuleto/anillo",
+                effect: "Marca el modificador que elijas; al reforjar en el Reforging Bench se sustituye por un modificador aleatorio que queda Fractured (bloqueado aunque sigas crafteando). Varios materiales marcan varios mods. Un item ya reforjado no se puede volver a reforjar.",
+                tip: "Los materiales básicos solo valen hasta item level 64: guarda tus buenas bases de nivel 65+ para los tiers superiores."
+            },
+            {
+                name: "Forgemark Greater (Sanguine Iron / Incurable Hide / Auric Gold) y Raw Bloodstone",
+                applies: "Mismos slots · Raw Bloodstone: Joyas",
+                effect: "Versión de tier superior (caen a partir de nivel 65). Raw Bloodstone es el Forgemark para joyas.",
+                tip: ""
+            },
+            {
+                name: "Forgemark Perfect (Sovereign Iron / Undying Hide / Eternal Gold)",
+                applies: "Mismos slots",
+                effect: "El tier más alto (caen a partir de nivel 75).",
+                tip: "Úsalos en bases de item level alto donde el mod fracturado puede salir en su mejor tier."
+            },
+            {
+                name: "Forgemark de mejora (Crimson Copper / Crimson Leather / Crimson Silver)",
+                applies: "Copper: arma/carcaj · Leather: armadura/cinturón · Silver: amuleto/anillo",
+                effect: "En vez de cambiar el mod marcado, sube su tier en el Reforging Bench.",
+                tip: "Ideal para mejorar un mod que ya te gusta sin arriesgarlo."
+            },
+            {
+                name: "Bloodvials (Komaki / Eldra / Rithva / Sevira)",
+                applies: "Sufijo — Komaki: arma · Eldra: armadura · Rithva: amuleto/anillo · Sevira: amuleto/cinturón",
+                effect: "Ponen un Bloodmark en el sufijo que elijas: al reforjar, el item puede sacar modificadores de la reserva del linaje (bloodline). Para mods de nivel alto (65+).",
+                tip: "Salen de los encuentros de endgame de la liga. Precios en la categoría Forgemarks de Economía."
             }
         ]
     },
