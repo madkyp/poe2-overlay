@@ -1,5 +1,10 @@
 .pragma library
 
+// Guías de crafteo para PoE2 1.0 (Conquerors of Wraeclast).
+// Datos contrastados con poe2db.tw (Essences, Catalysts, Omens, bases, Charms, Liquid Emotions).
+// Regla clave en PoE2: las Essences Lesser/normal/Greater suben Magic → Rare; las Perfect y
+// las corruptas (Hysteria, Delirium...) actúan sobre un Rare quitando un mod aleatorio.
+
 var GUIDES = [
     {
         id: "reading_items",
@@ -11,41 +16,39 @@ var GUIDES = [
         sections: [
             {
                 heading: "Prefijos y Sufijos",
-                content: "Cada item Rare puede tener hasta 6 mods: 3 Prefijos (izquierda/arriba) y 3 Sufijos (derecha/abajo). En el tooltip del juego los prefijos aparecen primero. Saber de qué tipo es cada mod es crítico: si tienes 3 prefijos llenos no puedes añadir más prefijos con Exalted Orb aunque te queden sufijos libres.",
+                content: "Un item Rare puede tener hasta 6 mods explícitos: 3 Prefijos y 3 Sufijos. Saber de qué tipo es cada mod es crítico: si tienes 3 prefijos llenos, un Exalted Orb solo puede añadir sufijos. Pulsa Alt sobre el item en el juego para ver qué es cada mod y su tier.",
                 steps: [],
                 tips: [
-                    "Prefijos típicos: Vida, ES, Armour, Evasion, Daño físico, Spell Damage, +Level of Skills",
-                    "Sufijos típicos: Resistencias, Attack Speed, Cast Speed, Accuracy, Atributos (STR/DEX/INT), Mana",
-                    "Movement Speed en botas es SIEMPRE prefijo — uno de los pocos casos que confunde"
+                    "Prefijos típicos: Vida, Mana, ES/Armour/Evasion, daño añadido, % Spell Damage, +Level of Skills, Movement Speed en botas",
+                    "Sufijos típicos: Resistencias, Attack Speed, Cast Speed, Crítico, Accuracy, Atributos",
+                    "Algunas bases cambian el reparto (Dusk/Gloam/Penumbra/Tenebrous Ring dan prefijos o sufijos extra a cambio de quitar del otro tipo)"
                 ]
             },
             {
                 heading: "Tiers de mods (T1, T2, T3...)",
-                content: "Cada mod tiene varios tiers — el T1 es el mejor (valores más altos), T2 es el segundo mejor, etc. El tier que puede salir depende del ilvl de la base: necesitas ilvl alto para que el T1 esté disponible. En el tooltip del juego el tier aparece a la derecha del mod entre corchetes como [T1] o [T2].",
+                content: "Cada mod tiene varios tiers: T1 es el mejor. El tier que puede salir depende del item level (ilvl) de la base: los T1 de la mayoría de mods necesitan ilvl alto (75–82). Con Alt pulsado el juego muestra el tier de cada mod.",
                 steps: [],
                 tips: [
-                    "ilvl 75+ suele desbloquear T1 en la mayoría de mods importantes",
-                    "Un mod T1 con valor bajo (cerca del mínimo del tier) sigue siendo T1 — el Divine Orb puede subir ese valor",
-                    "Un mod T2 con valor máximo NO es mejor que un T1 con valor mínimo — el tier importa más que el valor dentro del tier"
+                    "Un T1 con valor bajo sigue siendo T1 — un Divine Orb puede subir el valor dentro del tier",
+                    "Un T2 con valor máximo normalmente es peor que un T1 con valor mínimo"
                 ]
             },
             {
                 heading: "Cómo saber si un valor es bueno",
-                content: "Cada tier tiene un rango de valores (min–max). Si el valor está cerca del máximo del tier es casi perfecto. Si está cerca del mínimo, un Divine Orb puede mejorarlo. Por ejemplo: Life T1 puede ir de 85 a 99 — un valor de 87 es T1 pero mejorable, un 98 es casi perfecto.",
+                content: "Cada tier tiene un rango (min–max). Si el valor está cerca del máximo es casi perfecto; si está cerca del mínimo, un Divine Orb puede mejorarlo. poe2db.tw muestra los rangos exactos por tier e ilvl.",
                 steps: [],
                 tips: [
-                    "Poe2db.tw muestra los rangos exactos por tier para cada mod — consúltalo antes de gastar un Divine",
-                    "No uses Divine en un item que no tiene todos los mods correctos — primero consigue los mods, luego optimiza valores",
-                    "Un item con todos los mods correctos en T1 aunque con valores bajos ya vale mucho — el Divine es el último paso"
+                    "No uses Divine en un item al que aún le faltan mods — primero los mods, luego los valores",
+                    "Omen of the Blessed hace que el siguiente Divine solo rerollee los Implicits"
                 ]
             },
             {
                 heading: "Implicits vs. Explicits",
-                content: "Los mods Implicit son los que vienen fijos con la base del item (p.ej. Two-Stone Ring siempre tiene resistencias como implicit). Los Explicit son los mods que se añaden mediante crafteo. Los Implicit no cuentan para el límite de 3 prefijos / 3 sufijos y no pueden ser cambiados por orbes normales — solo por corrupción o en algunos casos por mecánicas especiales.",
+                content: "El Implicit viene fijo con la base (p.ej. Prismatic Ring: +(7–10)% a todas las resistencias elementales; Heavy Belt: % increased Stun Threshold). Los Explicit son los que añades crafteando. Los Implicits no cuentan para el límite de 3+3 y los orbes normales no los cambian.",
                 steps: [],
                 tips: [
-                    "Un item corrompido puede tener un Implicit corrompido adicional — muy poderoso si salió bueno",
-                    "La calidad del item amplifica el Implicit en algunos tipos de item (p.ej. Catalysts en joyería)"
+                    "Elige la base por su implicit: es un mod 'gratis' que no ocupa hueco",
+                    "La corrupción puede añadir enchantments/implicits adicionales"
                 ]
             }
         ]
@@ -60,44 +63,43 @@ var GUIDES = [
         sections: [
             {
                 heading: "Qué hace exactamente",
-                content: "La Fracturing Orb elige un mod aleatorio del item y lo 'fractura' — lo bloquea permanentemente. El mod fracturado nunca puede ser cambiado por ningún orbe posterior (Chaos, Annulment, Exalted). El item queda marcado como Fractured. El resto de mods siguen siendo modificables con normalidad.",
+                content: "La Fracturing Orb elige un mod aleatorio de un Rare con al menos 4 mods y lo fractura: queda bloqueado para siempre. Chaos, Annulment, Exalted, etc. no lo tocan nunca. El resto de mods se siguen pudiendo modificar.",
                 steps: [],
                 tips: [
-                    "Solo se puede fracturar UN mod por item — no hay forma de fracturar dos mods",
-                    "La Fracturing Orb elige el mod a fracturar ALEATORIAMENTE — no puedes elegir cuál",
-                    "Hinekora's Lock previsualiza qué mod fracturará antes de aplicar la Orb — úsala siempre en items caros"
+                    "Solo un mod fracturado por item con la orbe",
+                    "Elige el mod al AZAR — cuantos menos mods buenos haya, más fácil acertar",
+                    "Hinekora's Lock te deja ver el resultado del siguiente orbe antes de usarlo — úsalo en items caros",
+                    "Alternativas que también dejan mods Fractured: Essence of Breach (joyería) y el Reforging Bench de la liga 1.0"
                 ]
             },
             {
-                heading: "Cuándo usar Fracturing Orb",
-                content: "Úsala cuando el item tenga exactamente UN mod T1 muy valioso que no quieres arriesgar perder con crafteo posterior. Si el item tiene 2+ mods buenos, la Fracturing puede fracturar el que no quieres — usa Hinekora's Lock para confirmar antes.",
+                heading: "Cuándo usarla",
+                content: "Cuando el item tiene UN mod muy valioso (T1 alto) que no quieres arriesgar al seguir crafteando. Truco habitual: deja el item con 4 mods donde 3 sean basura y uno el bueno, y fractura: si sale el malo pierdes poco.",
                 steps: [],
                 tips: [
-                    "Mods que merecen ser fracturados: +Level of all Skills T1, Adds Physical Damage T1, Life T1 alto (95+), Movement Speed 30%",
-                    "NO fractures mods mediocres esperando que sean suficientes — espera a tener T1 real"
+                    "Buenos candidatos: +Level of Skills, daño físico añadido T1, Vida T1 alta, 30% Movement Speed",
+                    "No fractures mods mediocres"
                 ]
             },
             {
-                heading: "Orden correcto en el proceso de crafteo",
-                content: "El momento ideal para fracturar es DESPUÉS de tener el mod T1 que quieres conservar, pero ANTES de seguir modificando con Chaos Orbs o Annulment que podrían borrarlo. No fractures al principio (puede salir un mod malo) ni al final (puede que ya hayas gastado recursos en el mod que querías proteger).",
+                heading: "Orden correcto",
+                content: "",
                 steps: [
-                    { n: 1, action: "Consigue el mod T1 objetivo", detail: "Via Essence, Exalted, o crafteo normal. Asegúrate de que el valor es bueno (cerca del máximo del tier)." },
-                    { n: 2, action: "Usa Hinekora's Lock para previsualizar", detail: "Aplica Hinekora's Lock y luego la Fracturing Orb sobre el item — la previsualización mostrará qué mod se fracturaría. Si no es el que quieres, cancela." },
-                    { n: 3, action: "Fractura si la previsualización es correcta", detail: "Confirma la fractura. El mod queda bloqueado para siempre." },
-                    { n: 4, action: "Sigue crafteando el resto del item", detail: "Ahora puedes usar Chaos Orbs, Annulment, Exalted con tranquilidad — el mod fracturado nunca se perderá." }
+                    { n: 1, action: "Consigue el mod objetivo", detail: "Con Essence, Exalted o crafteo normal, y con buen valor dentro del tier." },
+                    { n: 2, action: "Previsualiza con Hinekora's Lock", detail: "Aplica el Lock y comprueba qué mod fracturaría la orbe." },
+                    { n: 3, action: "Fractura", detail: "El mod queda bloqueado para siempre." },
+                    { n: 4, action: "Sigue crafteando", detail: "Chaos, Annulment y Exalted ya no pueden quitar el mod fracturado." }
                 ],
                 tips: [
-                    "Si el item tiene solo 1 mod y es el que quieres fracturar, no necesitas Hinekora's Lock — solo hay un candidato",
-                    "Un item Fractured en el trade vale MÁS que uno sin fracturar si el mod fracturado es valioso — es una garantía para el comprador"
+                    "Un item con un buen mod fracturado vale más en el trade: es una base 'segura' para craftear"
                 ]
             },
             {
                 heading: "Errores comunes",
-                content: "Fracturar demasiado pronto (cuando el mod está en valor bajo del tier — después no puedes usar Divine en ese mod). Fracturar sin Hinekora's Lock y que salga el mod incorrecto. Fracturar un mod que luego resulta ser innecesario para tu build.",
+                content: "Fracturar con el valor bajo dentro del tier (luego el Divine ya no lo cambia). Fracturar sin previsualizar. Fracturar un mod que tu build no necesita.",
                 steps: [],
                 tips: [
-                    "El Divine Orb NO afecta al mod fracturado — fractura DESPUÉS de haber optimizado el valor con Divine si es importante",
-                    "Hay una excepción: si el mod fracturado ya es el máximo posible del tier, no importa que no puedas usar Divine en él"
+                    "El Divine Orb no cambia el mod fracturado — si el valor importa, optimízalo antes"
                 ]
             }
         ]
@@ -108,51 +110,56 @@ var GUIDES = [
         category: "Referencia",
         categoryColor: "#9a6aaa",
         difficulty: "Beginner",
-        summary: "Referencia rápida de qué Essence garantiza qué mod en cada tipo de item.",
+        summary: "Qué Essence garantiza qué mod, y en qué rareza de item se usa cada tier.",
         sections: [
             {
-                heading: "Essences de Vida y Defensa",
-                content: "Essence of the Body → +(85–99) Life en Amuleto, Botas, Guantes, Anillo (Greater tier). Essence of the Mind → +(90–104) Mana en Joyería. Essence of Enhancement → % increased Armour/ES/Evasion en Armadura.",
+                heading: "Cómo se usan (importante)",
+                content: "Lesser, normal y Greater: suben un item MAGIC a Rare añadiendo el mod garantizado. Perfect y las corruptas (Hysteria, Delirium, Horror, Insanity, Abyss, Breach): sobre un item RARE, quitan un mod aleatorio y añaden el garantizado. Ninguna funciona sobre un item Normal: primero Transmutation (y Augmentation si quieres).",
                 steps: [],
                 tips: [
-                    "Essence of the Body (Greater) es la más usada del juego — sirve para cualquier slot de joyería o botas",
-                    "Para Life en Pecho o Casco no hay Essence directa — usa Alchemy o Essences de resistencia y reza por Life aleatoria"
+                    "Omen of Sinistral/Dextral Crystallisation: la siguiente Perfect o corrupta solo quita prefijos / sufijos",
+                    "Varias Essences del mismo tipo se pueden subir de tier en el bench de 3 → 1"
                 ]
             },
             {
-                heading: "Essences de Resistencias",
-                content: "Essence of Insulation → +% Fire Resistance (Lesser: 11–15%, Standard: 21–25%, Greater: 31–35%). Essence of Thawing → +% Cold Resistance (mismos rangos). Essence of Grounding → +% Lightning Resistance (mismos rangos). Aplican en joyería, botas, guantes y armadura.",
+                heading: "Vida, Mana y Defensa",
+                content: "Body → + Vida (Greater: 120–139 en pecho/casco/cinturón/escudo, 100–119 en amuleto/botas/guantes; Perfect en pecho: 8–10% increased maximum Life). Mind → + Mana (Perfect en anillo: % maximum Mana). Enhancement → % increased Armour/Evasion/ES en armadura (Perfect en amuleto: % global de defensas). No hay Essence de ES plano.",
                 steps: [],
                 tips: [
-                    "Si necesitas cerrar una resistencia específica, estas Essences son la forma más directa",
-                    "En joyería combínalas con el Catalyst correspondiente para amplificar el mod de resistencia"
+                    "Essence of the Body es la más usada: casi cualquier pieza defensiva empieza por ella"
                 ]
             },
             {
-                heading: "Essences de Armas (Ataque)",
-                content: "Essence of Torment → Adds Physical Damage to Attacks. Essence of Rage → % increased Attack Speed. Essence of Battle → mod de ataque según tipo de arma. Essence of Flames → Adds Fire Damage. Essence of Ice → Adds Cold Damage. Essence of Electricity → Adds Lightning Damage.",
+                heading: "Resistencias y Atributos",
+                content: "Insulation → Fuego, Thawing → Frío, Grounding → Rayo (Lesser 11–15%, normal 21–25%, Greater 31–35%; en armadura, cinturón y joyería). Ruin → Caos (Greater 16–19%). Infinite → +Atributo (Greater +25–27). Opulence → Rarity en botas/guantes/casco/joyería.",
                 steps: [],
                 tips: [
-                    "Essence of Rage para Attack Speed garantizada es muy eficiente en armas físicas",
-                    "Elige el elemento de la Essence según el elemento principal de tu build de ataque"
+                    "Las Perfect de resistencias dan recoup: Insulation en cinturón, Thawing en casco, Grounding en guantes"
                 ]
             },
             {
-                heading: "Essences de Armas (Hechizos)",
-                content: "Essence of Sorcery → % increased Spell Damage en Varita/Bastón (55–64%). Essence of Flames/Ice/Electricity → Adds elemental Damage to Spells en armas de caster. Essence of Hysteria → Helmet: +1 to Level of all Minion Skills / Boots: 30% increased Movement Speed.",
+                heading: "Armas de ataque",
+                content: "Abrasion → Adds Physical Damage. Flames / Ice / Electricity → daño elemental añadido. Haste → % Attack Speed. Battle → Accuracy (Greater también en guantes y carcaj). Seeking → % Critical Hit Chance. Perfect Battle → +2/+3 Level of all Attack Skills; Perfect Abrasion/Flames/Ice/Electricity → % del daño como daño extra de ese tipo.",
                 steps: [],
                 tips: [
-                    "Essence of Hysteria es la más valiosa del juego para dos usos completamente distintos: Movement Speed en botas y +1 Minion Skills en casco",
-                    "Essence of Sorcery es el equivalente a Essence of Rage pero para builds de hechizo"
+                    "Haste (Attack Speed) y Abrasion (físico) son la base de casi cualquier arma de ataque"
                 ]
             },
             {
-                heading: "Essences especiales",
-                content: "Essence of Delirium → Body Armour: Allocates a random Notable Passive Skill (muy poderoso, aleatorio). Essence of the Abyss → crea 'Mark of the Abyssal Lord' en el item para un mod Desecrado de tier superior en el Well of Souls. Perfect Essences → trabajan sobre items ya Rare reemplazando un mod aleatorio por el garantizado.",
+                heading: "Armas de hechizo y Sceptres",
+                content: "Sorcery → % Spell Damage en Wand/Staff/Focus (Perfect: +2 Spell Skills en Wand, +3 en Staff). Alacrity → % Cast Speed en Focus/Wand/Staff. Seeking → crítico de hechizos. Command (Sceptre) → daño de aliados en tu Presence.",
                 steps: [],
                 tips: [
-                    "Essence of Delirium en pecho puede dar un Notable pasivo gratuito — muy valioso si sale el correcto",
-                    "Perfect Essences son las más raras y caras — úsalas solo para refinar items que ya tienen 5/6 mods correctos"
+                    "Perfect Sorcery es la forma de garantizar +Level of all Spell Skills"
+                ]
+            },
+            {
+                heading: "Essences especiales (sobre Rare)",
+                content: "Hysteria (cambia según slot): casco +1 Level of all Minion Skills · botas 30% Movement Speed · guantes % Critical Damage Bonus · pecho Thorns físico · amuleto % daño recibido recuperado como Vida · cinturón Stun Threshold · anillo Mana Regeneration · escudo Block · carcaj daño con arcos · Focus recarga de ES. Delirium → pecho: asigna un Notable aleatorio. Horror → guantes/botas: 60% más efecto de lo que lleves en los sockets. Insanity → cinturón: al corromper gana dos Enchantments. Abyss → Mark of the Abyssal Lord. Breach → joyería: +20% calidad máxima y un mod Fractured Crafted.",
+                steps: [],
+                tips: [
+                    "Hysteria es la única forma de garantizar 30% Movement Speed en botas",
+                    "Como quitan un mod al azar, úsalas cuando el item aún tiene mods prescindibles"
                 ]
             }
         ]
@@ -163,38 +170,36 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#c47a3a",
         difficulty: "Beginner",
-        summary: "Casco Rare con Life + Resistencias. Si juegas Minions: +1 to Minion Skills garantizado con Essence of Hysteria.",
+        summary: "Casco Rare con Vida + Resistencias. Si juegas Minions: +1 Minion Skills con Essence of Hysteria.",
         sections: [
             {
                 heading: "Dos rutas según tu build",
-                content: "Ruta A (cualquier build): Life + dos Resistencias + mod secundario. Ruta B (builds de Minions): +1 to Level of all Minion Skills garantizado con Essence of Hysteria, luego Life y Resistencias en el resto de mods. El casco es el único slot donde puedes garantizar +1 Minion Skills con una Essence.",
+                content: "Ruta A (cualquier build): Vida + dos Resistencias + un mod secundario. Ruta B (Minions): +1 to Level of all Minion Skills con Essence of Hysteria y el resto Vida y Resistencias.",
                 steps: [],
                 tips: [
-                    "Si juegas Minions, el casco con +1 Minion Skills es una prioridad absoluta — sube el nivel efectivo de todas tus gemas de minion",
-                    "Para otras builds, el casco comparte prioridad con guantes y botas en cuanto a inversión de resources"
+                    "Perfect Essence of Thawing en casco da recoup de daño de frío — opción defensiva interesante"
                 ]
             },
             {
-                heading: "Material necesario",
-                content: "Base de casco ilvl 75+ del tipo correcto (Armour/Evasion/ES según build). Armourer's Scrap ×4. Essence of Hysteria (si builds Minions: garantiza +1 Minion Skills en casco) O Essence of the Body (Greater) para Life garantizada. Exalted Orbs ×2–3. Chaos Orb + Omen of Whittling ×1–2. Divine Orb ×1.",
+                heading: "Material",
+                content: "Base ilvl 75+ del tipo de defensa de tu build. Armourer's Scrap. Transmutation/Augmentation. Essence of the Body (Greater). Essence of Hysteria (ruta Minions). Exalted Orbs ×2–3. Chaos Orb + Omen of Whittling o Erasure. Divine Orb.",
                 steps: [],
                 tips: []
             },
             {
-                heading: "Pasos (ruta Minions)",
+                heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "En estado Normal. Aumenta Armour/Evasion/ES base del casco." },
-                    { n: 2, action: "Essence of Hysteria → Rare", detail: "Garantiza exactamente '+1 to Level of all Minion Skills' en el casco. Este es el mod más valioso para builds de minions — ya está asegurado." },
-                    { n: 3, action: "Evalúa los 3 mods aleatorios", detail: "Busca Life y al menos una Resistencia. Si salió Life + 1 Resistencia → excelente. Si los 3 mods son inútiles → repite con otra base." },
-                    { n: 4, action: "Rellena con Exalted Orbs", detail: "Añade Life (si no salió) y Resistencias en los huecos. Controla prefix/suffix disponibles." },
-                    { n: 5, action: "Elimina mods inútiles", detail: "Chaos Orb + Omen of Whittling para el peor mod. Cuida de no borrar el +1 Minion Skills — es un prefix." },
-                    { n: 6, action: "Divine Orb", detail: "Optimiza Life y Resistencias. El +1 Minion Skills es un valor fijo — el Divine no lo afecta." },
-                    { n: 7, action: "Socket con Artificer's Orb", detail: "Añade socket para Rune o Soul Core. Iron Rune (defensa) o una Soul Core relevante para tu build de minions." }
+                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "Sube la defensa base del casco." },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Las Essences necesitan un item Magic. Si sale algo útil (Vida, Resistencia), mejor." },
+                    { n: 3, action: "Greater Essence of the Body → Rare", detail: "Garantiza +(120–139) Vida y lo convierte en Rare conservando los mods Magic." },
+                    { n: 4, action: "Rellena con Exalted Orbs", detail: "Resistencias (sufijos). Usa Omen of Dextral Exaltation para que solo añada sufijos." },
+                    { n: 5, action: "Ruta Minions: Essence of Hysteria", detail: "Sobre el Rare: quita un mod al azar y añade +1 Minion Skills. Hazlo cuando aún quede algún mod prescindible, y vuelve a rellenar con Exalted." },
+                    { n: 6, action: "Limpia mods malos", detail: "Chaos Orb + Omen of Whittling (quita el de menor nivel) o Sinistral/Dextral Erasure." },
+                    { n: 7, action: "Divine Orb", detail: "Optimiza Vida y Resistencias." }
                 ],
                 tips: [
-                    "Para la ruta no-Minions usa Essence of the Body en el paso 2 para Life garantizada en vez de +1 Skills",
-                    "+1 to Level of all Minion Skills afecta a TODAS las gemas de minion que uses — es multiplicativo en el daño total"
+                    "+1 Minion Skills sube el nivel de todas tus gemas de minion a la vez"
                 ]
             }
         ]
@@ -205,40 +210,38 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#8a7a5a",
         difficulty: "Beginner",
-        summary: "Cinturón Rare con Life + Resistencias + Flask Charges. Uno de los slots más fáciles de craftear bien.",
+        summary: "Cinturón Rare con Vida + Resistencias. Fácil de craftear y la base decide los Charm Slots.",
         sections: [
             {
                 heading: "Objetivo final",
-                content: "Cinturón Rare con: +(70–99) to maximum Life · +(25–35)% a dos Resistencias · Flask Charges Generated o Stun Threshold. El cinturón es un slot relativamente fácil de craftear — tiene menos slots que otros items y los mods objetivo son claros.",
+                content: "Cinturón Rare con Vida alta, dos Resistencias y un mod útil (Stun Threshold, Armour, Atributo o mods de Flask/Charm). Los cinturones tienen además 1–3 Charm Slots según la base.",
                 steps: [],
                 tips: [
-                    "El cinturón es ideal para practicar el flujo de crafteo antes de atacar slots más caros como el pecho",
-                    "Stun Threshold en cinturón reduce mucho la probabilidad de ser stunneado en endgame — muy útil para builds de melee"
+                    "Essence of Insanity en cinturón: al corromperlo gana dos Enchantments"
                 ]
             },
             {
                 heading: "Elegir la base",
-                content: "Heavy Belt: +25–35 Strength implicit — bueno para builds STR. Chain Belt: +9–12 Mana Regen implicit. Leather Belt: +25–40 Life implicit — la mejor base para Life builds, el implicit ya suma vida. Rustic Sash: % increased Physical Damage implicit — bueno para builds de ataque físico. Studded Belt: % increased Evasion implicit. Ilvl 75+ siempre.",
+                content: "Heavy Belt: % Stun Threshold (melee). Plate Belt: +Armour. Rawhide Belt: % recuperación de Vida de flasks. Linen Belt: recuperación de Mana de flasks. Wide/Mail/Fine Belt: cargas de flask. Long/Ornate/Double Belt: duración y cargas de Charms. Utility Belt: 20% de la recuperación de flask instantánea. Invoking Belt: % Cast Speed. Sinew Belt: +Strength. Golden Obi: Rarity. Siempre ilvl 75+.",
                 steps: [],
                 tips: [
-                    "Leather Belt es la base más usada — el implicit de Life es directamente útil para cualquier build",
-                    "Rustic Sash para builds de ataque físico que quieren exprimir todo el daño posible"
+                    "Para casters Invoking Belt da Cast Speed en un slot donde normalmente no existe",
+                    "Si juegas con varios Charms, mira cuántos Charm Slots tiene la base"
                 ]
             },
             {
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Essence of the Body (Standard o Greater)", detail: "Garantiza Life en el cinturón. Standard da +(70–84), Greater da +(85–99). Con Leather Belt como base sumas el implicit de Life encima." },
-                    { n: 2, action: "Evalúa los mods aleatorios", detail: "Busca Resistencias. El cinturón tiene solo 4 mods totales (2 prefix + 2 suffix) — con Life garantizada solo quedan 3 huecos. Si salió 1–2 Resistencias → perfecto." },
-                    { n: 3, action: "Rellena con Exalted Orb", detail: "Añade la Resistencia que falte o Flask Charges Generated (suffix muy buscado para QoL en endgame)." },
-                    { n: 4, action: "Elimina mod inútil si aparece", detail: "Chaos Orb + Omen of Whittling. En cinturones los mods típicamente inútiles son Mana o Accuracy." },
-                    { n: 5, action: "Divine Orb para optimizar", detail: "Maximiza Life y Resistencias. El impacto en cinturón no es tan grande como en pecho, pero si el cinturón es muy bueno vale la pena." },
-                    { n: 6, action: "Collarbone Abyss (opcional)", detail: "Aplica Collarbone Ancient si tienes huecos libres. Los mods Abyss en cinturones pueden incluir bonuses únicos de Flask o efectos especiales." }
+                    { n: 1, action: "Transmutation (+ Augmentation)", detail: "Deja el cinturón Magic; si sale una resistencia, perfecto." },
+                    { n: 2, action: "Greater Essence of the Body → Rare", detail: "Garantiza +(120–139) Vida en cinturón." },
+                    { n: 3, action: "Rellena con Exalted Orbs", detail: "Resistencias (sufijos). Omen of Dextral Exaltation para forzar sufijo." },
+                    { n: 4, action: "Limpia el mod inútil", detail: "Chaos Orb + Omen of Whittling o Erasure." },
+                    { n: 5, action: "Divine Orb", detail: "Optimiza Vida y Resistencias." },
+                    { n: 6, action: "Opcional: Perfect Essence of Insulation", detail: "Recoup de daño de fuego como Vida (quita un mod al azar)." }
                 ],
                 tips: [
-                    "El cinturón tiene MENOS slots que otros items (4 mods max en lugar de 6) — no intentes poner 6 mods, no caben",
-                    "Flask Charges Generated es uno de los sufijos más cómodos del juego — los flasks se recargan mucho más rápido"
+                    "Es un slot barato para practicar el flujo completo de crafteo"
                 ]
             }
         ]
@@ -249,50 +252,38 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#aa4a4a",
         difficulty: "Intermediate",
-        summary: "Crafteo de arma para Witch/Necromancer. Los mods objetivo son completamente distintos a armas de ataque o hechizo propio.",
+        summary: "Arma/Sceptre para builds de minions. Los mods objetivo son distintos a los de ataque o hechizo propio.",
         sections: [
             {
-                heading: "Diferencia clave respecto a otras armas",
-                content: "En builds de Minions el personaje NO ataca directamente — los minions hacen el daño. Por tanto los mods de Adds Physical Damage, Attack Speed o Spell Damage para el jugador no sirven de nada. Los mods objetivo son: +Level of Minion Skills, % increased Minion Damage, Minion Attack/Cast Speed, Minions have % increased Life.",
+                heading: "Diferencia clave",
+                content: "En builds de Minions el daño lo hacen los minions: Adds Physical Damage o Spell Damage para ti no sirven. Objetivo: +Level of all Minion Skills, % Minion Damage, velocidad de minions, vida de minions.",
                 steps: [],
                 tips: [
-                    "+# to Level of all Minion Skills es el mod más poderoso — sube el nivel de todas tus gemas de minion a la vez",
-                    "Un arma con +2 to all Minion Skills puede doblar efectivamente el daño de tus minions si las gemas son de alto nivel"
+                    "+Level of all Minion Skills es el mod más potente",
+                    "Necrotic Catalyst potencia los mods de minion en anillos y amuletos"
                 ]
             },
             {
                 heading: "Elegir la base",
-                content: "Para builds de Minions la base del arma importa menos que para otras builds — no la usas para atacar. Lo importante es el ilvl (75+) y el tipo de arma que requiera tu build. Wand o Sceptre son los más comunes para Witch/Necromancer. El implicit del Sceptre suele dar bonuses de Minions o Elemental — muy útil.",
+                content: "Lo habitual es Wand o Sceptre (el Sceptre aporta Spirit y la Essence of Command da daño de aliados en tu Presence). Lo importante es ilvl alto (75+).",
                 steps: [],
                 tips: [
-                    "Sceptre con implicit de +1 to Level of all Minion Skills es la base endgame para Necromancer — muy cara en trade",
-                    "Si llevas escudo, una Wand con +1 Skills en mano principal es el setup más eficiente"
-                ]
-            },
-            {
-                heading: "Mods objetivo",
-                content: "Prefijos: +# to Level of all Minion Skills (el más valioso), % increased Minion Damage, Minions have % increased Maximum Life. Sufijos: Minions have % increased Attack Speed, Minions have % increased Cast Speed, +# to Level of all [tipo específico] Skills (Skeleton Skills, Zombie Skills, etc.).",
-                steps: [],
-                tips: [
-                    "+Level of all Minion Skills es PREFIX — controla que tienes espacio de prefijo antes de usar Exalted",
-                    "Los mods específicos por tipo de minion (Skeleton, Zombie, Spectre) son más fáciles de conseguir que el genérico 'all Minion Skills'"
+                    "En muchos casos es más barato comprar en trade un arma con +Minion Skills ya hecha"
                 ]
             },
             {
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Busca base con implicit de Minions", detail: "Sceptre con +1 to Minion Skills o Wand con Spell Damage (que al menos no sea inútil aunque no sea minion-específico). ilvl 75+." },
-                    { n: 2, action: "Arcanist's Etcher al 20% calidad", detail: "Para Wand/Sceptre/Staff usa Arcanist's Etcher, no Whetstone." },
-                    { n: 3, action: "Orb of Alchemy → Rare", detail: "Para armas de Minion el método más eficiente al principio es Alchemy directo — si salió +1 Minion Skills entre los 4 mods ya tienes una base sólida." },
-                    { n: 4, action: "Si no salió +1 Minion Skills: Essence o Exalted", detail: "Usa Exalted Orb buscando +Level of Minion Skills si aún tienes huecos de prefix. O busca la base directamente en trade con el mod ya presente." },
-                    { n: 5, action: "Añade Minion Damage y Speed", detail: "Rellena los huecos restantes con mods de daño y velocidad de minions con Exalted Orbs." },
-                    { n: 6, action: "Fracturing Orb en +1 Minion Skills", detail: "Si conseguiste +1 to Level of all Minion Skills en valor máximo, fractura ese mod con Hinekora's Lock para previsualizar primero." },
-                    { n: 7, action: "Divine Orb para Minion Damage", detail: "Optimiza los valores de % Minion Damage y Minion Speed — el rango puede ser grande." }
+                    { n: 1, action: "Base ilvl 75+", detail: "Wand o Sceptre según tu build." },
+                    { n: 2, action: "Calidad al 20% con Arcanist's Etcher", detail: "Etcher para armas de caster, no Whetstone." },
+                    { n: 3, action: "Orb of Alchemy → Rare", detail: "Omen of Sinistral Alchemy fuerza el máximo de prefijos, que es donde están casi todos los mods de minion." },
+                    { n: 4, action: "Exalted Orbs", detail: "Busca +Minion Skills y Minion Damage (prefijos). Omen of Sinistral Exaltation para forzar prefijo." },
+                    { n: 5, action: "Fracturing Orb", detail: "Si consigues +Minion Skills, fracturalo previsualizando con Hinekora's Lock." },
+                    { n: 6, action: "Divine Orb", detail: "Optimiza % Minion Damage y velocidad." }
                 ],
                 tips: [
-                    "En muchos casos es más eficiente comprar en trade un arma con +1–2 Minion Skills ya en ella y luego añadir el resto de mods",
-                    "Essence of Hysteria en CASCO (no arma) da +1 Minion Skills — el casco y el arma son los dos slots donde se acumula esta bonificación"
+                    "Essence of Hysteria en CASCO da +1 Minion Skills — casco y arma se suman"
                 ]
             }
         ]
@@ -303,40 +294,36 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#6a9aaa",
         difficulty: "Beginner",
-        summary: "Guantes Rare con Life + Attack/Cast Speed + Resistencias. El slot más flexible para añadir velocidad.",
+        summary: "Guantes Rare con Vida + Resistencias + Accuracy o mods de ataque.",
         sections: [
             {
                 heading: "Objetivo final",
-                content: "Guantes Rare con: +(70–99) to maximum Life · % increased Attack Speed (para builds de ataque) o % increased Cast Speed (para casters) · +(21–35)% a una o dos Resistencias. Los guantes son el mejor slot para conseguir velocidad de ataque o casteo además de defensas.",
+                content: "Guantes Rare con Vida, una o dos Resistencias y un mod ofensivo útil para tu build (Accuracy, daño añadido a ataques, Attack Speed si tu build lo permite en guantes). Hysteria en guantes da % Critical Damage Bonus.",
                 steps: [],
                 tips: [
-                    "Attack Speed en guantes afecta a TODOS los ataques con cualquier arma — muy eficiente por slot",
-                    "Para casters, Cast Speed en guantes libera ese sufijo en el arma para otros mods"
+                    "Greater Essence of Battle también puede ir en guantes (Accuracy)",
+                    "Perfect Essence of Grounding en guantes: recoup de daño de rayo"
                 ]
             },
             {
                 heading: "Elegir la base",
-                content: "Elige el tipo de defensa de la base según tu build: Armour (STR), Evasion (DEX), ES (INT) o híbrido. Los guantes tienen solo 1 socket. ilvl 75+ para tener acceso a T1 en Life y velocidad.",
+                content: "Elige el tipo de defensa de tu build (Armour, Evasion, ES o híbrido). ilvl 75+ para acceder a los T1.",
                 steps: [],
-                tips: ["Las bases de guantes no tienen grandes diferencias de implicit — elige principalmente por el tipo de defensa"]
+                tips: []
             },
             {
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "En estado Normal." },
-                    { n: 2, action: "Essence of the Body (Greater) → Rare", detail: "Garantiza +(85–99) Life. Los 3 mods restantes son aleatorios — busca que salga Attack/Cast Speed o una Resistencia." },
-                    { n: 3, action: "Evalúa mods aleatorios", detail: "¿Salió Attack Speed o Cast Speed? Si sí, es un gran resultado. Si no, decide si continúas o repites con otra base." },
-                    { n: 4, action: "Añade Attack/Cast Speed con Exalted", detail: "Si no salió, usa Exalted Orb buscando el sufijo de velocidad. Attack Speed y Cast Speed son SUFIJOS — comprueba que tengas huecos de suffix." },
-                    { n: 5, action: "Añade Resistencias", detail: "Rellena los huecos de suffix restantes con Resistencias. Fire, Cold o Lightning según lo que más necesites." },
-                    { n: 6, action: "Elimina mods inútiles", detail: "Chaos + Omen of Whittling para el mod más débil. En guantes los mods típicamente inútiles son Mana o Accuracy Rating." },
-                    { n: 7, action: "Divine Orb", detail: "Optimiza Life y los % de velocidad. Attack/Cast Speed T1 puede ir del 12% al 17% — un Divine puede subir varios puntos de DPS." },
-                    { n: 8, action: "Socket + Rib Abyss (opcional)", detail: "Añade socket con Artificer's Orb. Rib Ancient para mod Desecrado si tienes hueco." }
+                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "" },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic para poder usar la Essence." },
+                    { n: 3, action: "Essence → Rare", detail: "Body (Vida 100–119 en Greater) o la resistencia que más te falte (Insulation/Thawing/Grounding)." },
+                    { n: 4, action: "Exalted Orbs", detail: "Rellena Vida/Resistencias y el mod ofensivo. Controla los huecos de prefijo/sufijo." },
+                    { n: 5, action: "Limpia mods malos", detail: "Chaos Orb + Omen of Whittling o Erasure." },
+                    { n: 6, action: "Divine Orb", detail: "Optimiza valores." },
+                    { n: 7, action: "Socket", detail: "Artificer's Orb y una Rune o Soul Core." }
                 ],
-                tips: [
-                    "Si tras el paso 2 salió Attack Speed + Life, ya tienes los 2 mods clave — añade Resistencias en los huecos",
-                    "Accuracy Rating en guantes es útil para builds de ataque que tengan problemas de hit chance — no lo descartes sin comprobarlo"
-                ]
+                tips: []
             }
         ]
     },
@@ -346,96 +333,72 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#c47a3a",
         difficulty: "Advanced",
-        summary: "Cómo usar el Recombinator para fusionar los mejores mods de dos items en uno. Ejemplo con dos anillos.",
+        summary: "Fusionar los mejores mods de dos items en uno. Ejemplo con dos anillos.",
         sections: [
             {
-                heading: "El objetivo del ejemplo",
-                content: "Tenemos dos anillos: Anillo A con Life T1 + All Resistances T1 + dos mods malos. Anillo B con Accuracy T1 + Added Physical Damage T1 + dos mods malos. Queremos un anillo con Life T1 + All Resistances T1 + Added Physical Damage T1.",
+                heading: "El objetivo",
+                content: "Anillo A con Vida T1 + Resistencia T1 y dos mods malos. Anillo B con un mod ofensivo T1 y mods malos. Queremos un anillo con los mods buenos de ambos.",
                 steps: [],
                 tips: [
-                    "El Recombinator es endgame — solo úsalo en items con al menos 2 mods T1 reales que valga la pena preservar",
-                    "Cuantos más mods quieras transferir, menor es la probabilidad de éxito — apunta a máximo 2 mods"
+                    "Solo merece la pena con mods T1 difíciles de juntar",
+                    "Cuantos más mods intentas pasar, menos probabilidad"
                 ]
             },
             {
                 heading: "Preparación",
-                content: "Ambos items deben ser de la MISMA clase (p.ej. dos anillos, o dos amuletos). La base puede ser diferente — el resultado hereda una de las dos bases aleatoriamente. Necesitas Artifacts obtenidos en encuentros de Expedition en el Atlas.",
+                content: "Los dos items deben ser de la MISMA clase (dos anillos). La base del resultado sale al azar entre las dos. Se paga con Artifacts de Expedition.",
                 steps: [],
                 tips: [
-                    "Farmea Expedition en el Atlas para acumular Artifacts antes de intentar el Recombinator",
-                    "El coste en Artifacts es mayor cuanto más raros/poderosos son los mods que intentas transferir"
+                    "Ten varias copias de cada item: si falla se pierden"
                 ]
             },
             {
                 heading: "Proceso",
                 content: "",
                 steps: [
-                    { n: 1, action: "Craftea dos copias del mismo item base", detail: "Ejemplo: craftea varios anillos hasta tener uno con Life T1 + Res T1 y otro con el mod ofensivo T1 que buscas." },
-                    { n: 2, action: "Desbloquea el Recombinator", detail: "Completa tu primer Expedition en el Atlas. El bench aparece en tu Hideout." },
-                    { n: 3, action: "Selecciona los mods a transferir", detail: "En el Recombinator, marca exactamente los 2 mods que quieres en el resultado: Life T1 del Anillo A y Added Physical Damage T1 del Anillo B." },
-                    { n: 4, action: "Revisa el coste y la probabilidad", detail: "El interface muestra el coste en Artifacts y una probabilidad estimada. Con 2 mods T1 el coste es alto — asegúrate de tener suficientes Artifacts." },
-                    { n: 5, action: "Confirma la recombinación", detail: "Si la probabilidad es aceptable (>20% es razonable para mods T1), confirma. Ambos anillos se destruyen en caso de fallo." },
-                    { n: 6, action: "Si falla: repite desde el paso 1", detail: "Necesitas craftear dos nuevos anillos con los mods objetivo. Por eso siempre hay que tener varias copias de la base." },
-                    { n: 7, action: "Si tiene éxito: añade el tercer mod", detail: "El resultado tiene Life T1 + Added Physical Damage T1 (y posiblemente algún mod extra aleatorio). Ahora usa Exalted Orb para añadir All Resistances o lo que falte." }
+                    { n: 1, action: "Prepara los dos anillos", detail: "Cada uno con el mod o mods que quieres conservar." },
+                    { n: 2, action: "Selecciona los mods", detail: "En el Recombinator marca qué mods quieres en el resultado." },
+                    { n: 3, action: "Revisa coste y probabilidad", detail: "La interfaz muestra el coste en Artifacts y la probabilidad." },
+                    { n: 4, action: "Confirma", detail: "Si falla, ambos items se destruyen." },
+                    { n: 5, action: "Completa el resultado", detail: "Rellena huecos libres con Exalted Orbs." }
                 ],
                 tips: [
-                    "NO intentes transferir 3 mods — la probabilidad cae tanto que no compensa",
-                    "Farmea múltiples copias de las bases antes de empezar — un intento fallido sin material de repuesto es muy frustrante",
-                    "El Recombinator es especialmente potente para items de alto valor donde los mods T1 son rarísimos juntos de forma natural"
+                    "No intentes pasar 3+ mods: la probabilidad cae demasiado"
                 ]
-            },
-            {
-                heading: "Cuándo merece la pena",
-                content: "Vale la pena cuando: tienes dos items cada uno con UN mod T1 muy difícil de conseguir junto al otro, y el coste de craftear más items manualmente sería mayor que el coste de los Artifacts. No vale la pena para items con mods comunes que puedes conseguir fácil con Essences.",
-                steps: [],
-                tips: []
             }
         ]
     },
     {
         id: "corruption_by_slot",
-        title: "Corrupción estratégica por slot",
+        title: "Corrupción estratégica",
         category: "Mecánicas",
         categoryColor: "#aa4a4a",
         difficulty: "Advanced",
-        summary: "Qué implicits corruptos buscar en cada pieza de gear para máximo impacto.",
+        summary: "Qué puede pasar al corromper, cómo reducir el riesgo y qué alternativas hay.",
         sections: [
             {
-                heading: "Cómo funcionan los implicits corruptos",
-                content: "Al corromper con Vaal Orb, uno de los resultados posibles es añadir un implicit corrupto al item (además de otros resultados: sin cambio, modificar un mod existente, o añadir un socket). Los implicits corruptos son únicos y no pueden conseguirse de ninguna otra forma. Cada tipo de item tiene su propio pool de implicits posibles.",
+                heading: "Cómo funciona",
+                content: "Al usar un Vaal Orb el item queda corrompido y puede: no cambiar, alterar sus valores, ganar un enchantment/implicit corrupto, ganar un socket, o cambiar a peor. Después ya no se puede modificar con currency normal. Cada clase de item tiene su propia lista de resultados (consúltala en poe2db).",
                 steps: [],
                 tips: [
-                    "⚠ Desde 0.5 el Omen of Corruption ya NO se obtiene — la corrupción es RNG puro, no puedes forzar el implicit",
-                    "Hinekora's Lock previsualiza el resultado de la Vaal Orb — úsalo en items valiosos para no corromper a ciegas",
-                    "El resultado de corrupción que rerollea valores numéricos ahora MULTIPLICA cada mod según su valor actual (antes era totalmente aleatorio)"
+                    "Hinekora's Lock previsualiza el resultado del Vaal Orb — en items caros, úsalo siempre",
+                    "Desde 0.5 el Omen of Corruption (siempre cambia) dejó de obtenerse — si tienes alguno guardado aún funciona",
+                    "Essence of Insanity en cinturón: al corromper gana dos Enchantments"
                 ]
             },
             {
-                heading: "Implicits por slot",
-                content: "Casco: % increased Area of Effect, Socketed Gems have +# Level, % increased Minion Damage. Pecho: % increased Life, Reflected Damage reduction, Socketed Gems have +# Level. Guantes: % increased Attack Speed, % increased Cast Speed, Adds Physical/Elemental Damage. Botas: % increased Movement Speed (adicional al mod explícito), % increased Mana Regeneration, Cannot be Frozen. Armas: +# to Level of all Skills (muy poderoso), % increased Spell/Physical Damage, Gain % of Physical as extra Element.",
+                heading: "Después de corromper",
+                content: "Architect's Orb modifica un item corrompido de forma impredecible o lo destruye. Vaal Cultivation Orb actúa sobre Uniques. Ancient Infuser y Crystallised Corruption son otras vías de la 1.0 — mira la sección Corrupción en la pestaña de orbes.",
                 steps: [],
                 tips: [
-                    "+# to Level of all Skills en arma como implicit corrupto es uno de los mejores resultados posibles del juego",
-                    "% increased Movement Speed en botas como implicit se suma al explicit — puedes superar el cap normal de Mov Speed"
+                    "Comprar el item ya corrompido con el resultado que buscas suele ser más barato que intentarlo"
                 ]
             },
             {
-                heading: "Implicits de joyería",
-                content: "Anillos: % increased Life Leech, Elemental Damage Penetration, Reflects Damage to Attackers, % increased Mana. Amuletos: % increased Global Critical Multiplier, +# to Level of all Skills, % increased Damage, Elemental Weakening on Hit. Cinturón: % increased Flask Effect Duration, % increased Stun and Block Recovery.",
+                heading: "Cuándo corromper",
+                content: "Solo cuando el item ya está terminado y puedes asumir perderlo o empeorarlo. Es siempre el último paso.",
                 steps: [],
-                tips: [
-                    "+# to Level of all Skills en amuleto como implicit corrupto es equiparable al anointment en valor",
-                    "% increased Global Critical Multiplier en anillo es muy buscado en builds de crítico"
-                ]
-            },
-            {
-                heading: "Cuándo corromper para implicits",
-                content: "Solo merece la pena cuando el item base ya es casi perfecto y aceptas el riesgo: la corrupción puede no añadir nada (o bloquear el item) y es irreversible. Desde 0.5 ya no existe el Omen of Corruption, así que no hay forma de garantizar el implicit — es RNG. Previsualiza con Hinekora's Lock antes de tirar.",
-                steps: [],
-                tips: [
-                    "Comprar items ya corrompidos con el implicit que buscas en el trade suele ser más barato que intentar conseguirlo tú mismo",
-                    "Los items con implicits corruptos muy buenos valen mucho más en el mercado — es una fuente de ingresos para crafters avanzados"
-                ]
+                tips: []
             }
         ]
     },
@@ -448,41 +411,38 @@ var GUIDES = [
         summary: "Qué currency guardar, qué gastar y cuándo merece la pena invertir en craftear.",
         sections: [
             {
-                heading: "Durante la campaña (Actos 1–4)",
-                content: "No merece la pena invertir currency seria en gear de campaña. El gear que usas en el Acto 2 quedará obsoleto en el Acto 3. Equipa lo que caiga al suelo o usa Transmutation + Augmentation en buenas bases para tener algo funcional.",
+                heading: "Durante la campaña (Actos 1–6)",
+                content: "No inviertas currency seria en gear de campaña: lo cambiarás pronto. Equipa lo que caiga y usa Transmutation + Augmentation (y Regal) en buenas bases.",
                 steps: [],
                 tips: [
-                    "USA libremente: Transmutation, Augmentation, Armourer's Scrap, Whetstone — son abundantes y no valen mucho",
-                    "GUARDA siempre: Exalted Orbs, Divine Orbs, Fracturing Orbs, Essences, Omens — son endgame",
-                    "Las Essences son la excepción: úsalas en el Acto 3–4 si necesitas un slot específico que no puedes cubrir con drops"
+                    "USA libremente: Transmutation, Augmentation, Armourer's Scrap, Whetstone, Etcher",
+                    "GUARDA: Exalted, Divine, Fracturing, Perfect Essences, Omens",
+                    "Las Essences normales sí compensan en campaña para cerrar resistencias o vida"
                 ]
             },
             {
-                heading: "Transición al endgame (primeros mapas)",
-                content: "Al entrar al Atlas con los primeros Waystones tu gear de campaña se queda corto rápido. Aquí empieza el crafteo real. Busca bases de ilvl 60–70 y empieza a usar Essences para piezas que te duelen (resistencias rotas, vida baja).",
+                heading: "Primeros mapas",
+                content: "Al entrar en el Atlas tu gear de campaña se queda corto. Empieza a usar Essences y Exalted en bases de ilvl alto para cerrar resistencias y vida.",
                 steps: [],
                 tips: [
-                    "Cierra las resistencias primero — sin el cap de res (75%) morirás mucho en mapas",
-                    "Un Exalted Orb en un item de ilvl 55 es currency tirada — espera a tener bases ilvl 75+"
+                    "Cierra las resistencias primero (cap 75%)",
+                    "Los materiales básicos de Forgemark solo sirven hasta item level 64 — úsalos en esta fase"
                 ]
             },
             {
-                heading: "Endgame establecido (T10+ Waystones)",
-                content: "Aquí ya merece la pena el crafteo completo: base ilvl 75+, Essence para mod garantizado, Exalteds para rellenar, Chaos + Omens para ajustar, Divine para maximizar. Empieza a farmear las bases correctas en lugar de usar lo primero que caiga.",
+                heading: "Endgame establecido",
+                content: "Crafteo completo: base ilvl 75+, Essence, Exalted con Omens para controlar prefijo/sufijo, Chaos + Omens para limpiar, Divine para valores, Fracturing o Reforging Bench para fijar mods.",
                 steps: [],
                 tips: [
-                    "No gastes Divine Orbs en items que no tienen todos los mods correctos — primero consigue los mods, luego optimiza valores",
-                    "Fracturing Orb vale la pena cuando tienes T1 en el mod más importante del item",
-                    "A partir de aquí el trade también es una opción válida — a veces comprar una base buena es más barato que farmearla"
+                    "El trade es una opción válida: a veces comprar la base hecha es más barato"
                 ]
             },
             {
-                heading: "Regla de oro: el coste de oportunidad",
-                content: "Antes de gastar currency en un item pregúntate: ¿Voy a usar este item durante más de 10 mapas? Si la respuesta es no, usa solo currency barata (Transmutation, Augmentation). Si es sí, invierte. Si llevas 20+ horas en el mismo item, ese es el momento de gastar Divines y Fracturing Orbs.",
+                heading: "Regla de oro",
+                content: "¿Vas a usar este item más de 10 mapas? Si no, solo currency barata. Si sí, invierte.",
                 steps: [],
                 tips: [
-                    "Un item 'bueno pero no perfecto' con el que farmeas más currency para craftear el perfecto es siempre mejor que quedarte sin resources",
-                    "Desenchanta (Salvage) todo el gear que no uses — los shards de currency suman con el tiempo"
+                    "Un item 'bueno pero no perfecto' que te deja farmear más es mejor que quedarte sin currency"
                 ]
             }
         ]
@@ -527,44 +487,25 @@ var GUIDES = [
         category: "Mecánicas",
         categoryColor: "#9a6aaa",
         difficulty: "Intermediate",
-        summary: "Cómo anotar un Notable pasivo en tu amuleto y cómo añadir Delirium a Waystones.",
+        summary: "Cómo instilar un Notable del árbol en tu amuleto combinando tres Liquid Emotions.",
         sections: [
             {
-                heading: "Qué son las Liquid Emotions",
-                content: "Antes llamadas Distilled Emotions. Currency de endgame obtenida en encuentros de Delirium. Tienen dos usos: anotar un Notable pasivo en un Amuleto (permanente) o añadir modificadores de Delirium a un Waystone.",
+                heading: "Qué son",
+                content: "Currency de Delirium. Hay 13 emociones: Diluted (Ire, Guilt, Greed), normales (Paranoia, Envy, Disgust, Despair), Concentrated (Fear, Suffering, Isolation) y Potent (Melancholy, Ferocity, Contempt). También sirven para craftear Jewels Rare (quitan un mod y añaden uno Crafted garantizado).",
                 steps: [],
                 tips: [
-                    "Se obtienen principalmente dentro de la niebla de Delirium en mapas — cuanto más tiempo aguantes dentro, más drops",
-                    "Son currency de endgame — no las gastes en amuletos que vas a cambiar pronto"
+                    "Las Diluted son las comunes; las Concentrated y Potent, las caras",
+                    "Se suben de tier juntando 3 iguales en el bench de 3 → 1"
                 ]
             },
             {
-                heading: "Anointment en Amuleto",
-                content: "Aplicar una Liquid Emotion a un amuleto otorga permanentemente un Notable Pasivo del árbol — como si hubieras asignado ese punto, pero sin coste de pasiva. El Notable depende del tipo de Liquid Emotion que uses. Una vez aplicado no se puede cambiar sin una nueva Liquid Emotion.",
+                heading: "Anointment (instilar)",
+                content: "Se combinan TRES Liquid Emotions sobre un amuleto y la combinación exacta decide qué Notable del árbol pasivo gana (p.ej. Ire + Ire + Ire → Insulated Treads; Paranoia ×3 → Hunter's Talisman). Si ya tienes ese Notable asignado en el árbol, no se suma dos veces.",
                 steps: [],
                 tips: [
-                    "El anointment es UNO por amuleto — elige el Notable más impactante para tu build",
-                    "Busca Notables que estén lejos de tu posición en el árbol pasivo — los que están cerca ya los cogerías normalmente"
-                ]
-            },
-            {
-                heading: "Cómo elegir el Notable correcto",
-                content: "Cada tipo de Liquid Emotion corresponde a una región del árbol pasivo: Desolation → daño de caos. Isolation → defensa. Anguish → ataque físico. Contempt → crítico. Dread → velocidad de movimiento/ataque. Fear → magia y hechizos. Guilt → minions. Hatred → elemental. Loathing → resistencias y atributos. Paranoia → life y regeneración. Rage → daño de área. Torment → mana y energy shield.",
-                steps: [],
-                tips: [
-                    "Para casters: Fear (hechizos) o Torment (ES/Mana) suelen dar los mejores Notables",
-                    "Para builds de ataque físico: Anguish o Contempt (crítico)",
-                    "Para builds de minions: Guilt",
-                    "Consulta la wiki o el árbol pasivo in-game antes de aplicar — el Notable específico depende de cuál escoges dentro de esa categoría"
-                ]
-            },
-            {
-                heading: "Uso en Waystones (Delirium)",
-                content: "Aplicar Liquid Emotions a un Waystone añade modificadores de Delirium al mapa: más niebla, más monstruos de Delirium, y recompensas específicas según el tipo. Ideal para farmear un tipo de item concreto (armas, armaduras, currency, etc.).",
-                steps: [],
-                tips: [
-                    "Combina Liquid Emotions en Waystones con Catalysts de Breach para una sesión de farmeo muy optimizada",
-                    "Los Waystones con Delirium son más difíciles — asegúrate de tener gear suficiente antes de meter múltiples modificadores"
+                    "Busca la receta del Notable que quieres en poe2db (página Liquid Emotions) antes de comprar las emociones",
+                    "Elige Notables lejos de tu camino en el árbol: los cercanos ya los cogerías con puntos",
+                    "Un amuleto nuevo pierde el anoint — no lo hagas en amuletos de transición"
                 ]
             }
         ]
@@ -575,29 +516,27 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#6a9aaa",
         difficulty: "Intermediate",
-        summary: "Crafteo de un pecho Rare con Life o Energy Shield + Resistencias. El slot más importante del personaje.",
+        summary: "Pecho Rare con Vida o ES + Resistencias. El slot con más impacto en supervivencia.",
         sections: [
             {
                 heading: "Objetivo final",
-                content: "Pecho Rare con: +(85–120) to maximum Life (o Energy Shield alto si juegas ES) · +(25–35)% a dos o tres Resistencias · % increased Armour/ES/Evasion. El pecho es el slot con más impacto en survivability — merece la mayor inversión.",
+                content: "Pecho Rare con Vida alta (o ES alto si juegas ES), dos o tres Resistencias y % de defensa. Merece la mayor inversión del equipo.",
                 steps: [],
                 tips: [
-                    "Un buen pecho puede compensar deficiencias en otros slots — priorízalo sobre guantes o casco",
-                    "Decide ANTES de empezar si quieres Life build o ES build — las bases son distintas"
+                    "Decide ANTES si vas a Vida o a ES: cambia la base y los mods objetivo"
                 ]
             },
             {
                 heading: "Elegir la base",
-                content: "Life build (STR): Crusader Plate, Astral Plate — alta Armour base, requiere STR. Evasion build (DEX): Zodiac Leather, Varnished Coat — alta Evasion base. ES build (INT): Vaal Regalia, Occultist's Vestment — alto ES base. Híbrido popular: Armour+ES (STR/INT) o Evasion+ES (DEX/INT). ilvl 75+ obligatorio.",
+                content: "Armour (STR), Evasion (DEX), Energy Shield (INT) o híbridos. Dentro de tu tipo, la base de mayor nivel que puedas equipar. ilvl 75+ (82 para los T1 más altos).",
                 steps: [],
                 tips: [
-                    "Asegúrate de que puedes cumplir el requisito de atributo de la base — un pecho que no puedes equipar no sirve de nada",
-                    "Las bases de mayor tier tienen más defensa base — dentro del mismo tipo, siempre la base más alta que puedas usar"
+                    "Comprueba que cumples el requisito de atributos de la base"
                 ]
             },
             {
-                heading: "Material necesario",
-                content: "Base ilvl 75+ del tipo correcto ×3. Armourer's Scrap ×4. Essence of the Body (Greater: +(85–99) Life) o Essence of the Mind (Greater: +(90–104) ES para builds de ES). Exalted Orbs ×3. Chaos Orb + Omen of Whittling ×2. Divine Orb ×1. Artificer's Orb ×1.",
+                heading: "Material",
+                content: "Base ilvl 75+ ×2–3. Armourer's Scrap. Transmutation/Augmentation. Greater Essence of the Body (Vida) o Greater Essence of Enhancement (% defensa, para builds de ES). Exalted Orbs ×3. Chaos + Omens. Divine Orb. Artificer's Orb.",
                 steps: [],
                 tips: []
             },
@@ -605,18 +544,17 @@ var GUIDES = [
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Armourer's Scrap al 20% de calidad", detail: "En estado Normal. La calidad en el pecho aumenta directamente el valor de Armour, Evasion o ES base." },
-                    { n: 2, action: "Essence of the Body (Greater) → Rare", detail: "Garantiza +(85–99) to maximum Life. Para ES builds usa Essence of the Mind. Los mods restantes (3) son aleatorios — busca que salga alguna Resistencia." },
-                    { n: 3, action: "Evalúa los 3 mods aleatorios", detail: "Ideal: 2+ Resistencias entre los mods aleatorios. Aceptable: 1 Resistencia + 1 mod defensivo. Malo: todo ofensivo o mods completamente inútiles → repite con otra base." },
-                    { n: 4, action: "Rellena Resistencias con Exalted Orbs", detail: "Añade Fire, Cold o Lightning Resistance (sufijos) en los huecos libres. Si ya tienes 3 sufijos pero son malos, no puedes añadir más — necesitarás Annulment primero." },
-                    { n: 5, action: "% increased Armour/ES con Exalted (prefijo)", detail: "Si tienes hueco de prefijo libre, añade un mod de % increased defensa. Aumenta el valor base de la defensa del pecho." },
-                    { n: 6, action: "Elimina el mod más inútil", detail: "Chaos Orb + Omen of Whittling para el peor mod. En un pecho, mods como Mana o Accuracy suelen ser los candidatos a eliminar." },
-                    { n: 7, action: "Divine Orb para maximizar", detail: "Optimiza Life (o ES), Resistencias y % defensa. En el pecho el rango entre min y max de Life puede ser grande — el Divine tiene mucho impacto aquí." },
-                    { n: 8, action: "Artificer's Orb + Rib Abyss", detail: "Añade socket para Body Rune (Life leech en arma / +Life en armadura). Luego Rib Ancient para mod Desecrado si aún tienes huecos de affix libres." }
+                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "Sube la defensa base." },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic, a ser posible con un mod útil." },
+                    { n: 3, action: "Greater Essence → Rare", detail: "Body: +(120–139) Vida en pecho. Enhancement: % Armour/Evasion/ES para builds de ES." },
+                    { n: 4, action: "Exalted Orbs", detail: "Resistencias (sufijos) y % defensa o Vida/ES plano (prefijos). Usa Omens de Exaltation para forzar el tipo." },
+                    { n: 5, action: "Limpia el peor mod", detail: "Chaos Orb + Omen of Whittling o Erasure." },
+                    { n: 6, action: "Divine Orb", detail: "En el pecho el rango de Vida/ES es grande — el Divine tiene mucho impacto." },
+                    { n: 7, action: "Sockets", detail: "Artificer's Orb (el pecho admite hasta 2) y Runes o Soul Cores defensivas." },
+                    { n: 8, action: "Endgame: Perfect Essence", detail: "Perfect Body (8–10% increased maximum Life), Perfect Ruin o Perfect Seeking (menos daño crítico recibido) sustituyen un mod al azar." }
                 ],
                 tips: [
-                    "Si en el paso 3 salieron 0 Resistencias pero la Life está bien, puedes continuar — cubre las resistencias en anillos y cinturón",
-                    "Perfect Essence of the Body en un pecho que ya tiene buenos mods pero Life baja es una opción de endgame para refinar sin rehacer todo"
+                    "Essence of Delirium en pecho asigna un Notable aleatorio — lotería cara"
                 ]
             }
         ]
@@ -627,34 +565,36 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#3aaa8a",
         difficulty: "Beginner",
-        summary: "Crafteo concreto de un anillo Rare con All Elemental Resistances, Life y un mod ofensivo.",
+        summary: "Anillo Rare con Resistencias, Vida y un tercer mod útil.",
         sections: [
             {
                 heading: "Objetivo final",
-                content: "Anillo Rare con: +(70–85) to maximum Life · +(25–35)% to All Elemental Resistances · un tercer mod útil (Accuracy, Added Damage, Attribute). Ideal para cerrar resistencias en cualquier build.",
+                content: "Anillo Rare con Vida, dos resistencias altas (o All Elemental Resistances) y un tercer mod útil (Atributos, Accuracy, daño añadido). Sirve para cerrar resistencias en cualquier build.",
                 steps: [],
-                tips: ["Este anillo es el más versátil del juego — sirve para cualquier build que necesite resistencias"]
+                tips: []
             },
             {
-                heading: "Material necesario",
-                content: "Base: Two-Stone Ring ilvl 75+ (implicit: +12–16% a dos resistencias — el mejor implicit para este objetivo). Prismatic Catalyst ×4. Essence of the Body (Standard o Greater). Exalted Orbs ×2–3. Chaos Orb + Omen of Whittling (si sale un mod malo). Divine Orb ×1 (opcional, para optimizar).",
+                heading: "Elegir la base",
+                content: "Prismatic Ring: +(7–10)% a todas las elementales. Two-Stone Ring: +(12–16)% a dos elementales. Ruby/Sapphire/Topaz: +(20–30)% a una. Amethyst: Caos. Vitalic Ring: % maximum Life. Biostatic Ring: +1% a todas las resistencias máximas. Ilvl 75+.",
                 steps: [],
-                tips: ["Two-Stone Ring es mejor que Coral Ring para este objetivo porque su implicit ya cubre 2 resistencias", "Coge 3–4 copias de la base — a veces la Essence no da buenos mods adicionales"]
+                tips: [
+                    "Ruby/Sapphire/Topaz son baratas y su implicit es enorme para cerrar una resistencia concreta"
+                ]
             },
             {
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Aplica Prismatic Catalyst ×4", detail: "Sube la calidad al máximo sesgada hacia mods de Resistencias. Hazlo en estado Normal. La calidad amplificará los % de resistencias que salgan." },
-                    { n: 2, action: "Usa Essence of the Body (Standard)", detail: "Garantiza +(70–84) to maximum Life en el anillo al convertirlo a Rare. Los otros 3 mods salen aleatorios — busca que alguno sea All Resistances, Fire, Cold o Lightning Resistance." },
-                    { n: 3, action: "Evalúa el resultado", detail: "¿Salió alguna resistencia en los mods aleatorios? Si tienes Life garantizada + 1 resistencia buena → sigue. Si los 3 mods aleatorios son inútiles → repite con otra base." },
-                    { n: 4, action: "Añade All Elemental Resistances con Exalted Orb", detail: "Si el anillo tiene hueco libre, usa Exalted Orb buscando '% to All Elemental Resistances'. Si ya tiene este mod, usa Exalted para añadir el tercer mod útil." },
-                    { n: 5, action: "Elimina mods malos", detail: "Si hay un mod inútil (p.ej. Mana Regeneration cuando no lo necesitas), usa Chaos Orb + Omen of Whittling para borrar el peor mod y añadir uno nuevo." },
-                    { n: 6, action: "Prismatic Catalyst (si se gastó la calidad)", detail: "Algunos procesos de crafteo consumen calidad. Re-aplica Catalyst si es necesario." },
-                    { n: 7, action: "Divine Orb (opcional)", detail: "Si todos los mods son buenos pero los valores son bajos, un Divine Orb maximiza los % de resistencias y la vida dentro del tier." },
-                    { n: 8, action: "Collarbone Abyss (endgame)", detail: "Aplica Collarbone Ancient si quedan huecos de mod libres o quieres un mod Desecrado único adicional. Revela en el Well of Souls." }
+                    { n: 1, action: "Catalyst para calidad", detail: "Flesh Catalyst (Vida) o el elemental que más uses (Xoph's fuego, Tul's frío, Esh's rayo). Solo un tipo de calidad a la vez." },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic." },
+                    { n: 3, action: "Essence → Rare", detail: "Body (Vida) o la de la resistencia que más te falte." },
+                    { n: 4, action: "Exalted Orbs", detail: "Rellena Vida/Resistencias. Omen of Catalysing Exaltation consume la calidad para favorecer el tipo de mod del Catalyst." },
+                    { n: 5, action: "Limpia mods malos", detail: "Chaos Orb + Omen of Whittling o Erasure." },
+                    { n: 6, action: "Divine Orb (opcional)", detail: "Maximiza valores." }
                 ],
-                tips: ["Si Orb of Annulment borra el Life — mala suerte, vuelve al paso 2 con otra base", "No gastes Divine en un anillo que no tenga todos los mods que buscas — primero consigue los mods, después optimiza valores"]
+                tips: [
+                    "Essence of Breach en joyería: +20% calidad máxima y un mod Fractured Crafted"
+                ]
             }
         ]
     },
@@ -664,34 +604,34 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#6a9aaa",
         difficulty: "Beginner",
-        summary: "Botas Rare con 30% Movement Speed garantizado usando Essence of Hysteria + Life + Resistencias.",
+        summary: "Botas Rare con 30% Movement Speed usando Essence of Hysteria + Vida + Resistencias.",
         sections: [
             {
                 heading: "Objetivo final",
-                content: "Botas Rare con: 30% increased Movement Speed (garantizado) · +(70–99) to maximum Life · +(21–35)% a una o dos Resistencias. El Movement Speed es el mod más buscado en botas — sin él las botas no son endgame.",
+                content: "Botas Rare con 30% increased Movement Speed, Vida y una o dos Resistencias.",
                 steps: [],
-                tips: ["30% Movement Speed de Essence of Hysteria es el tier más alto posible en botas — no necesitarás Divine para este mod"]
+                tips: ["El 30% de Hysteria es el valor más alto de Movement Speed en botas"]
             },
             {
-                heading: "Material necesario",
-                content: "Base: cualquier botas ilvl 75+ que encaje con tu tipo de defensa (Armour/Evasion/ES según build). Armourer's Scrap ×4. Essence of Hysteria (garantiza 30% Movement Speed en botas). Exalted Orbs ×2–3. Chaos Orb + Omen of Sinistral o Dextral Erasure (si sale un mod muy malo). Divine Orb ×1 (para Life y Resistencias).",
+                heading: "Material",
+                content: "Botas ilvl 75+ de tu tipo de defensa. Armourer's Scrap. Transmutation/Augmentation. Essence of the Body. Essence of Hysteria. Exalted Orbs ×2–3. Chaos + Omen. Divine Orb.",
                 steps: [],
-                tips: ["Essence of Hysteria puede ser cara — cómprala en el trade si no la encuentras drops", "Guarda siempre al menos 3 copias de la base por si los mods aleatorios son malos"]
+                tips: ["Hysteria es cara — mira su precio en Economía > Essences"]
             },
             {
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Armourer's Scrap × calidad 20%", detail: "Aplica en estado Normal para máxima eficiencia. La calidad aumenta el valor de Armour/Evasion/ES base de las botas." },
-                    { n: 2, action: "Essence of Hysteria → Rare", detail: "Garantiza exactamente '30% increased Movement Speed' como mod en las botas. Los otros 3 mods son aleatorios. Este es el mod más importante — ya está asegurado." },
-                    { n: 3, action: "Evalúa mods aleatorios", detail: "Busca que salgan Life y al menos una Resistencia entre los 3 mods aleatorios. Si salieron 2+ mods útiles → excelente, sigue. Si los 3 son inútiles → repite con otra base." },
-                    { n: 4, action: "Rellena con Exalted Orbs", detail: "Añade Life con Exalted si no salió, o una Resistencia. Controla si necesitas prefix o suffix antes de tirar (Life es prefix, Resistencias son suffix)." },
-                    { n: 5, action: "Elimina el mod más inútil", detail: "Si hay un mod que no necesitas (p.ej. Mana o Accuracy en boots), usa Chaos Orb + Omen of Whittling. O Omen of Dextral/Sinistral Erasure si sabes qué tipo es el mod malo." },
-                    { n: 6, action: "Divine Orb para maximizar", detail: "Optimiza los valores de Life y Resistencias. El Movement Speed ya está al máximo tier — el Divine no lo afecta." },
-                    { n: 7, action: "Artificer's Orb para socket", detail: "Añade socket para Iron Rune (Armour) o Body Rune (Life) según tu tipo de defensa." },
-                    { n: 8, action: "Rib Abyss (opcional, endgame)", detail: "Aplica Rib Ancient para añadir un mod Desecrado de armadura. Los mods Abyss en botas pueden incluir bonuses únicos de movimiento o recuperación." }
+                    { n: 1, action: "Calidad al 20%", detail: "Armourer's Scrap." },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic." },
+                    { n: 3, action: "Greater Essence of the Body → Rare", detail: "Vida garantizada (+100–119 en botas)." },
+                    { n: 4, action: "Exalted Orbs", detail: "Resistencias (sufijos). Deja un hueco de prefijo libre o con un mod malo." },
+                    { n: 5, action: "Essence of Hysteria", detail: "Sobre el Rare: quita un mod al azar y añade 30% Movement Speed. Omen of Dextral Crystallisation hace que solo quite sufijos; Sinistral, solo prefijos — elige según dónde esté el mod que puedes perder." },
+                    { n: 6, action: "Rellena y limpia", detail: "Exalted para lo que se perdió, Chaos + Omen para mods malos." },
+                    { n: 7, action: "Divine Orb", detail: "Optimiza Vida y Resistencias." },
+                    { n: 8, action: "Socket", detail: "Artificer's Orb + Rune/Soul Core. Essence of Horror en botas: +60% efecto de lo socketeado." }
                 ],
-                tips: ["Movement Speed en botas es SIEMPRE prefijo — si ves que ya tienes 3 prefijos y no está el Mov Speed, algo salió mal", "Si el resultado tiene Mov Speed + Life + 1 resistencia ya es una bota usable — no la deseches aunque no sea perfecta"]
+                tips: ["Movement Speed en botas es prefijo — deja hueco de prefijo para él", "MS + Vida + 1 resistencia ya es una bota muy usable"]
             }
         ]
     },
@@ -701,40 +641,33 @@ var GUIDES = [
         category: "Ejemplo",
         categoryColor: "#9a6aaa",
         difficulty: "Intermediate",
-        summary: "Amuleto Rare para build de hechizos con Life, Spell Damage o +Skills, y anointment con Liquid Emotions.",
+        summary: "Amuleto Rare para hechizos con Vida/ES, +Skills o Spell Damage, y anointment con Liquid Emotions.",
         sections: [
             {
                 heading: "Objetivo final",
-                content: "Amuleto Rare con: +(85–99) to maximum Life · % increased Spell Damage o +# to Level of all [tipo] Skills · % increased Cast Speed o Resistencia. Anointado con un Notable del árbol pasivo relevante para tu build.",
+                content: "Amuleto Rare con Vida o ES, +Level of Spell Skills o mods de caster, Cast Speed o una Resistencia, y un Notable instilado con Liquid Emotions.",
                 steps: [],
-                tips: ["+# to Level of all Skills en amuleto es uno de los mods más poderosos del juego para casters — duplica el nivel efectivo de tus gemas"]
+                tips: ["+Level of all Spell Skills en amuleto es de los mejores mods para casters"]
             },
             {
                 heading: "Elegir la base",
-                content: "Marble Amulet: implicit de Life Regeneration — bueno para builds con poca regeneración. Gold Amulet: implicit de Item Rarity — bueno para farmeo. Lapis Amulet: implicit de +Intelligence — bueno para casters INT. Jade Amulet: implicit de +Dexterity. Amber Amulet: implicit de +Strength. Ilvl 75+ en todos los casos.",
+                content: "Lapis Amulet: +Intelligence. Lunar Amulet: +maximum Energy Shield. Bloodstone Amulet: +maximum Life. Solar Amulet: +Spirit. Stellar Amulet: +todos los atributos. Crimson: regeneración de vida. Azure: regeneración de maná. Gold: Rarity. Ilvl 75+.",
                 steps: [],
-                tips: ["Para un caster puro, Lapis Amulet (INT) o Marble Amulet son las mejores bases"]
-            },
-            {
-                heading: "Material necesario",
-                content: "Base de amuleto ilvl 75+. Catalyst relevante ×4 (Turbulent para Spell Damage, Fertile para Life, Intrinsic para Atributos). Essence of the Body (Greater o Perfect) para Life garantizada. Exalted Orbs ×2–3. Chaos Orb + Omen of Whittling/Erasure. Liquid Emotions para anointment. Divine Orb (opcional).",
-                steps: [],
-                tips: []
+                tips: ["Para un caster de ES, Lunar o Lapis; para uno de Vida, Bloodstone"]
             },
             {
                 heading: "Pasos",
                 content: "",
                 steps: [
-                    { n: 1, action: "Aplica Catalyst ×4", detail: "Turbulent Catalyst si priorizas Spell Damage. Fertile si priorizas Life. Intrinsic si necesitas Atributos. Aplica en estado Normal." },
-                    { n: 2, action: "Essence of the Body (Greater) → Rare", detail: "Garantiza +(85–99) to maximum Life en el amuleto. La vida es el mod más difícil de conseguir de otra forma en un amuleto con buenos mods — asegúralo aquí." },
-                    { n: 3, action: "Evalúa mods aleatorios", detail: "Busca que salga Spell Damage, +Level of Skills, Cast Speed, o una Resistencia importante. Si salieron 2 mods buenos → sigue. Si los mods son todos inútiles → repite." },
-                    { n: 4, action: "Añade mod ofensivo con Exalted Orb", detail: "Si no salió Spell Damage ni +Skills, usa Exalted buscando uno de estos. Son prefix — comprueba que tengas espacio de prefijo libre." },
-                    { n: 5, action: "Añade Cast Speed o Resistencia con Exalted", detail: "Rellena el último hueco con Cast Speed (suffix) o una resistencia que te falte." },
-                    { n: 6, action: "Elimina mods inútiles", detail: "Si hay un mod irrelevante (p.ej. Mana Regeneration Rate siendo un mod muy pequeño), usa Chaos + Omen of Whittling." },
-                    { n: 7, action: "Divine Orb para maximizar", detail: "Optimiza los valores de Spell Damage, Life y cualquier otro mod numérico." },
-                    { n: 8, action: "Anointment con Liquid Emotions", detail: "Elige el Notable pasivo más impactante para tu build. Este anointment es permanente — investiga bien qué Notable quieres antes de aplicarlo. Ejemplos para casters: nodos de Spell Damage, Cast Speed, o penetración." }
+                    { n: 1, action: "Catalyst", detail: "Sibilant Catalyst (mods de caster) o Flesh (Vida)." },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic." },
+                    { n: 3, action: "Essence → Rare", detail: "Body (Vida) o una de resistencia/atributo según necesites." },
+                    { n: 4, action: "Exalted Orbs", detail: "Mods de caster. Omen of Catalysing Exaltation aprovecha la calidad del Sibilant." },
+                    { n: 5, action: "Limpia mods", detail: "Chaos Orb + Omen of Whittling o Erasure." },
+                    { n: 6, action: "Divine Orb", detail: "Optimiza valores." },
+                    { n: 7, action: "Instila", detail: "Tres Liquid Emotions → Notable. Busca la receta en poe2db antes." }
                 ],
-                tips: ["El anointment con Liquid Emotions es lo que hace el amuleto realmente poderoso — un Notable del árbol pasivo gratis sin gastar puntos", "Perfect Essence of the Body puede usarse en un amuleto ya Rare para reemplazar un mod malo por Life garantizada — muy útil si tienes todos los otros mods buenos pero la vida es baja"]
+                tips: ["Perfect Essence of Enhancement en amuleto: % global de Armour/Evasion/ES", "Perfect Essence of Infinite en amuleto: % de un atributo"]
             }
         ]
     },
@@ -744,40 +677,34 @@ var GUIDES = [
         category: "Joyería",
         categoryColor: "#3aaa8a",
         difficulty: "Intermediate",
-        summary: "Cómo craftear accesorios para cerrar resistencias y stats clave. Incluye Catalysts y Liquid Emotions.",
+        summary: "Cómo craftear accesorios para cerrar resistencias y stats clave. Incluye Catalysts.",
         sections: [
             {
                 heading: "1. Mods objetivo por pieza",
-                content: "Anillos: to Fire/Cold/Lightning/All Elemental Resistances, to Maximum Life, Accuracy Rating, Attributes, Added Damage to Attacks. Amuleto: igual que anillos + posibilidad de anointment con Liquid Emotions para ganar un Notable del árbol pasivo sin gastar puntos. Cinturón: Maximum Life, Resistances, Strength, Flask Charges Generated, Stun Threshold.",
+                content: "Anillos: Resistencias, Vida, Mana, Atributos, Accuracy, daño añadido a ataques, Rarity. Amuleto: lo mismo + +Level of Skills y anointment. Cinturón: Vida, Resistencias, Armour, Stun Threshold, Atributos, mods de Flask/Charm.",
                 steps: [],
-                tips: ["Los anillos son el slot más fácil para cerrar resistencias — prioriza All Elemental Resistances si tienes hueco", "El amuleto es uno de los slots más poderosos — busca uno con implicit útil para tu build antes de craftear"]
+                tips: ["Los anillos son el slot más fácil para cerrar resistencias"]
             },
             {
                 heading: "2. Catalysts (Breach)",
-                content: "Los Catalysts aumentan la calidad de Anillos y Amuletos sesgando el efecto hacia un tipo de mod. Prismatic Catalyst → mods de Resistencias Elementales (el más usado). Fertile Catalyst → mods de Vida y Mana. Abrasive Catalyst → mods de Ataque. Intrinsic Catalyst → mods de Atributos. Turbulent Catalyst → mods de Daño Elemental. Unstable Catalyst → mods de Crítico. Tempering Catalyst → mods de Defensa.",
+                content: "Añaden calidad a anillos y amuletos (no cinturones) que potencia un tipo de mod. Solo uno a la vez: un Catalyst nuevo sustituye al anterior. Flesh → Vida · Neural → Mana · Carapace → Armour/Evasion/ES · Uul-Netol's → Físico · Xoph's → Fuego · Tul's → Frío · Esh's → Rayo · Chayula's → Caos · Reaver → Ataque · Sibilant → Caster · Skittering → Velocidad · Adaptive → Atributos · Necrotic → Minions. Las versiones Refined son para Jewels.",
                 steps: [],
-                tips: ["Aplica el Catalyst ANTES de modificar el item — la calidad se aplica sobre los mods existentes", "Prismatic Catalyst es el más valioso en el mercado — úsalo solo si vas a quedarte el accesorio"]
+                tips: ["Omen of Catalysing Exaltation: el siguiente Exalted consume la calidad para favorecer ese tipo de mod"]
             },
             {
                 heading: "3. Ruta de crafteo",
                 content: "",
                 steps: [
-                    { n: 1, action: "Elige base con buen implicit", detail: "Cada base de anillo/amuleto tiene un implicit distinto. Busca el que se ajuste a tu build (p.ej. Coral Ring → Life, Sapphire Ring → Cold Resistance)." },
-                    { n: 2, action: "Aplica Catalyst para calidad", detail: "Usa el Catalyst relevante para tu build antes de empezar a craftear. La calidad amplifica los mods del tipo elegido." },
-                    { n: 3, action: "Essence para un mod garantizado", detail: "Usa la Essence correspondiente al stat que más necesitas. Las Essences de resistencias son las más habituales para joyería." },
-                    { n: 4, action: "Rellena huecos con Exalted Orb", detail: "Añade los mods que faltan. En joyería suelen buscar: resistencias + vida + un mod ofensivo o de utilidad." },
-                    { n: 5, action: "Ajusta mods malos", detail: "Chaos Orb + Omen of Whittling o Omen of Sinistral/Dextral Erasure para eliminar el mod menos útil." },
-                    { n: 6, action: "Optimiza con Divine Orb", detail: "Solo si todos los mods son correctos. En joyería el Divine es especialmente valioso para maximizar resistencias." },
-                    { n: 7, action: "Abyss con Collarbone (opcional)", detail: "Aplica Collarbone Ancient para añadir un mod Desecrado oculto. Revela en el Well of Souls." },
-                    { n: 8, action: "Liquid Emotions (amuleto)", detail: "Si es un amuleto, usa Liquid Emotions para anotar un Notable del árbol pasivo. Muy poderoso — elige el notable que más impacte tu build." }
+                    { n: 1, action: "Base con buen implicit", detail: "Ruby/Sapphire/Topaz/Two-Stone/Prismatic para resistencias, Vitalic para vida, Bloodstone/Lunar en amuletos, Heavy/Plate en cinturones." },
+                    { n: 2, action: "Catalyst", detail: "El del tipo de mod que más te importe." },
+                    { n: 3, action: "Transmutation (+ Augmentation)", detail: "Item Magic." },
+                    { n: 4, action: "Essence → Rare", detail: "Body, Mind o la resistencia que necesites." },
+                    { n: 5, action: "Exalted Orbs", detail: "Con Omens de Exaltation para controlar prefijo/sufijo." },
+                    { n: 6, action: "Limpia", detail: "Chaos + Omen of Whittling o Erasure." },
+                    { n: 7, action: "Divine Orb", detail: "Solo cuando todos los mods sean los correctos." },
+                    { n: 8, action: "Opcional: Abyss o Reforging Bench", detail: "Collarbone para un mod Desecrated; Forgemarks (Gold) para fijar mods en Fractured." }
                 ],
                 tips: []
-            },
-            {
-                heading: "4. Collarbone de Abyss",
-                content: "El Collarbone (Jawbone para armas, Rib para armadura) es exclusivo de Anillos, Amuletos y Cinturones. Los mods Abyss para accesorios incluyen opciones únicas como bonificaciones de resistencias, regeneración, o efectos especiales que no existen en el pool normal.",
-                steps: [],
-                tips: ["Ancient Collarbone requiere nivel 40+ — úsalo en items de endgame", "El Preserved Cranium es para Joyas (Jewels), no para accesorios"]
             }
         ]
     },
@@ -790,35 +717,29 @@ var GUIDES = [
         summary: "Guía para craftear piezas defensivas con Vida, ES, Evasion o Armour según tu build.",
         sections: [
             {
-                heading: "1. Elegir la base según tu build",
-                content: "Cada tipo de armadura da un tipo de defensa base: Armour puro (rojo, STR) → reducción de daño físico. Evasion puro (verde, DEX) → esquiva ataques. Energy Shield puro (azul, INT) → escudo de maná antes de vida. Armour/Evasion, Armour/ES, Evasion/ES → híbridos. Elige la base que cuadre con los nodos defensivos de tu árbol pasivo.",
+                heading: "1. Elegir la base",
+                content: "Armour (STR), Evasion (DEX), Energy Shield (INT) o híbridos. Elige la que encaje con los nodos defensivos de tu árbol. ilvl 75+.",
                 steps: [],
-                tips: ["Un ilvl 75+ asegura acceso a los tiers más altos de Vida y Energy Shield", "Las bases híbridas (Armour/Evasion etc.) tienen menos defensa base pero más flexibilidad en mods"]
+                tips: ["Las bases híbridas reparten la defensa base entre dos tipos"]
             },
             {
                 heading: "2. Mods objetivo por slot",
-                content: "Pecho (Body Armour): Maximum Life / Energy Shield (prefijo más valioso), Resistencias (sufijos), % increased Armour/ES/Evasion. Casco: Life/ES, Resistencias, Accuracy Rating. Guantes: Life/ES, Attack Speed o Cast Speed, Resistencias, Accuracy. Botas: Life/ES, % increased Movement Speed (el prefijo más buscado en botas), Resistencias.",
+                content: "Pecho: Vida/ES, % defensa, Resistencias. Casco: Vida/ES, Resistencias (+1 Minion Skills con Hysteria). Guantes: Vida/ES, Resistencias, Accuracy o mods de ataque. Botas: Movement Speed (prefijo), Vida/ES, Resistencias.",
                 steps: [],
-                tips: ["Movement Speed en botas es casi obligatorio para endgame — búscalo como prefijo principal", "El pecho es el slot con mayor impacto en survivability — invierte más recursos aquí"]
+                tips: ["Movement Speed en botas es casi obligatorio — Hysteria lo garantiza al 30%"]
             },
             {
-                heading: "3. Calidad primero",
-                content: "Usa Armourer's Scrap antes de subir de rareza. La calidad aumenta el valor de la defensa base (Armour, Evasion o Energy Shield).",
-                steps: [],
-                tips: ["Aplica quality en estado Normal — obtienes más % por scrap que en items de mayor rareza"]
-            },
-            {
-                heading: "4. Ruta de crafteo",
+                heading: "3. Ruta de crafteo",
                 content: "",
                 steps: [
-                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "Hazlo en estado Normal para mayor eficiencia de scraps." },
-                    { n: 2, action: "Essence para mod garantizado", detail: "Essence of Iron (Armour), Essence of the Body (Life), Essence of the Mind (ES) según tu necesidad principal." },
-                    { n: 3, action: "Evalúa y rellena con Exalted Orbs", detail: "Añade los mods que faltan. Prioriza: Vida/ES + Resistencias + stat ofensivo secundario." },
-                    { n: 4, action: "Elimina mods inútiles", detail: "Chaos Orb + Omen of Whittling. Para botas: si no salió Movement Speed, puede valer la pena volver a intentar desde el paso 2 con otra base." },
-                    { n: 5, action: "Divine Orb para valores", detail: "Especialmente útil en Life y ES donde la diferencia entre el mínimo y máximo del tier es grande." },
-                    { n: 6, action: "Añade socket con Artificer's Orb", detail: "Coloca Runes defensivas — Body Rune para Life, Iron Rune para Armour." },
-                    { n: 7, action: "Abyss con Rib (opcional)", detail: "Aplica un Rib Ancient para añadir un mod Desecrado. Los mods Abyss para armaduras incluyen bonuses defensivos únicos." },
-                    { n: 8, action: "Corrompe (opcional)", detail: "La corrupción en armadura puede añadir implícitos poderosos como resistencias adicionales o bonuses de Life. Solo en items ya muy buenos." }
+                    { n: 1, action: "Calidad al 20% con Armourer's Scrap", detail: "" },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Las Essences normales necesitan un item Magic." },
+                    { n: 3, action: "Essence → Rare", detail: "Body (Vida), Enhancement (% defensa) o la resistencia que falte." },
+                    { n: 4, action: "Exalted Orbs", detail: "Rellena Vida/ES + Resistencias." },
+                    { n: 5, action: "Limpia", detail: "Chaos + Omen of Whittling o Erasure." },
+                    { n: 6, action: "Divine Orb", detail: "Muy útil en Vida y ES." },
+                    { n: 7, action: "Sockets", detail: "Artificer's Orb + Runes/Soul Cores. Casco, pecho, guantes y botas también admiten Idols." },
+                    { n: 8, action: "Opcional", detail: "Rib (Abyss) para un mod Desecrated, Forgemarks (Hide) para fijar mods, o corrupción si el item ya está terminado." }
                 ],
                 tips: []
             }
@@ -834,86 +755,72 @@ var GUIDES = [
         sections: [
             {
                 heading: "¿Por qué craftear Waystones?",
-                content: "Un Waystone sin modificar es básicamente un mapa vacío. Añadiendo mods aumentas Item Quantity (más items drops), Item Rarity (mejor calidad de drops), Pack Size (más monstruos) y dificultad general. A mayor dificultad aceptada, más recompensas.",
+                content: "Los mods del Waystone aumentan la dificultad y a cambio dan más Item Rarity, Pack Size, Monster Rarity o efectividad de monstruos. A más mods, más recompensa.",
                 steps: [],
-                tips: ["La mayoría de jugadores de endgame corren solo Waystones Rare — Normal y Magic no compensan el tiempo invertido"]
+                tips: ["En endgame casi todo el mundo corre Waystones Rare"]
             },
             {
-                heading: "Mods buenos vs. mods peligrosos",
-                content: "Buenos: % increased Item Quantity, % increased Item Rarity, % increased Pack Size, Monsters drop additional Currency, Rare Monsters drop additional items. Peligrosos pero aceptables: Monsters have X% increased Life, Monsters deal X% increased Damage. Evitar si no tienes buen gear: Players have -max Resistances, Players are Cursed with [efecto fuerte], No Life/Mana recovery.",
+                heading: "Mods peligrosos",
+                content: "Con poco gear evita: menos resistencias máximas de jugador, menos regeneración/recuperación, maldiciones fuertes y monstruos con daño extra elemental. El filtro de Waystones del overlay (Ctrl+D sobre el mapa) te avisa de ellos.",
                 steps: [],
-                tips: ["Con el tiempo aprenderás qué mods puedes ignorar con tu build — al principio evita los que anulan resistencias", "Los mods de 'additional Currency drops' y 'Pack Size' son los más valiosos económicamente"]
+                tips: []
             },
             {
                 heading: "Ruta de crafteo",
                 content: "",
                 steps: [
-                    { n: 1, action: "Orb of Transmutation → Magic (1 mod)", detail: "Convierte el Waystone Normal a Magic. Comprueba si el mod es bueno o neutro." },
-                    { n: 2, action: "Orb of Augmentation → Magic (2 mods)", detail: "Añade un segundo mod al Magic. Si los dos mods son aceptables, sigue." },
-                    { n: 3, action: "Regal Orb → Rare (3 mods)", detail: "Sube a Rare para acceder a más mods. Los Waystones Rare son el estándar de endgame." },
-                    { n: 4, action: "Exalted Orb para más mods", detail: "Añade 1-2 mods más al Rare. Busca Item Quantity y Pack Size." },
-                    { n: 5, action: "Si salió un mod muy peligroso", detail: "Usa Orb of Annulment para eliminar el peor mod, o descarta ese Waystone y empieza con otro." }
+                    { n: 1, action: "Transmutation + Augmentation", detail: "Waystone Magic con 2 mods." },
+                    { n: 2, action: "Regal Orb → Rare", detail: "" },
+                    { n: 3, action: "Exalted Orbs", detail: "Hasta llenar los mods." },
+                    { n: 4, action: "Si sale un mod que no puedes correr", detail: "Orb of Annulment, o Chaos Orb." },
+                    { n: 5, action: "Omens de Chaos para mapas", detail: "Omen of Chaotic Rarity / Quantity / Monsters / Effectiveness: el siguiente Chaos rehace todos los mods del Waystone sin los del tipo indicado." }
                 ],
-                tips: ["Guarda los Waystones de tier alto (T14+) para correrlos con máximos mods — no los gastes en vacío", "Los Waystones Rare con Pack Size + IQ + IR son los más rentables aunque sean más difíciles"]
+                tips: ["Guarda los Waystones de tier alto para correrlos con todos los mods"]
             },
             {
                 heading: "Abyss en Waystones",
-                content: "El Preserved Vertebrae añade un mod Desecrado a un Waystone Rare. Los mods Abyss para Waystones pueden incluir efectos de encontrar más abismos, más monstruos abisales o mejores recompensas de Abyss encounters.",
+                content: "El Preserved Vertebrae añade un mod Desecrated a un Waystone.",
                 steps: [],
-                tips: ["Muy útil si quieres farmear Abyssal Bones o loot de Abyss", "Combina con Liquid Emotions para añadir también modificadores de Delirium al mapa"]
-            },
-            {
-                heading: "Liquid Emotions (Delirium en Waystones)",
-                content: "Las Liquid Emotions se pueden aplicar a Waystones para añadir modificadores de Delirium: más niebla, más monstruos Delirium, mejores recompensas específicas de Delirium. Elige el tipo de Liquid Emotion según el loot que busques.",
-                steps: [],
-                tips: ["Las Liquid Emotions de Armour, Weapons o Currency amplifican los drops de esa categoría en el mapa"]
+                tips: ["Útil si farmeas Abyssal Bones"]
             }
         ]
     },
     {
         id: "flasks",
-        title: "Craftear Flasks",
+        title: "Flasks y Charms",
         category: "General",
         categoryColor: "#7aaa6a",
         difficulty: "Beginner",
-        summary: "Cómo conseguir los mods correctos en tus flasks para máxima utilidad y resistencia a status.",
+        summary: "En PoE2 los Flasks solo recuperan Vida o Mana; las inmunidades vienen de los Charms.",
         sections: [
             {
-                heading: "Por qué importan los flasks",
-                content: "Un flask bien rolleado puede marcar la diferencia entre morir o no morir. Los sufijos de Immunity eliminan status negativos (Freeze, Bleed, Poison, Shock, Curses) que de otro modo te matarían. Los prefijos aumentan la cantidad o velocidad de recuperación.",
+                heading: "Flasks",
+                content: "Solo hay Life Flasks y Mana Flasks (de Lesser a Ultimate). No existen flasks de utilidad como en PoE1. Sus mods mejoran recuperación, cargas y efectos al usarlos.",
                 steps: [],
-                tips: ["Tener al menos 2 flasks con sufijos de Immunity es prácticamente obligatorio en endgame"]
+                tips: [
+                    "Glassblower's Bauble sube la calidad (más recuperación)",
+                    "El cinturón influye mucho: Rawhide/Linen (recuperación), Wide/Mail/Fine (cargas), Utility Belt (20% instantáneo)"
+                ]
             },
             {
-                heading: "Calidad con Glassblower's Bauble",
-                content: "Aplica Glassblower's Bauble para subir la calidad del flask al 20%. La calidad aumenta la cantidad recuperada (Life/Mana) o la duración del efecto según el tipo de flask.",
+                heading: "Charms",
+                content: "Se activan solos cuando se cumple su condición y usan cargas. Thawing → inmune a Freeze. Staunching → Bleeding. Antidote → Poison. Dousing → Ignite. Grounding → Shock. Stone → no te pueden stunnear. Silver → ignora Slows. Ruby/Sapphire/Topaz → +25% a la resistencia de su elemento al recibir ese daño. Amethyst → +18% Caos. Cleansing → inmune a Curses. Golden → Rarity al matar Rare/Unique.",
                 steps: [],
-                tips: ["Aplica la calidad en estado Normal para mayor eficiencia de Baubles"]
-            },
-            {
-                heading: "Prefijos clave",
-                content: "Surgeon's: recarga cargas al hacer un Critical Strike — ideal para builds de crítico. Chemist's: el flask usa menos cargas por uso — más usos por pack. Perpetual: genera cargas continuamente durante el efecto. Ample: comienza con el máximo de cargas. Concentrated: mayor efecto pero menor duración.",
-                steps: [],
-                tips: ["Surgeon's es el mejor prefijo para builds de crítico — prácticamente infinito en endgame", "Chemist's o Perpetual son mejores para builds sin crítico"]
-            },
-            {
-                heading: "Sufijos clave (Immunities)",
-                content: "Of Heat: elimina e inmuniza a Freeze y Chill. Of Staunching: elimina e inmuniza a Bleed. Of Grounding: elimina e inmuniza a Shock. Of Dousing: elimina e inmuniza a Ignite. Of Warding: elimina e inmuniza a Curses. Of Antidoting: elimina e inmuniza a Poison. Of Iron Skin: aumenta Armour durante el efecto. Of Reflexes: aumenta Evasion durante el efecto.",
-                steps: [],
-                tips: ["Prioriza los Immunity sufijos según los status que más te maten en endgame", "Of Warding (Immunity a Curses) es muy útil en mapas con mods de Curse"]
+                tips: [
+                    "Máximo 3 Charm Slots, y la base del cinturón decide cuántos tienes (1–3)",
+                    "Elige los Charms por lo que más te mata: Freeze y Stun suelen ser los primeros"
+                ]
             },
             {
                 heading: "Ruta de crafteo",
                 content: "",
                 steps: [
-                    { n: 1, action: "Consigue el tipo de flask correcto", detail: "Life Flask, Mana Flask o Utility Flask (Quicksilver, Granite, Jade, Bismuth...). Tier más alto que encuentres." },
-                    { n: 2, action: "Calidad al 20% con Glassblower's Bauble", detail: "En estado Normal. Necesitarás varios Baubles — los da la campaña con frecuencia." },
-                    { n: 3, action: "Orb of Transmutation → Magic", detail: "Convierte a Magic con 1 mod. Comprueba si es útil." },
-                    { n: 4, action: "Orb of Augmentation → Magic (2 mods)", detail: "Añade el segundo mod. Si obtienes el prefijo y sufijo que buscabas, ¡listo!" },
-                    { n: 5, action: "Si los mods no son buenos", detail: "Vuelve a Normal con Orb of Scouring... No existe en PoE2. Directamente usa otro flask base y repite." },
-                    { n: 6, action: "Orb of Annulment si hay 1 mod malo", detail: "Si tienes el prefijo que buscas pero el sufijo es malo (o viceversa), usa Orb of Annulment para eliminar el mod malo. Riesgo: puede eliminar el bueno." }
+                    { n: 1, action: "Base del tier más alto que encuentres", detail: "" },
+                    { n: 2, action: "Calidad con Glassblower's Bauble", detail: "" },
+                    { n: 3, action: "Transmutation + Augmentation", detail: "Flasks y Charms son Magic: un prefijo y un sufijo." },
+                    { n: 4, action: "Si los mods no sirven", detail: "Son baratos: coge otra base y repite, u Orb of Annulment si solo sobra uno." }
                 ],
-                tips: ["Los flasks son baratos de craftear — si no sale en 3-4 intentos, coge otra base y repite", "En PoE2 no existe Orb of Scouring — si el flask quedó con mods malos usa otro flask base directamente"]
+                tips: []
             }
         ]
     },
@@ -923,46 +830,40 @@ var GUIDES = [
         category: "Armas",
         categoryColor: "#c47a3a",
         difficulty: "Intermediate",
-        summary: "Guía paso a paso para craftear un arma física Rare para builds de ataque (Warrior, Ranger, Mercenary).",
+        summary: "Arma física Rare para builds de ataque.",
         sections: [
             {
                 heading: "1. Elegir la base",
-                content: "Busca una base con ilvl 75+ para tener acceso a los tiers más altos de mods. Prioriza bases con buen DPS base (Physical Damage alto) y un implicit útil: Spiked Spear (Accuracy + Crit), Iron Greatsword / Reaver Sword (daño bruto), Glacial Hammer (Freeze chance). Para Rangers: Short Bow / Recurve Bow con alta velocidad de ataque.",
+                content: "ilvl 75+ (82 para los T1 más altos). Prioriza bases con daño físico base alto y un implicit útil para tu build. Ten varias copias.",
                 steps: [],
-                tips: ["El ilvl de la base determina el tier máximo de los mods que pueden salir — no craftees en bases de bajo nivel", "Consigue varias copias de la misma base para no quedarte sin material"]
+                tips: ["El ilvl decide los tiers que pueden salir"]
             },
             {
-                heading: "2. Calidad primero",
-                content: "Aplica Blacksmith's Whetstone antes de subir de rareza para llegar al 20% de calidad. La calidad en armas físicas aumenta el Physical Damage del item.",
+                heading: "2. Mods objetivo",
+                content: "Prefijos: Adds Physical Damage, % increased Physical Damage, daño elemental añadido. Sufijos: % Attack Speed, % Critical Hit Chance, Critical Damage Bonus, Accuracy, +Level of Attack/Melee Skills.",
                 steps: [],
-                tips: ["La calidad aplica sobre el daño base del arma — en armas de ataque físico importa más que en otros slots"]
+                tips: ["% Physical + Adds Physical en la misma arma es lo que más DPS da"]
             },
             {
-                heading: "3. Mods objetivo",
-                content: "Prefijos clave (máx. 3): Adds # to # Physical Damage (el más valioso), % increased Physical Damage, Adds # to # Fire/Cold/Lightning Damage to Attacks. Sufijos clave (máx. 3): % increased Attack Speed, % increased Critical Hit Chance, % increased Critical Hit Multiplier, +# Accuracy Rating.",
-                steps: [],
-                tips: ["Prioriza 'Adds Physical Damage' como primer prefijo — es el mayor multiplicador de DPS", "Attack Speed es el sufijo más valioso para la mayoría de builds de ataque"]
-            },
-            {
-                heading: "4. Ruta de crafteo",
+                heading: "3. Ruta de crafteo",
                 content: "",
                 steps: [
-                    { n: 1, action: "Essence para garantizar un mod", detail: "Usa una Essence de Rage (Attack Speed) o Greed (Physical Damage) sobre la base Normal. Obtienes el mod garantizado + mods aleatorios al pasar a Rare." },
-                    { n: 2, action: "Evalúa el resultado", detail: "Si salieron 2+ mods buenos además del guaranteed, sigue adelante. Si es malo, repite con otra copia de la base." },
-                    { n: 3, action: "Añade mods con Exalted Orb", detail: "Si te quedan huecos libres (menos de 6 mods), usa Exalted Orbs para rellenar. Antes comprueba si tienes espacio de prefix o suffix." },
-                    { n: 4, action: "Elimina mods malos con Chaos + Omen", detail: "Chaos Orb elimina 1 mod y añade 1 nuevo. Combina con Omen of Whittling para que elimine el peor mod. Para control total: Omen of Sinistral/Dextral Erasure para borrar un prefix o suffix específico." },
-                    { n: 5, action: "Optimiza valores con Divine Orb", detail: "Si todos los mods son buenos pero los valores son bajos, usa Divine Orb para rerollear los números dentro del rango del tier." },
-                    { n: 6, action: "Fracturing Orb (opcional)", detail: "Si tienes el mod más importante (p.ej. 'Adds 80-120 Physical Damage'), usa Fracturing Orb para bloquearlo antes de seguir modificando." },
-                    { n: 7, action: "Añade socket con Artificer's Orb", detail: "Agrega un socket y coloca una Iron Rune o Soul Core relevante para tu build." },
-                    { n: 8, action: "Corrompe (opcional, endgame)", detail: "Solo si el arma ya es casi perfecta. Usa Hinekora's Lock para previsualizar el resultado del Vaal Orb antes de aplicarlo." }
+                    { n: 1, action: "Calidad al 20% con Blacksmith's Whetstone", detail: "La calidad sube el daño físico base." },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic." },
+                    { n: 3, action: "Essence → Rare", detail: "Haste (Attack Speed) o Abrasion (Adds Physical Damage)." },
+                    { n: 4, action: "Exalted Orbs", detail: "Con Omens de Exaltation para controlar prefijo/sufijo." },
+                    { n: 5, action: "Limpia", detail: "Chaos + Omen of Whittling o Sinistral/Dextral Erasure." },
+                    { n: 6, action: "Fija el mejor mod", detail: "Fracturing Orb (con Hinekora's Lock) o Forgemark de Iron en el Reforging Bench." },
+                    { n: 7, action: "Divine Orb", detail: "Optimiza valores." },
+                    { n: 8, action: "Endgame", detail: "Perfect Essence of Battle (+2/+3 Attack Skills) o Perfect Abrasion (% del daño como físico extra) sustituyendo un mod malo." }
                 ],
                 tips: []
             },
             {
-                heading: "5. Abyss (avanzado)",
-                content: "Aplica un Jawbone (Ancient tier para endgame) al arma para añadir un mod Desecrado oculto. Lleva el arma al Well of Souls y elige entre 3 opciones de mod Abyss — suelen ser mods únicos que no puedes conseguir de otra forma.",
+                heading: "4. Abyss (avanzado)",
+                content: "Un Jawbone añade un mod Desecrated oculto. Al revelarlo eliges entre 3 opciones. Omen of the Sovereign / Liege / Blackblooded garantizan un mod de Ulaman / Amanamu / Kurgal.",
                 steps: [],
-                tips: ["Los mods Abyss para armas incluyen opciones como 'Hits Penetrate Resistance' o 'Gain Onslaught on Kill' — únicos y muy poderosos", "El Jawbone Ancient requiere nivel 40+ y permite ilvl máximo"]
+                tips: []
             }
         ]
     },
@@ -972,166 +873,137 @@ var GUIDES = [
         category: "Armas",
         categoryColor: "#9a6aaa",
         difficulty: "Intermediate",
-        summary: "Guía para craftear Staff, Wand o Sceptre para builds de hechizos (Sorceress, Witch, Monk).",
+        summary: "Staff, Wand o Focus para builds de hechizos.",
         sections: [
             {
                 heading: "1. Elegir la base",
-                content: "Staff: implícito de 60% increased Spell Damage + 5 sockets de soporte — la mejor opción para casters que no necesitan escudo. Wand: mayor velocidad de ataque / cast speed, buen implicit de Spell Damage. Sceptre: equilibrio entre daño y bonuses de minions/atributos, ideal para Witch. Busca ilvl 75+ en todos los casos.",
+                content: "Staff: dos manos, los valores más altos de Spell Damage y de +Spell Skills. Wand: una mano, combinable con Focus o escudo. ilvl 75+.",
                 steps: [],
-                tips: ["Staff da el mayor Spell Damage base pero ocupa las dos manos — no puedes llevar escudo", "Wand + Escudo es mejor para survivability, Staff es mejor para daño puro"]
+                tips: ["Wand + Focus da más mods en total; Staff concentra más en un item"]
             },
             {
-                heading: "2. Calidad primero",
-                content: "Usa Arcanist's Etcher (equivalente al Whetstone para armas de caster) antes de subir de rareza para llegar al 20% de calidad.",
+                heading: "2. Mods objetivo",
+                content: "Prefijos: % Spell Damage, daño elemental de hechizos, +Level of all Spell Skills (o de un elemento). Sufijos: % Cast Speed, crítico de hechizos, Mana.",
                 steps: [],
-                tips: []
+                tips: ["+Level of Spell Skills es el mod más valioso en Staves y Wands"]
             },
             {
-                heading: "3. Mods objetivo",
-                content: "Prefijos clave: % increased Spell Damage, Adds # to # [element] Damage to Spells, +# to Level of all [Skill type] Skills (muy valioso — afecta a todas las gemas de esa categoría). Sufijos clave: % increased Cast Speed, % increased Critical Hit Chance for Spells, % increased Critical Hit Multiplier for Spells, +# to Maximum Mana.",
-                steps: [],
-                tips: ["+# to Level of all Skills es el mod más valioso en Staves — priorízalo si puedes conseguirlo", "Cast Speed afecta directamente cuántas veces por segundo lanzas — prioridad alta en cualquier caster"]
-            },
-            {
-                heading: "4. Ruta de crafteo",
+                heading: "3. Ruta de crafteo",
                 content: "",
                 steps: [
-                    { n: 1, action: "Essence para garantizar un mod", detail: "Usa Essence of Electricity (Lightning Damage to Spells), Essence of Sorrow (Cold Damage to Spells) o Essence of Flames (Fire Damage to Spells) según tu elemento. Obtienes el mod garantizado al craftear a Rare." },
-                    { n: 2, action: "Evalúa el resultado", detail: "Busca que salgan al menos 1-2 mods más útiles junto al guaranteed. Si el resultado es malo, repite con otra copia." },
-                    { n: 3, action: "Rellena huecos con Exalted Orb", detail: "Añade mods en los slots vacíos. Comprueba si necesitas prefix o suffix antes de tirar." },
-                    { n: 4, action: "Elimina mods no deseados", detail: "Chaos Orb + Omen of Whittling para borrar el peor mod. Omen of Sinistral/Dextral Erasure si sabes exactamente qué tipo de mod quieres eliminar." },
-                    { n: 5, action: "Optimiza con Divine Orb", detail: "Rerollea los valores numéricos de mods como % Spell Damage o Cast Speed para acercarte al máximo del tier." },
-                    { n: 6, action: "Fracturing Orb (opcional)", detail: "Bloquea '+# to Level of all Skills' o el mayor mod de Spell Damage si ya los tienes en valor alto." },
-                    { n: 7, action: "Añade socket", detail: "Usa Artificer's Orb para el socket. Coloca una Rune de Inspiration (Mana) o un Soul Core relevante." },
-                    { n: 8, action: "Corrompe (opcional, endgame)", detail: "La corrupción en Staves/Wands puede añadir implícitos poderosos como +1 to Level of all Skills. Alto riesgo — solo en armas ya muy buenas." }
+                    { n: 1, action: "Calidad al 20% con Arcanist's Etcher", detail: "" },
+                    { n: 2, action: "Transmutation (+ Augmentation)", detail: "Item Magic." },
+                    { n: 3, action: "Essence → Rare", detail: "Sorcery (Spell Damage), Alacrity (Cast Speed) o Seeking (crítico)." },
+                    { n: 4, action: "Exalted Orbs", detail: "Con Omens de Exaltation para prefijo/sufijo." },
+                    { n: 5, action: "Limpia", detail: "Chaos + Omen of Whittling o Erasure." },
+                    { n: 6, action: "Perfect Essence of Sorcery", detail: "+2 Spell Skills en Wand, +3 en Staff (quita un mod al azar)." },
+                    { n: 7, action: "Fracturing Orb / Reforging Bench", detail: "Para fijar el mejor mod." },
+                    { n: 8, action: "Divine Orb", detail: "Optimiza valores." }
                 ],
                 tips: []
             },
             {
-                heading: "5. Abyss (avanzado)",
-                content: "Usa un Jawbone Ancient para añadir un mod Desecrado al arma. Los mods Abyss para armas de caster incluyen opciones únicas como bonificaciones de penetración o efectos on-cast. Revela en el Well of Souls.",
+                heading: "4. Abyss (avanzado)",
+                content: "Jawbone para un mod Desecrated en el arma. Revélalo eligiendo entre 3 opciones.",
                 steps: [],
-                tips: ["Para Staves también puedes usar Vaal Cultivation Orb si tienes una versión Unique que quieras mejorar"]
+                tips: []
             }
         ]
     },
     {
         id: "general",
-        title: "Crafting Guide: Step by Step",
+        title: "Crafteo paso a paso (resumen)",
         category: "General",
         categoryColor: "#6a9aaa",
         difficulty: "Intermediate",
-        summary: "Complete crafting process from base selection to final corruption.",
+        summary: "El proceso completo, de la base a la corrupción.",
         sections: [
             {
-                heading: "Core Concepts",
-                content: "Every item has max 3 Prefixes and 3 Suffixes. Prefixes = offense, Suffixes = defense. Item Level controls which affix tiers can roll — higher ilvl = stronger possible mods.",
+                heading: "Conceptos clave",
+                content: "Máximo 3 prefijos y 3 sufijos. El item level decide qué tiers pueden salir. Las Essences normales necesitan un item Magic; las Perfect, un Rare.",
                 steps: [],
-                tips: ["Pick bases at ilvl 75+ for endgame gear", "Identify which slots you need prefix vs suffix before you start crafting"]
+                tips: ["Bases ilvl 75+ para endgame", "Planifica qué va en prefijo y qué en sufijo antes de empezar"]
             },
             {
-                heading: "Step-by-step Process",
+                heading: "Proceso",
                 content: "",
                 steps: [
-                    { n: 1, action: "Find a quality base", detail: "High ilvl normal item. Match your build — right implicit, attack speed, socket colors." },
-                    { n: 2, action: "Apply quality first", detail: "Use Whetstone / Armourer's Scrap before upgrading rarity to get the full 20% bonus." },
-                    { n: 3, action: "Use Essences for a guaranteed mod", detail: "Apply a relevant Essence to lock in one important mod as you upgrade the item to Rare." },
-                    { n: 4, action: "Fill remaining affixes", detail: "Use Exalted Orbs to add mods to the Rare item. Alternatively use the Reforging Bench." },
-                    { n: 5, action: "Remove weak affixes", detail: "Chaos Orb + Omen of Whittling removes the lowest tier mod. Omen of Sinistral/Dextral Erasure for prefix/suffix control." },
-                    { n: 6, action: "Optimize values", detail: "Use Divine Orb to reroll numeric values within the current tier ranges. Very expensive — save for near-perfect items." },
-                    { n: 7, action: "Lock your best mod", detail: "Use Fracturing Orb to permanently lock the most important mod before any risky crafting step." },
-                    { n: 8, action: "Add sockets", detail: "Use Artificer's Orb to add augment slots, then insert Runes or Soul Cores." },
-                    { n: 9, action: "Optional: Corrupt", detail: "Use Vaal Orb last. Use Hinekora's Lock to preview the result first. Irreversible." }
+                    { n: 1, action: "Base", detail: "ilvl alto y el implicit correcto." },
+                    { n: 2, action: "Calidad", detail: "Whetstone / Armourer's Scrap / Etcher, o Catalyst en joyería." },
+                    { n: 3, action: "Magic", detail: "Transmutation (+ Augmentation)." },
+                    { n: 4, action: "Essence → Rare", detail: "Mod garantizado. Alternativa: Regal Orb (con Omens de Coronation) o Alchemy (con Omens de Alchemy)." },
+                    { n: 5, action: "Exalted Orbs", detail: "Sinistral/Dextral Exaltation para controlar el tipo; Greater Exaltation añade dos." },
+                    { n: 6, action: "Limpiar", detail: "Chaos + Whittling / Erasure, o Annulment con Sinistral/Dextral/Greater Annulment." },
+                    { n: 7, action: "Fijar", detail: "Fracturing Orb, Essence of Breach (joyería) o Reforging Bench con Forgemarks." },
+                    { n: 8, action: "Valores", detail: "Divine Orb." },
+                    { n: 9, action: "Sockets", detail: "Artificer's Orb + Runes / Soul Cores / Idols." },
+                    { n: 10, action: "Opcional: corromper", detail: "Vaal Orb, previsualizando con Hinekora's Lock. Irreversible." }
                 ],
                 tips: []
-            },
-            {
-                heading: "Advanced: Omen Stacking",
-                content: "Combine multiple Omens to guarantee specific outcomes. Example: Omen of Whittling + Omen of Dextral Erasure ensures removing a specific suffix. Hinekora's Lock previews the next currency effect — use before any expensive orb. Perfect Essences work on existing Rares, replacing a random mod with the guaranteed one.",
-                steps: [],
-                tips: ["Always plan your prefix/suffix budget before spending Exalted Orbs", "Recombinator workflow: craft multiple copies separately, then merge the best mods from each"]
             }
         ]
     },
     {
         id: "recombinator",
-        title: "Recombinator Guide",
+        title: "Recombinator (resumen)",
         category: "Expedition",
         categoryColor: "#c4903a",
         difficulty: "Advanced",
-        summary: "Merge the best mods from two items into one using Expedition Artifacts.",
+        summary: "Fusiona los mejores mods de dos items en uno usando Artifacts de Expedition.",
         sections: [
             {
-                heading: "How It Works",
-                content: "Combines two items of the same item class. You choose which mods to carry over to the resulting item. Both items are destroyed on failure.",
+                heading: "Cómo funciona",
+                content: "Combina dos items de la misma clase. Eliges qué mods pasan al resultado. Si falla, ambos se destruyen.",
                 steps: [],
-                tips: ["Only items of the same class can be combined (e.g. two amulets)", "Base type can differ — result base is random between the two inputs"]
+                tips: ["La base del resultado sale al azar entre las dos"]
             },
             {
-                heading: "Success Rates",
-                content: "Selecting rarer and more powerful mods reduces success chance. Attempting more than 2 mods drastically reduces odds. Cost in Artifacts scales with mod rarity.",
+                heading: "Probabilidades",
+                content: "Mods más raros y potentes bajan la probabilidad. Más de 2 mods la hunden. El coste en Artifacts sube con la rareza del mod.",
                 steps: [],
-                tips: ["Aim for 2 mods max for reasonable success rates", "Craft multiple copies of the same item and merge the best mods from each"]
-            },
-            {
-                heading: "Unlock",
-                content: "Unlocks after completing your first Expedition in the Atlas endgame. Artifacts drop from Expedition encounters on Atlas maps.",
-                steps: [],
-                tips: []
+                tips: ["Apunta a 2 mods como máximo"]
             }
         ]
     },
     {
         id: "corruption",
-        title: "Corrupted Items Guide",
+        title: "Items corrompidos",
         category: "Vaal",
         categoryColor: "#aa4a4a",
         difficulty: "Beginner",
-        summary: "Corruption is permanent and unpredictable. Only corrupt fully crafted items.",
+        summary: "La corrupción es permanente e impredecible. Corrompe solo items terminados.",
         sections: [
             {
-                heading: "What Corruption Does",
-                content: "Applies a random effect to the item — stats can go up, down, or the item may simply become locked with no change. Once corrupted, the item cannot be modified further by any standard crafting currency.",
+                heading: "Qué hace",
+                content: "Aplica un efecto aleatorio: puede mejorar, empeorar o no cambiar nada. Después el item no se puede modificar con currency normal.",
                 steps: [],
-                tips: ["Always corrupt as the very last crafting step", "⚠ Omen of Corruption was removed in 0.5 — corruption can no longer be steered, it's pure RNG", "Use Hinekora's Lock to preview the result before committing the Vaal Orb"]
+                tips: ["Siempre el último paso", "Previsualiza con Hinekora's Lock", "El Omen of Corruption ya no se obtiene desde 0.5"]
             },
             {
-                heading: "How to Corrupt",
-                content: "Use a Vaal Orb from your inventory at any time. Or interact with a Corruption Altar: Act 2 (Vaal Ruins, Jiquani's Sanctum, Temple of Atzoatl) and Act 3 (Trial of Chaos).",
+                heading: "Después de corromper",
+                content: "Architect's Orb (cambia o destruye un item corrompido), Vaal Cultivation Orb (Uniques), Vaal Siphoner, Crystallised Corruption y Ancient Infuser. Detalle en la pestaña de orbes, sección Corrupción.",
                 steps: [],
                 tips: []
-            },
-            {
-                heading: "Manipulating corrupted items",
-                content: "Vaal Cultivation Orb can further alter already-corrupted Uniques: it replaces up to 2 mods on corrupted Uniques, or converts a normal Unique into a corrupted variant of the same item class.",
-                steps: [],
-                tips: ["Corrupted items can't be touched by standard currency — Vaal Cultivation Orb is one of the few exceptions, and only on Uniques"]
             }
         ]
     },
     {
         id: "reforging",
-        title: "Reforging Benches Guide",
+        title: "Bench de reciclaje 3 → 1",
         category: "General",
         categoryColor: "#7aaa6a",
         difficulty: "Beginner",
-        summary: "Combine 3 identical bases to reroll mods or upgrade currency tier.",
+        summary: "Junta 3 items iguales para obtener uno nuevo, o sube de tier Essences, Runes y Liquid Emotions. No confundir con el Reforging Bench de la liga 1.0.",
         sections: [
             {
-                heading: "Unlock",
-                content: "Complete the Act 3 optional quest 'Treasures of Utzaal'. Defeat Mektul the Forgemaster in the Molten Vault and deliver the Hammer of Kamasa to Oswald at Ziggurat Encampment.",
+                heading: "Recetas",
+                content: "3 × misma base y misma rareza → item nuevo con mods rehechos (hereda el ilvl más bajo de los tres). También sirve para Waystones, Runes, Essences y Liquid Emotions (sube el tier). Soul Cores y Catalysts dan una variante aleatoria.",
                 steps: [],
-                tips: ["The Molten Vault entrance appears in Drowned City after clearing the flood during 'Legacy of the Vaal'"]
+                tips: ["Los 3 items deben tener exactamente la misma base y rareza", "Usa items de ilvl parecido para no perder nivel"]
             },
             {
-                heading: "Recipes",
-                content: "3 × same base + same rarity → new item with rerolled mods (inherits lowest ilvl of the three). Also works for Waystones, Runes, Essences, and Liquid Emotions to upgrade their tier. Soul Cores and Catalysts produce a random variant.",
-                steps: [],
-                tips: ["All 3 items must share the exact same base name and rarity", "Result inherits the lowest Item Level — use items with similar ilvl to avoid downgrading"]
-            },
-            {
-                heading: "Locations",
-                content: "Available at all major encampments: Clearfell Encampment (Act 1), The Ardura Caravan (Act 2), Ziggurat Encampment (Act 3), Kingsmarch (Act 4) and Hideouts. (1.0 removed the Interludes and their towns.)",
+                heading: "Dónde",
+                content: "En los pueblos de la campaña y en tu hideout, una vez desbloqueado durante la campaña.",
                 steps: [],
                 tips: []
             }
@@ -1139,97 +1011,79 @@ var GUIDES = [
     },
     {
         id: "abyss",
-        title: "Abyss & Desecrated Modifiers",
+        title: "Abyss y mods Desecrated",
         category: "Abyss",
         categoryColor: "#8a7a5a",
         difficulty: "Intermediate",
-        summary: "Add hidden mods to Rare items and reveal them at the Well of Souls.",
+        summary: "Añade mods ocultos con Abyssal Bones y revélalos eligiendo entre 3 opciones.",
         sections: [
             {
-                heading: "How It Works",
-                content: "Apply an Abyssal Bone to a Rare item that still has open modifier slots. The modifier starts hidden (no effect). Bring the item to the Well of Souls in Act 2 and choose 1 of 3 offered affixes to reveal.",
+                heading: "Cómo funciona",
+                content: "Aplica un Abyssal Bone a un item con hueco libre: añade un mod Desecrated oculto (sin efecto). Al revelarlo eliges 1 de 3 opciones.",
                 steps: [],
-                tips: ["Essence of the Abyss creates a Mark of the Abyssal Lord — guarantees a higher-tier desecrated mod when revealed", "Gnawed bones cap at ilvl 64. Use Preserved or Ancient tier bones for endgame items"]
+                tips: ["Essence of the Abyss pone una Mark of the Abyssal Lord en el item", "Los huesos Gnawed llegan solo a ilvl 64: usa Preserved o Ancient en endgame"]
             },
             {
-                heading: "Bone Types",
-                content: "Jawbone → Weapons / Quivers. Rib → Armor. Collarbone → Amulets / Rings / Belts. Preserved Cranium → Jewels. Preserved Vertebrae → Waystones. Each bone comes in 3 tiers: Gnawed / Preserved / Ancient (Ancient requires level 40+).",
+                heading: "Tipos de hueso",
+                content: "Jawbone → armas y carcaj. Rib → armadura. Collarbone → amuletos, anillos y cinturones. Preserved Cranium → Jewels. Preserved Vertebrae → Waystones. Tiers: Gnawed / Preserved / Ancient.",
                 steps: [],
                 tips: []
             },
             {
-                heading: "Abyssal Omens",
-                content: "Omens of Abyssal Echoes / Sovereign: give one reroll of the 3 choices at the Well. Omen of the Liege (Amananmu) / Blackblooded (Kurgal): guarantee specific modifier types. Omen of Putrefaction: replaces ALL existing mods with up to 6 desecrated ones. Omens of Sinistral/Dextral Necromancy: restrict desecration to prefix or suffix only.",
+                heading: "Omens del Abyss",
+                content: "Abyssal Echoes: un reroll de las 3 opciones al revelar. Sovereign / Liege / Blackblooded: garantizan un mod de Ulaman / Amanamu / Kurgal (armas y joyería). Sinistral / Dextral Necromancy: solo prefijo / solo sufijo. Putrefaction: sustituye TODOS los mods por hasta 6 ocultos y corrompe el item. Omen of Light: el Annulment solo quita mods Desecrated.",
                 steps: [],
-                tips: ["Omen of Putrefaction is high risk/reward — full reroll with up to 6 desecrated slots possible", "Sinistral/Dextral Necromancy gives control over prefix vs suffix when desecrating"]
-            },
-            {
-                heading: "Obtaining Abyssal Bones",
-                content: "Drop from chests, enemies, and bosses in Abyss encounters. Best sources: Abyssal Armouries and deeper cavern areas within Abyss maps on the Atlas.",
-                steps: [],
-                tips: []
+                tips: ["Putrefaction es todo o nada: el item queda corrompido"]
             }
         ]
     },
     {
         id: "sockets",
-        title: "Sockets, Runes & Soul Cores",
+        title: "Sockets, Runes, Soul Cores e Idols",
         category: "Sockets",
         categoryColor: "#6a7aaa",
         difficulty: "Beginner",
-        summary: "Add Augment Sockets to weapons/armour for Runes and Soul Cores, and use the dedicated Idol sockets on Helmet/Body/Gloves/Boots/Sceptre for build-defining bonuses.",
+        summary: "Añade sockets a armas y armaduras para Runes y Soul Cores, y usa los Idols en casco/pecho/guantes/botas/Sceptre.",
         sections: [
             {
-                heading: "Socket Limits",
-                content: "Artificer's Orb (crafted from 10 Artificer's Shards) adds an Augment Socket to a martial weapon, wand, staff or armour piece — up to 2 sockets on body armour and two-handed weapons, up to 1 on other weapon/armour slots by default. Corrupted or unique items can exceed the normal cap.",
+                heading: "Límites de sockets",
+                content: "Artificer's Orb (10 Artificer's Shards) añade un socket a un arma o pieza de armadura: hasta 2 en pecho y armas a dos manos, 1 en el resto. Los items corrompidos o únicos pueden superar el límite.",
                 steps: [],
-                tips: ["Sockets can be filled and emptied freely at any time at no cost", "Cadigan's Epiphany destroys all Augment Sockets on an item and converts them into a single Jewel socket instead"]
+                tips: ["Essence of Horror en guantes o botas: +60% efecto de lo socketeado", "Cadigan's Epiphany destruye los sockets de aumento y los convierte en un socket de Jewel"]
             },
             {
                 heading: "Runes",
-                content: "Standard Runes come in 4 tiers — Lesser, Normal, Greater, Perfect — across categories: Elemental (Desert/Glacial/Storm — elemental damage or resistance), Attribute (Robust/Adept/Resolve — Str/Dex/Int), Resource (Body/Mind/Rebirth/Inspiration — leech and recovery), Utility (Iron/Stone/Vision/Tempered — damage scaling and defence). Since 0.5 there are also: Ancient Runes (special weapon-specific effects), Runic Ward runes (Ward/Charging/Warding, tied to the new Runic Ward defence) and Augment/meta-crafting runes that add a whole new modifier line instead of a fixed bonus (e.g. Uhtred's Sidereus on Boots grants Chronomancy modifiers).",
+                content: "Las Runes normales tienen 4 tiers (Lesser, normal, Greater, Perfect) y dan resistencias, atributos, recuperación o defensas. Desde 0.5 también hay Ancient Runes, Runes de Runic Ward y Runes que añaden una línea de mods completa. Verisium sirve para Runeforging.",
                 steps: [],
-                tips: ["Match rune tier to your character level — Greater/Perfect runes are an endgame investment", "Aldur's Legacy destroys a Kalguuran or Ezomyte Unique to forge a rune that inherits part of its modifiers (named variants like Passion/Breath/Ire of Aldur). 1.0 added 7 new Legacy runes and made them Socket-Bound: they can't go back into the Unique they came from"]
+                tips: ["Aldur's Legacy convierte un Unique Kalguuran o Ezomyte en una Rune con parte de sus mods. En 1.0 hay 7 nuevas y son Socket-Bound: no pueden volver al Unique del que salieron"]
             },
             {
                 heading: "Soul Cores",
-                content: "Farmed mainly from the Trial of Chaos (via Inscribed Ultimatums) — at least 1 Soul Core is guaranteed per run, more from higher-level Ultimatums, and rounds 4, 7 and 10 always offer one as a reward. Effects vary heavily depending on whether the core is socketed in a weapon or in armour.",
+                content: "Salen sobre todo del Trial of Chaos. Su efecto cambia mucho según vayan en arma o en armadura.",
                 steps: [],
-                tips: ["Core Destabiliser (found in Atziri's Temple) can upgrade a Soul Core into a rarer Ancient Soul Core — but risks destroying it instead", "Orb of Extraction recovers a socketed Soul Core at the cost of destroying the host item", "Soul Cores are tradeable and often valuable — check poe2.ninja rates before selling or destroying"]
+                tips: ["Mira su precio en Economía > Soul Cores antes de usarlas"]
             },
             {
                 heading: "Idols",
-                content: "Socket directly into 5 specific gear types — Helmet, Body Armour, Gloves, Boots, Sceptre. One of the most build-defining endgame systems: the same Idol gives a different effect depending on which of those slots it's socketed into (e.g. offensive/defensive stats in armour vs. minion/ally bonuses in a Sceptre).",
+                content: "Van en casco, pecho, guantes, botas y Sceptre, y el mismo Idol da un efecto distinto según el slot.",
                 steps: [],
-                tips: ["Drop mainly from Azmerian Spirit-Possessed monsters", "Once socketed an Idol can't be removed — only replaced with another socketable"]
+                tips: ["Salen sobre todo de monstruos poseídos por Azmerian Spirits"]
             }
         ]
     },
     {
         id: "essences",
-        title: "Essences Guide",
+        title: "Essences (resumen)",
         category: "General",
         categoryColor: "#9a6aaa",
         difficulty: "Beginner",
-        summary: "The best way to guarantee a specific mod when crafting a Rare item.",
+        summary: "La mejor forma de garantizar un mod. Para la lista completa mira la Tabla de Essences.",
         sections: [
             {
-                heading: "How They Work",
-                content: "Apply an Essence to a Normal item to upgrade it to Rare with a guaranteed specific modifier determined by the Essence type. The remaining mods are random.",
+                heading: "Cómo funcionan",
+                content: "Lesser, normal y Greater: Magic → Rare con un mod garantizado. Perfect y corruptas: sobre un Rare, quitan un mod aleatorio y añaden el garantizado. El mod depende del tipo de Essence Y del slot.",
                 steps: [],
-                tips: ["Always use Essences on good bases (high ilvl, right implicit)", "The guaranteed mod depends on the Essence type AND the item type it is applied to — check the description before using"]
-            },
-            {
-                heading: "Lesser / Greater / Perfect Tiers",
-                content: "Lesser Essences work on Normal items only. Greater Essences upgrade Normal to Rare with a stronger guaranteed mod. Perfect Essences work on existing Rare items — they replace a random existing mod with the guaranteed one, making them powerful for refinement.",
-                steps: [],
-                tips: ["Perfect Essences are the only way to add a guaranteed mod to an already-crafted Rare item without rerolling everything", "They are rare drops — prioritize using them on items that are already close to perfect"]
-            },
-            {
-                heading: "Essence of the Abyss",
-                content: "Special Essence that creates a 'Mark of the Abyssal Lord' on the item. When revealed at the Well of Souls, it guarantees a higher-tier Desecrated Modifier choice.",
-                steps: [],
-                tips: ["Combine with Abyss crafting for double guaranteed-mod items"]
+                tips: ["Úsalas en buenas bases (ilvl alto, buen implicit)", "Omen of Sinistral/Dextral Crystallisation controla qué tipo de mod quita la Perfect"]
             }
         ]
     }

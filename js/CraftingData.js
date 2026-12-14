@@ -126,10 +126,22 @@ var SECTIONS = [
         color: "#9a6aaa",
         orbs: [
             {
-                name: "Essence (cualquier tipo)",
-                applies: "Normal",
-                effect: "Convierte un item Normal en Rare garantizando al menos 1 modificador específico según el tipo de Essence.",
-                tip: "El mejor método cuando necesitas un mod concreto. Úsalas en buenas bases."
+                name: "Lesser / Essence / Greater",
+                applies: "Magic",
+                effect: "Sube un item Magic a Rare añadiendo un modificador garantizado según el tipo de Essence (Body → Vida, Mind → Mana, Haste → Attack Speed, Alacrity → Cast Speed, Sorcery → Spell Damage, Abrasion → daño Físico, Insulation/Thawing/Grounding → resistencias...).",
+                tip: "Flujo típico: base Normal → Transmutation (y Augmentation) → Essence. Los mods Magic que ya tenías se conservan."
+            },
+            {
+                name: "Perfect Essence",
+                applies: "Rare",
+                effect: "Elimina un modificador aleatorio y añade uno garantizado, normalmente distinto al de los tiers bajos (p.ej. Perfect Body: % increased maximum Life en pecho; Perfect Sorcery: +Level of all Spell Skills).",
+                tip: "Combínala con Omen of Sinistral/Dextral Crystallisation para que solo borre prefijo o sufijo."
+            },
+            {
+                name: "Essences corruptas (Hysteria, Delirium, Horror, Insanity, Abyss, Breach)",
+                applies: "Rare",
+                effect: "Igual que la Perfect: quitan un mod aleatorio y añaden uno especial. Hysteria: +1 Minion Skills en casco, 30% Movement Speed en botas. Delirium: Notable aleatorio en pecho. Abyss: Mark of the Abyssal Lord. Breach: mod Fractured Crafted en joyería.",
+                tip: "Hysteria cambia de mod según el slot — mira la descripción antes de usarla."
             }
         ]
     },
@@ -253,39 +265,129 @@ var SECTIONS = [
         orbs: [
             {
                 name: "Omen of Whittling",
-                applies: "Junto a orbe de reroll",
-                effect: "Al rerollear un item, elimina el peor modificador en lugar de rerollear todos.",
-                tip: "Útil para conservar un mod bueno y eliminar solo el malo."
+                applies: "Chaos Orb",
+                effect: "El siguiente Chaos Orb quita el mod de menor nivel.",
+                tip: "Para borrar el mod más flojo sin tocar los buenos."
             },
             {
-                name: "Omen of Amelioration",
-                applies: "Junto a Orb of Annulment",
-                effect: "Al usar Orb of Annulment, puedes elegir qué modificador eliminar en lugar de que sea aleatorio.",
-                tip: "Elimina el riesgo del Annulment — borra el mod malo con total seguridad."
+                name: "Omen of Sinistral / Dextral Erasure",
+                applies: "Chaos Orb",
+                effect: "El siguiente Chaos Orb solo quita prefijos / solo sufijos.",
+                tip: ""
             },
             {
-                name: "Omen of Sinistral Erasure",
-                applies: "Magic / Rare",
-                effect: "Elimina un prefijo aleatorio del item.",
-                tip: "Más control que Annulment cuando sabes que el mod malo es un prefijo."
+                name: "Omen of Sinistral / Dextral Annulment",
+                applies: "Orb of Annulment",
+                effect: "El siguiente Annulment solo quita prefijos / solo sufijos.",
+                tip: ""
             },
             {
-                name: "Omen of Dextral Erasure",
-                applies: "Magic / Rare",
-                effect: "Elimina un sufijo aleatorio del item.",
-                tip: "Más control que Annulment cuando sabes que el mod malo es un sufijo."
+                name: "Omen of Greater Annulment",
+                applies: "Orb of Annulment",
+                effect: "El siguiente Annulment quita dos mods.",
+                tip: ""
             },
             {
-                name: "Omen of Sinistral Alchemy",
-                applies: "Normal",
-                effect: "Sube a Rare garantizando al menos un prefijo de un tipo específico.",
-                tip: "Alternativa controlada al Orb of Alchemy cuando buscas un prefijo concreto."
+                name: "Omen of Light",
+                applies: "Orb of Annulment",
+                effect: "El siguiente Annulment solo quita mods Desecrated.",
+                tip: ""
             },
             {
-                name: "Omen of Dextral Alchemy",
-                applies: "Normal",
-                effect: "Sube a Rare garantizando al menos un sufijo de un tipo específico.",
-                tip: "Alternativa controlada al Orb of Alchemy cuando buscas un sufijo concreto."
+                name: "Omen of Sinistral / Dextral Exaltation",
+                applies: "Exalted Orb",
+                effect: "El siguiente Exalted solo añade prefijo / solo sufijo.",
+                tip: "El omen más usado para controlar huecos."
+            },
+            {
+                name: "Omen of Greater Exaltation",
+                applies: "Exalted Orb",
+                effect: "El siguiente Exalted añade dos mods aleatorios.",
+                tip: ""
+            },
+            {
+                name: "Omen of Homogenising Exaltation",
+                applies: "Exalted Orb",
+                effect: "Añade un mod del mismo tipo que uno ya existente.",
+                tip: ""
+            },
+            {
+                name: "Omen of Catalysing Exaltation",
+                applies: "Exalted Orb",
+                effect: "Consume toda la calidad de Catalyst para favorecer ese tipo de mod.",
+                tip: "Combínalo con Catalysts en anillos y amuletos."
+            },
+            {
+                name: "Omen of Sinistral / Dextral Coronation",
+                applies: "Regal Orb",
+                effect: "El siguiente Regal solo añade prefijo / solo sufijo.",
+                tip: ""
+            },
+            {
+                name: "Omen of Homogenising Coronation",
+                applies: "Regal Orb",
+                effect: "Añade un mod del mismo tipo que uno ya existente.",
+                tip: ""
+            },
+            {
+                name: "Omen of Sinistral / Dextral Alchemy",
+                applies: "Orb of Alchemy",
+                effect: "El Alchemy sale con el máximo de prefijos / de sufijos.",
+                tip: ""
+            },
+            {
+                name: "Omen of Sinistral / Dextral Crystallisation",
+                applies: "Perfect / corrupted Essence",
+                effect: "La siguiente Essence Perfect o corrupta solo quita prefijos / solo sufijos.",
+                tip: "Clave para usar Hysteria sin perder el mod bueno."
+            },
+            {
+                name: "Omen of the Blessed",
+                applies: "Divine Orb",
+                effect: "El siguiente Divine solo rerollea los Implicits.",
+                tip: ""
+            },
+            {
+                name: "Omen of Sanctification",
+                applies: "Divine Orb",
+                effect: "El siguiente Divine sobre un Rare lo Santifica.",
+                tip: ""
+            },
+            {
+                name: "Omen of Chance / of the Ancients",
+                applies: "Orb of Chance",
+                effect: "Chance: no destruye el item. Ancients: lo convierte en un Unique aleatorio de la misma clase.",
+                tip: ""
+            },
+            {
+                name: "Omen of Abyssal Echoes",
+                applies: "Revelar Desecrated",
+                effect: "Un reroll de las 3 opciones al revelar.",
+                tip: ""
+            },
+            {
+                name: "Omen of Sinistral / Dextral Necromancy",
+                applies: "Abyssal Bone",
+                effect: "El hueso solo añade prefijo / solo sufijo.",
+                tip: ""
+            },
+            {
+                name: "Omen of the Sovereign / Liege / Blackblooded",
+                applies: "Abyssal Bone (arma/joyería)",
+                effect: "Garantiza un mod de Ulaman / Amanamu / Kurgal.",
+                tip: ""
+            },
+            {
+                name: "Omen of Putrefaction",
+                applies: "Abyssal Bone",
+                effect: "Sustituye todos los mods por hasta 6 ocultos y corrompe el item.",
+                tip: "Todo o nada."
+            },
+            {
+                name: "Omen of Chaotic Rarity / Quantity / Monsters / Effectiveness",
+                applies: "Chaos Orb sobre Waystone",
+                effect: "Rehace todos los mods del Waystone sin los de ese tipo.",
+                tip: ""
             }
         ]
     },
@@ -294,46 +396,88 @@ var SECTIONS = [
         color: "#3aaa8a",
         orbs: [
             {
-                name: "Abrasive Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Ataque.",
-                tip: "Para anillos/amuletos en builds de ataque físico."
+                name: "Flesh Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Vida. Sustituye cualquier otro tipo de calidad.",
+                tip: "Para cerrar vida en anillos/amuletos."
             },
             {
-                name: "Fertile Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Vida y Mana.",
-                tip: "Para accesorios defensivos."
-            },
-            {
-                name: "Intrinsic Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Atributos (STR, DEX, INT).",
+                name: "Neural Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Mana. Sustituye cualquier otro tipo de calidad.",
                 tip: ""
             },
             {
-                name: "Prismatic Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Resistencias Elementales.",
-                tip: "El más usado para solucionar resistencias en accesorios."
-            },
-            {
-                name: "Tempering Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Defensa (armadura, evasión, ES).",
+                name: "Carapace Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Armour, Evasion y Energy Shield. Sustituye cualquier otro tipo de calidad.",
                 tip: ""
             },
             {
-                name: "Turbulent Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Daño Elemental.",
-                tip: "Para builds de hechizos o daño elemental."
+                name: "Uul-Netol's Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de daño Físico. Sustituye cualquier otro tipo de calidad.",
+                tip: "Builds de ataque físico."
             },
             {
-                name: "Unstable Catalyst",
-                applies: "Joyería",
-                effect: "Añade calidad sesgando hacia mods de Crítico.",
-                tip: "Muy valorado en builds de crítico."
+                name: "Xoph's Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Fuego (daño y resistencia). Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Tul's Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Frío (daño y resistencia). Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Esh's Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Rayo (daño y resistencia). Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Chayula's Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Caos. Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Reaver Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Ataque. Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Sibilant Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Hechizos (caster). Sustituye cualquier otro tipo de calidad.",
+                tip: "Para amuletos de caster."
+            },
+            {
+                name: "Skittering Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Velocidad. Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Adaptive Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Atributos (STR/DEX/INT). Sustituye cualquier otro tipo de calidad.",
+                tip: ""
+            },
+            {
+                name: "Necrotic Catalyst",
+                applies: "Anillo / Amuleto",
+                effect: "Añade calidad que potencia los mods de Minions. Sustituye cualquier otro tipo de calidad.",
+                tip: "Builds de minions."
+            },
+            {
+                name: "Refined … Catalyst (13 tipos)",
+                applies: "Joyas (Jewels)",
+                effect: "Misma idea que los anteriores pero para Jewels: Refined Flesh, Refined Xoph's, etc.",
+                tip: "Omen of Catalysing Exaltation: el siguiente Exalted consume la calidad de Catalyst para favorecer ese tipo de mod."
             }
         ]
     },
