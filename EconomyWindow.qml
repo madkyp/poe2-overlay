@@ -13,9 +13,13 @@ import "js/Theme.js" as Theme
 
 PanelWindow {
     id: root
+    // Mientras está abierta la ventana se queda con el teclado (si no, el juego
+    // se lo come junto con el ratón); Esc la cierra y devuelve el control al juego.
+    Shortcut { sequence: "Escape"; enabled: root.isOpen; onActivated: State.setEconomyOpen(false) }
+
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.margins.left: isOpen ? offsetX : 0
     WlrLayershell.margins.top:  isOpen ? offsetY : 0
 

@@ -123,6 +123,14 @@ function _searchRareWithFallback(item, statFilters, league, poesessid, callback)
         var filtersToUse = statFilters.slice(0, attempt)
         var q = _buildRareQuery(item, filtersToUse)
         _postSearch(q, league, poesessid, function(err, data) {
+            // Base desconocida (400): en un mágico copiado sin formato avanzado
+            // la primera palabra suele ser el prefijo ("Overgrown Sapphire").
+            if (err === "HTTP 400" && item.rarity === "Magic" &&
+                item.baseType.indexOf(" ") !== -1) {
+                item.baseType = item.baseType.substring(item.baseType.indexOf(" ") + 1)
+                setTimeout(tryNext, 600)
+                return
+            }
             if (err) { callback(err, null); return }
             var total = (data.result || []).length
             if (total > 0 || attempt <= 0) {

@@ -70,8 +70,19 @@ function parse(text) {
     var sections = []
     var current = []
 
+    // Copia avanzada (Ctrl+Alt+C, o la que da el juego con Alt pulsado):
+    // trae cabeceras "{ Prefix Modifier "Overgrown" (Tier: 1) — Damage }" y
+    // rangos "14(5-15)%". Guardamos los nombres de los afijos (sirven para
+    // sacar la base de un item mágico) y dejamos los mods en formato normal.
+    var affixNames = []
     for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim()
+        if (line.charAt(0) === "{") {
+            var am = line.match(/^\{ *(?:Prefix|Suffix|Prefijo|Sufijo)[^"]*"([^"]+)"/)
+            if (am) affixNames.push(am[1])
+            continue
+        }
+        line = line.replace(/(\d+(?:\.\d+)?)\((?:-?\d+(?:\.\d+)?)[-–](?:-?\d+(?:\.\d+)?)\)/g, "$1")
         if (line === "--------") {
             if (current.length > 0) sections.push(current.slice())
             current = []
@@ -108,6 +119,9 @@ function parse(text) {
         result.rarity === "Currency" || result.baseType === "") {
         result.baseType = result.name
     }
+    // Un item mágico se llama "<prefijo> <base> <sufijo>" (Overgrown Sapphire
+    // of Osmosis): el trade necesita solo la base.
+    if (result.rarity === "Magic") result.baseType = magicBaseType(result.name, affixNames)
 
     var pastItemLevel = false
     for (var s = 1; s < sections.length; s++) {
@@ -137,6 +151,19 @@ function parse(text) {
     return result
 }
 
+function magicBaseType(name, affixNames) {
+    var base = name
+    for (var i = 0; i < (affixNames || []).length; i++) {
+        var a = affixNames[i]
+        if (base.indexOf(a + " ") === 0) base = base.substring(a.length + 1)
+        else if (base.length > a.length && base.lastIndexOf(" " + a) === base.length - a.length - 1)
+            base = base.substring(0, base.length - a.length - 1)
+    }
+    if (!affixNames || affixNames.length === 0)
+        base = base.replace(/ (of|del|de la|de) .+$/, "")   // sufijo; el prefijo lo prueba TradeApi
+    return base.trim()
+}
+
 function _normalizeRarity(r) {
     var v = r ? r.trim() : ""
     return RARITY_EN[v] || v
@@ -156,7 +183,11 @@ function _isMetaLine(line) {
            line.startsWith("Nota:")   ||
            line.startsWith("Stack Size:")  ||
            line.startsWith("Tamaño de la pila:") ||
-           line.startsWith("Stored Experience:")
+           line.startsWith("Stored Experience:") ||
+           line.startsWith("Place into ")  ||   // descripción de joyas
+           line.startsWith("Right click ") ||
+           line.startsWith("Coloca ")      ||
+           line.startsWith("Haz clic derecho")
 }
 
 // Maps Spanish item names to English for poe.ninja cache lookup.
