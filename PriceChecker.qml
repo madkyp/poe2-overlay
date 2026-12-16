@@ -126,12 +126,18 @@ PanelWindow {
         }
     }
 
-    // ── Auto-hide after 15s ───────────────────────────────────────
+    // ── Se cierra sola a los 8 s de mostrar el resultado ─────────
+    // (cuenta desde que llega el precio, no desde que empieza a buscar;
+    // con el ratón encima no se cierra)
     Timer {
         id: hideTimer
-        interval: 15000
-        onTriggered: root.showing = false
+        interval: 8000
+        onTriggered: {
+            if (panelHover.hovered) restart()
+            else root.showing = false
+        }
     }
+    onLoadingChanged: if (!loading && showing) hideTimer.restart()
 
     // ── Price lookup ──────────────────────────────────────────────
     function startSearch(item) {
@@ -261,6 +267,8 @@ PanelWindow {
         border.width: 1
         radius: 8
         implicitHeight: col.implicitHeight + 20
+
+        HoverHandler { id: panelHover }
 
         ColumnLayout {
             id: col
