@@ -102,8 +102,11 @@ function parse(text) {
         itemLevel: 0,
         mods: [],
         corrupted: false,
-        identified: true
+        identified: true,
+        stackSize: 0
     }
+    var _stk = /(?:Stack Size|Tamaño de la pila):\s*([\d.,\s]+?)\s*\//.exec(text)
+    if (_stk) result.stackSize = parseInt(_stk[1].replace(/[^\d]/g, "")) || 0
 
     for (var h = 0; h < header.length; h++) {
         var l = header[h]

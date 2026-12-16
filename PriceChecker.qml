@@ -10,6 +10,7 @@ import "js/StatIds.js" as StatIds
 import "js/State.js" as State
 import "js/MapMods.js" as MapMods
 import "js/Theme.js" as Theme
+import "js/PoeNinja2.js" as PoeNinja2
 
 PanelWindow {
     id: root
@@ -34,6 +35,69 @@ PanelWindow {
     property bool   statsReady:    false
     property string lastClipboard: ""
     property var    mapWarning:    null  // { summary, alerts: [...] }
+    property int    waitSecs:      0     // espera por límite de trade
+    property double ratesAt:       0     // cuándo se bajaron las tasas
+
+    // ── Tasas de cambio (poe.ninja) para pasar todo a exalted/divine ─
+    // Se bajan solas si la ventana de economía aún no lo ha hecho, y se
+    // refrescan cada 30 min o al cambiar de liga.
+    function ensureRates(force) {
+        var fresh = Date.now() - root.ratesAt < 30 * 60 * 1000
+        if (!force && fresh && State.getRateById("divine")) return
+        root.ratesAt = Date.now()
+        PoeNinja2.fetchAll(State.getLeague(), "Currency", function(err, entries) {
+            if (!err && entries && entries.length > 0) State.setEntries(entries, "")
+            else { root.ratesAt = 0; console.log("[PriceCheck] tasas no disponibles:", err) }
+        })
+    }
+
+    // v en exalted → "12 ex" o "1.35 div"
+    function fmtEx(v) { return State.formatEx(v) }
+
+    // Precio resumen de los anuncios: { min, median, count } en exalted
+    function summarize(listings) {
+        var vals = []
+        for (var i = 0; i < listings.length; i++) {
+            var v = State.toExalted(listings[i].amount, listings[i].currency)
+            if (v !== null && v > 0) vals.push(v)
+        }
+        if (vals.length === 0) return null
+        vals.sort(function(a, b) { return a - b })
+        var m = Math.floor(vals.length / 2)
+        var median = vals.length % 2 ? vals[m] : (vals[m - 1] + vals[m]) / 2
+        return { min: vals[0], median: median, count: vals.length }
+    }
+
+    // ── Historial (se guarda en .price-history.json) ─────────────
+    FileView {
+        id: historyFile
+        path: Quickshell.shellDir + "/.price-history.json"
+        printErrors: false
+        onLoaded: {
+            try { State.setHistory(JSON.parse(text())) }
+            catch (e) { console.log("[PriceCheck] historial ilegible:", e) }
+        }
+    }
+
+    function recordHistory(value, detail) {
+        var it = root.currentItem || {}
+        State.addHistory({
+            ts: Date.now(),
+            name: ItemParser.getDisplayName(it) || it.name || "?",
+            rarity: it.rarity || "",
+            value: value,
+            detail: detail || "",
+            tradeUrl: root.priceResult ? (root.priceResult.tradeUrl || "") : "",
+            league: State.getLeague()
+        })
+    }
+
+    // Cuenta atrás visible mientras trade nos hace esperar
+    Timer {
+        interval: 1000; repeat: true
+        running: root.waitSecs > 0
+        onTriggered: if (root.waitSecs > 0) root.waitSecs--
+    }
 
     // ── Stash Pricer: watch clipboard every 1.5s ─────────────────
     Timer {
@@ -63,6 +127,12 @@ PanelWindow {
 
     Component.onCompleted: {
         TradeApi.setTimerHost(root)
+        TradeApi.setWaitListener(function(secs) { root.waitSecs = secs })
+        State.addLeagueListener(function() { root.ensureRates(true) })
+        State.addHistoryListener(function(arr, changed) {
+            if (changed) historyFile.setText(JSON.stringify(arr))
+        })
+        root.ensureRates(false)
         StatIds.fetchStats(function(err, _) {
             root.statsReady = (err === null || err === undefined || err === "")
         })
@@ -157,7 +227,9 @@ PanelWindow {
         root.priceResult = null
         root.errorMsg = ""
         root.mapWarning = null
+        root.waitSecs = 0
         root.showing = true
+        root.ensureRates(false)
         closeAnim.stop()
         root.countdown = 0
 
@@ -176,12 +248,16 @@ PanelWindow {
             var found = State.getRate(lookupName)
             root.loading = false
             if (found) {
+                var exVal = State.toExalted(1, found.id)
                 root.priceResult = {
                     type: "currency",
                     name: item.name,
                     chaosValue: found.chaosValue,
+                    exValue: exVal,
+                    stack: item.stackSize || 0,
                     icon: found.icon || ""
                 }
+                if (exVal !== null) root.recordHistory(exVal, "poe.ninja")
             } else {
                 root.errorMsg = "'" + item.name + "' no está en caché\n(abre antes la ventana de economía con Ctrl+P)"
             }
@@ -242,6 +318,7 @@ PanelWindow {
 
             TradeApi.searchItem(_item, statFilters, _league, "", function(err, data) {
                 root.loading = false
+                root.waitSecs = 0
                 if (err) { root.errorMsg = err; return }
                 var sid = data.searchId || ""
                 var lg  = data.league  || _league
@@ -254,8 +331,13 @@ PanelWindow {
                     modsTotal: (_item.mods || []).length,
                     unmapped: _item._unmapped || [],
                     confidence: TradeApi.getConfidence(data.modsUsed || 0, data.total || 0),
-                    tradeUrl: sid ? "https://www.pathofexile.com/trade2/search/poe2/" + encodeURIComponent(lg) + "/" + sid : ""
+                    tradeUrl: sid ? "https://www.pathofexile.com/trade2/search/poe2/" + encodeURIComponent(lg) + "/" + sid : "",
+                    summary: root.summarize(data.listings || [])
                 }
+                var sm = root.priceResult.summary
+                root.recordHistory(sm ? sm.median : null,
+                                   sm ? ("mín " + root.fmtEx(sm.min) + " · " + (data.total || 0) + " anuncios")
+                                      : ((data.total || 0) === 0 ? "sin anuncios" : "sin tasas"))
             })
         })
     }
@@ -342,7 +424,9 @@ PanelWindow {
             // Loading
             Text { font.family: Theme.sans;
                 visible: root.loading
-                text: "Buscando precio…"
+                text: root.waitSecs > 0
+                      ? "La web de trade pide esperar: reintento en " + root.waitSecs + " s…"
+                      : "Buscando precio…"
                 color: Theme.text3
                 font.pixelSize: 11
             }
@@ -468,13 +552,24 @@ PanelWindow {
                 ColumnLayout {
                     spacing: 2
                     Text { font.family: Theme.serif;
-                        text: root.priceResult ? root.fmtChaos(root.priceResult.chaosValue) + "  chaos" : ""
+                        text: {
+                            var pr = root.priceResult
+                            if (!pr) return ""
+                            if (pr.exValue === null || pr.exValue === undefined)
+                                return root.fmtChaos(pr.chaosValue) + "  chaos"
+                            return root.fmtEx(pr.exValue)
+                        }
                         color: Theme.accent
                         font.pixelSize: 18
                         font.bold: true
                     }
                     Text { font.family: Theme.sans;
-                        text: "precio de poe.ninja  ·  " + State.getLeague()
+                        text: {
+                            var pr = root.priceResult
+                            var st = pr && pr.stack > 1 && pr.exValue
+                                     ? "x" + pr.stack + " = " + root.fmtEx(pr.exValue * pr.stack) + "  ·  " : ""
+                            return st + "precio de poe.ninja  ·  " + State.getLeague()
+                        }
                         color: Theme.line2
                         font.pixelSize: 9
                     }
@@ -486,6 +581,27 @@ PanelWindow {
                 visible: !root.loading && !!root.priceResult && root.priceResult.type !== "currency"
                 spacing: 3
                 Layout.fillWidth: true
+
+                // Precio resumen
+                RowLayout {
+                    visible: !!root.priceResult && !!root.priceResult.summary
+                    spacing: 8
+                    Text { font.family: Theme.serif
+                        text: root.priceResult && root.priceResult.summary
+                              ? "≈ " + root.fmtEx(root.priceResult.summary.median) : ""
+                        color: Theme.accent
+                        font.pixelSize: 20
+                        font.bold: true
+                    }
+                    Text { font.family: Theme.sans
+                        Layout.alignment: Qt.AlignBottom
+                        bottomPadding: 3
+                        text: root.priceResult && root.priceResult.summary
+                              ? "mediana · mín " + root.fmtEx(root.priceResult.summary.min) : ""
+                        color: Theme.text3
+                        font.pixelSize: 10
+                    }
+                }
 
                 RowLayout {
                     spacing: 6
@@ -564,7 +680,17 @@ PanelWindow {
                             color: Theme.accent
                             font.pixelSize: 12
                             font.bold: true
-                            Layout.minimumWidth: 120
+                            Layout.minimumWidth: 90
+                        }
+                        Text { font.family: Theme.sans;
+                            visible: text !== ""
+                            text: {
+                                if (modelData.currency === "exalted") return ""
+                                var v = State.toExalted(modelData.amount, modelData.currency)
+                                return v === null ? "" : "≈ " + root.fmtEx(v)
+                            }
+                            color: Theme.text3
+                            font.pixelSize: 10
                         }
                         Text { font.family: Theme.sans;
                             text: modelData.account

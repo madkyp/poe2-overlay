@@ -135,6 +135,7 @@ PanelWindow {
     readonly property var toolTabs: [
         { label: "📘  Builds",   type: "__builds__",   title: "Builds importadas" },
         { label: "🌲  Árbol",    type: "__tree__",     title: "Árbol de pasivas" },
+        { label: "🕘  Historial", type: "__history__", title: "Historial de precios" },
         { label: "📖  Crafting", type: "__crafting__", title: "Crafting" },
         { label: "⚙  Options",  type: "__options__",  title: "Options" }
     ]
@@ -1305,6 +1306,13 @@ PanelWindow {
                     // ── Árbol de pasivas ───────────────────────────
                     PassiveTreePanel {
                         visible: root.activeCategory === "__tree__"
+                        isOpen: root.isOpen && visible
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                    }
+
+                    // ── Historial de precios (Ctrl+D) ──────────────
+                    HistoryPanel {
+                        visible: root.activeCategory === "__history__"
                         isOpen: root.isOpen && visible
                         Layout.fillWidth: true; Layout.fillHeight: true
                     }

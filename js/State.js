@@ -76,6 +76,51 @@ function setStopwatchVisible(v) {
 function isStopwatchVisible() { return _stopwatchVisible }
 function addStopwatchVisibleListener(fn) { _swListeners.push(fn) }
 
+// Lookup by poe.ninja / trade id ("exalted", "divine", ...)
+function getRateById(id) {
+    for (var i = 0; i < _entries.length; i++) {
+        if (_entries[i].id === id) return _entries[i]
+    }
+    return null
+}
+
+// Convierte una cantidad de cualquier moneda a exalted (null si no hay tasa)
+function toExalted(amount, currencyId) {
+    if (currencyId === "exalted") return amount
+    var ex = getRateById("exalted"), c = getRateById(currencyId)
+    if (!ex || !c || !(ex.chaosValue > 0)) return null
+    return amount * c.chaosValue / ex.chaosValue
+}
+// Exalted que vale 1 divine (0 si no hay tasa)
+function divineInExalted() { return toExalted(1, "divine") || 0 }
+
+// v en exalted → "12 ex" o "1.35 div"
+function formatEx(v) {
+    if (v === null || v === undefined || isNaN(v)) return "?"
+    var div = divineInExalted()
+    if (div > 0 && v >= div) {
+        var d = v / div
+        return (d >= 10 ? d.toFixed(1) : d.toFixed(2)).replace(/\.?0+$/, "") + " div"
+    }
+    if (v >= 100) return v.toFixed(0) + " ex"
+    if (v >= 10)  return v.toFixed(1).replace(/\.0$/, "") + " ex"
+    return v.toFixed(2).replace(/\.?0+$/, "") + " ex"
+}
+
+// ── Historial de precios (Ctrl+D) ────────────────────────────
+// entries: { ts, name, rarity, value, detail, tradeUrl, league }
+var _history = []
+var _historyListeners = []
+var HISTORY_MAX = 30
+function getHistory() { return _history }
+function _emitHistory(changed) {
+    for (var i = 0; i < _historyListeners.length; i++) _historyListeners[i](_history, changed)
+}
+function setHistory(arr) { _history = (arr || []).slice(0, HISTORY_MAX); _emitHistory(false) }
+function addHistory(e)   { _history = [e].concat(_history).slice(0, HISTORY_MAX); _emitHistory(true) }
+function clearHistory()  { _history = []; _emitHistory(true) }
+function addHistoryListener(fn) { _historyListeners.push(fn) }
+
 // Lookup by name (PriceChecker)
 function getRate(name) {
     for (var i = 0; i < _entries.length; i++) {

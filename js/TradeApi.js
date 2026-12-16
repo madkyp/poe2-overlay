@@ -15,6 +15,46 @@ function setTimeout(fn, ms) {
 }
 var USER_AGENT = "OAuth poe2-qs-overlay/1.0 (contact: mikelarnaiz0@gmail.com)"
 
+// ── Límite de peticiones de la web de trade ──────────────────────
+// GGG manda en cada respuesta X-Rate-Limit-Ip ("max:periodo:castigo,...")
+// y X-Rate-Limit-Ip-State ("hits:periodo:castigo_activo,..."). Si vamos
+// a llegar al tope, esperamos antes de la siguiente petición; si aun así
+// llega un 429, se espera lo que diga Retry-After y se reintenta solo.
+// El listener recibe los segundos de espera (0 = ya no se espera).
+var _waitListener = null
+var _nextAllowed  = 0
+function setWaitListener(fn) { _waitListener = fn }
+function _notifyWait(secs) { if (_waitListener) _waitListener(secs) }
+
+function _noteLimits(xhr) {
+    var rules = xhr.getResponseHeader("X-Rate-Limit-Ip") || ""
+    var state = xhr.getResponseHeader("X-Rate-Limit-Ip-State") || ""
+    if (!rules || !state) return
+    var R = rules.split(","), S = state.split(",")
+    for (var i = 0; i < R.length && i < S.length; i++) {
+        var r = R[i].split(":"), st = S[i].split(":")
+        var max = parseInt(r[0]), period = parseInt(r[1])
+        var hits = parseInt(st[0]), penalty = parseInt(st[2])
+        var until = 0
+        if (penalty > 0) until = Date.now() + penalty * 1000
+        else if (max > 0 && hits >= max - 1) until = Date.now() + period * 1000
+        if (until > _nextAllowed) _nextAllowed = until
+    }
+}
+
+function _throttled(fn) {
+    var wait = _nextAllowed - Date.now()
+    if (wait <= 0) { fn(); return }
+    _notifyWait(Math.ceil(wait / 1000))
+    setTimeout(function() { _notifyWait(0); fn() }, wait + 200)
+}
+
+function _retryAfter(xhr) {
+    var ra = parseInt(xhr.getResponseHeader("Retry-After"))
+    if (!(ra > 0)) ra = 10
+    return Math.min(ra, 120)
+}
+
 // Mod weight table — higher = more impact on item price
 var MOD_WEIGHTS = {
     // Weapons — offensive
@@ -209,6 +249,9 @@ function _buildRareQuery(item, statFilters) {
 }
 
 function _postSearch(query, league, poesessid, callback, _retry) {
+    _throttled(function() { _postSearchNow(query, league, poesessid, callback, _retry) })
+}
+function _postSearchNow(query, league, poesessid, callback, _retry) {
     var retry = _retry || 0
     var xhr = new XMLHttpRequest()
     var url = TRADE_BASE + "search/" + encodeURIComponent(league)
@@ -220,16 +263,17 @@ function _postSearch(query, league, poesessid, callback, _retry) {
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return
+        _noteLimits(xhr)
         if (xhr.status === 200) {
             try { callback(null, JSON.parse(xhr.responseText)) }
             catch (e) { callback("Parse error: " + e, null) }
         } else if (xhr.status === 429) {
-            if (retry < 2) {
-                setTimeout(function() {
-                    _postSearch(query, league, poesessid, callback, retry + 1)
-                }, 2000 + retry * 1000)
+            if (retry < 3) {
+                var secs = _retryAfter(xhr)
+                _nextAllowed = Math.max(_nextAllowed, Date.now() + secs * 1000)
+                _postSearch(query, league, poesessid, callback, retry + 1)
             } else {
-                callback("Rate limited — espera unos segundos", null)
+                callback("La web de trade sigue limitando las búsquedas; prueba en un minuto.", null)
             }
         } else {
             callback("HTTP " + xhr.status, null)
@@ -238,11 +282,16 @@ function _postSearch(query, league, poesessid, callback, _retry) {
     xhr.send(JSON.stringify(query))
 }
 
-function _fetchListings(queryId, ids, league, poesessid, modsUsed, callback) {
+function _fetchListings(queryId, ids, league, poesessid, modsUsed, callback, _retry) {
     if (!ids || ids.length === 0) {
         callback(null, { listings: [], total: 0, modsUsed: modsUsed, searchId: queryId, league: league })
         return
     }
+    _throttled(function() {
+        _fetchListingsNow(queryId, ids, league, poesessid, modsUsed, callback, _retry || 0)
+    })
+}
+function _fetchListingsNow(queryId, ids, league, poesessid, modsUsed, callback, retry) {
 
     var xhr = new XMLHttpRequest()
     var url = TRADE_BASE + "fetch/" + ids.join(",") + "?query=" + queryId
@@ -253,6 +302,13 @@ function _fetchListings(queryId, ids, league, poesessid, modsUsed, callback) {
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return
+        _noteLimits(xhr)
+        if (xhr.status === 429 && retry < 3) {
+            var secs = _retryAfter(xhr)
+            _nextAllowed = Math.max(_nextAllowed, Date.now() + secs * 1000)
+            _fetchListings(queryId, ids, league, poesessid, modsUsed, callback, retry + 1)
+            return
+        }
         if (xhr.status === 200) {
             try {
                 var data = JSON.parse(xhr.responseText)
@@ -281,6 +337,8 @@ function _parseListings(results) {
         if (!price) continue
         out.push({
             price: price.amount + " " + price.currency,
+            amount: price.amount,
+            currency: price.currency,
             account: r.listing ? r.listing.account.name : "?"
         })
     }
