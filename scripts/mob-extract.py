@@ -556,6 +556,33 @@ SAVE_HELP = ("Mobalytics bloquea la descarga directa (Cloudflare). Abre la build
              "Importar con la misma URL.")
 
 
+def guide_from_pob_input(html, url):
+    import html as htmlmod
+    import importlib.util
+    codes = re.findall(r'<input[^>]*id="poe2PobCode"[^>]*value="([^"]+)"', html) + \
+            re.findall(r'<input[^>]*value="([^"]+)"[^>]*id="poe2PobCode"', html)
+    if not codes:
+        raise RuntimeError("La página guardada no contiene la build ni su código PoB")
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("pob_extract", os.path.join(here, "pob-extract.py"))
+    pob = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pob)
+    code = htmlmod.unescape(codes[0])
+    guide = pob.build_guide(pob.decode(code), code, url)
+    m = re.search(r"<title>(.*?)</title>", html, re.S)
+    if m:
+        title = htmlmod.unescape(m.group(1)).strip()
+        title = re.sub(r"\s+-\s+PoE 2 .*$", "", title)
+        if title:
+            guide["name"] = title
+    guide["author"] = "Mobalytics (código PoB)"
+    if url:
+        slug = url.rstrip("/").split("/")[-1].split("?")[0]
+        guide["id"] = "mob-" + slug
+        guide["slug"] = slug
+    return guide
+
+
 def main():
     if len(sys.argv) != 2:
         sys.stderr.write("usage: mob-extract.py <url | página .html guardada>\n")
@@ -585,8 +612,15 @@ def main():
                 if "__PRELOADED_STATE__" not in html:
                     sys.stderr.write(SAVE_HELP + "\n")
                     return 1
-        state = extract_state(html)
-        doc   = find_document(state)
+        try:
+            state = extract_state(html)
+            doc   = find_document(state)
+        except RuntimeError:
+            # Página guardada con Ctrl+S: el estado embebido no trae la build,
+            # pero el HTML renderizado sí incluye su código de Path of Building.
+            guide = guide_from_pob_input(html, url)
+            sys.stdout.write(json.dumps(guide, ensure_ascii=True))
+            return 0
         if not url:
             url = "https://mobalytics.gg/poe-2/builds/" + (doc.get("slugifiedName") or "")
         guide = flatten(doc, url)
