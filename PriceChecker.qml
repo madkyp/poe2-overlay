@@ -102,9 +102,9 @@ PanelWindow {
                         root.currentItem = null
                         root.priceResult = null
                         root.loading = false
-                        root.errorMsg = "No PoE2 item in clipboard"
+                        root.errorMsg = "No hay ningún objeto de PoE2 en el portapapeles"
                         root.showing = true
-                        hideTimer.restart()
+                        root.armClose()
                         return
                     }
 
@@ -113,9 +113,9 @@ PanelWindow {
                         root.currentItem = null
                         root.priceResult = null
                         root.loading = false
-                        root.errorMsg = "Could not parse item"
+                        root.errorMsg = "No se pudo leer el objeto"
                         root.showing = true
-                        hideTimer.restart()
+                        root.armClose()
                         return
                     }
 
@@ -126,18 +126,30 @@ PanelWindow {
         }
     }
 
-    // ── Se cierra sola a los 8 s de mostrar el resultado ─────────
-    // (cuenta desde que llega el precio, no desde que empieza a buscar;
-    // con el ratón encima no se cierra)
-    Timer {
-        id: hideTimer
-        interval: 8000
-        onTriggered: {
-            if (panelHover.hovered) restart()
-            else root.showing = false
-        }
+    // ── Cierre automático ────────────────────────────────────────
+    // Cuenta atrás de 8 s desde que llega el resultado (no mientras busca).
+    // Con el ratón encima se pausa y al salir sigue donde iba; la barrita
+    // de abajo muestra el tiempo que queda.
+    property int  autoCloseMs: 8000
+    property real countdown:   0      // 1 → 0
+
+    NumberAnimation {
+        id: closeAnim
+        target: root; property: "countdown"
+        from: 1; to: 0
+        duration: root.autoCloseMs
+        onFinished: root.showing = false
     }
-    onLoadingChanged: if (!loading && showing) hideTimer.restart()
+
+    function armClose() {
+        closeAnim.stop()
+        closeAnim.paused = false
+        closeAnim.start()
+        if (panelHover.hovered) closeAnim.paused = true
+    }
+
+    onLoadingChanged: if (!loading && showing) armClose()
+    onShowingChanged: if (!showing) { closeAnim.stop(); countdown = 0 }
 
     // ── Price lookup ──────────────────────────────────────────────
     function startSearch(item) {
@@ -146,7 +158,8 @@ PanelWindow {
         root.errorMsg = ""
         root.mapWarning = null
         root.showing = true
-        hideTimer.restart()
+        closeAnim.stop()
+        root.countdown = 0
 
         var league = State.getLeague()
 
@@ -170,7 +183,7 @@ PanelWindow {
                     icon: found.icon || ""
                 }
             } else {
-                root.errorMsg = "'" + item.name + "' not in cache\n(open Economy first to load data)"
+                root.errorMsg = "'" + item.name + "' no está en caché\n(abre antes la ventana de economía con Ctrl+P)"
             }
             return
         }
@@ -268,7 +281,19 @@ PanelWindow {
         radius: 8
         implicitHeight: col.implicitHeight + 20
 
-        HoverHandler { id: panelHover }
+        HoverHandler {
+            id: panelHover
+            onHoveredChanged: if (closeAnim.running) closeAnim.paused = hovered
+        }
+
+        // Barra de cuenta atrás del cierre automático
+        Rectangle {
+            anchors { left: parent.left; bottom: parent.bottom; leftMargin: 8; bottomMargin: 3 }
+            height: 2; radius: 1
+            width: (parent.width - 16) * root.countdown
+            color: panelHover.hovered ? Theme.text4 : Theme.accentDim
+            visible: root.countdown > 0
+        }
 
         ColumnLayout {
             id: col
@@ -282,7 +307,7 @@ PanelWindow {
                 Text { font.family: Theme.sans;
                     Layout.fillWidth: true
                     text: {
-                        if (!root.currentItem) return "Price Check"
+                        if (!root.currentItem) return "Precio"
                         var it = root.currentItem
                         if (it.rarity === "Rare") return it.name + "  ·  " + it.baseType
                         return it.name
@@ -317,7 +342,7 @@ PanelWindow {
             // Loading
             Text { font.family: Theme.sans;
                 visible: root.loading
-                text: "Searching price..."
+                text: "Buscando precio…"
                 color: Theme.text3
                 font.pixelSize: 11
             }
@@ -449,7 +474,7 @@ PanelWindow {
                         font.bold: true
                     }
                     Text { font.family: Theme.sans;
-                        text: "poe.ninja price  ·  " + State.getLeague()
+                        text: "precio de poe.ninja  ·  " + State.getLeague()
                         color: Theme.line2
                         font.pixelSize: 9
                     }
@@ -469,10 +494,10 @@ PanelWindow {
                         text: {
                             if (!root.priceResult) return ""
                             var c = root.priceResult.confidence
-                            if (c === "high")    return "[ high confidence ]"
-                            if (c === "medium")  return "[ medium confidence ]"
-                            if (c === "low")     return "[ low confidence ]"
-                            return "[ not enough data ]"
+                            if (c === "high")    return "[ confianza alta ]"
+                            if (c === "medium")  return "[ confianza media ]"
+                            if (c === "low")     return "[ confianza baja ]"
+                            return "[ pocos datos ]"
                         }
                         color: {
                             if (!root.priceResult) return Theme.text4
@@ -485,7 +510,7 @@ PanelWindow {
                     }
                     Text { font.family: Theme.sans;
                         visible: !!root.priceResult
-                        text: root.priceResult ? root.priceResult.total + " listings" : ""
+                        text: root.priceResult ? root.priceResult.total + " anuncios" : ""
                         color: Theme.line2
                         font.pixelSize: 10
                     }
@@ -525,7 +550,7 @@ PanelWindow {
 
                 Text { font.family: Theme.sans;
                     visible: !!root.priceResult && root.priceResult.listings.length === 0
-                    text: "No online listings"
+                    text: "Nadie lo vende ahora mismo"
                     color: Theme.text4
                     font.pixelSize: 11
                 }
@@ -554,14 +579,14 @@ PanelWindow {
                 // Trade link
                 Text { font.family: Theme.sans;
                     visible: !!root.priceResult && root.priceResult.tradeUrl !== ""
-                    text: "→ view on trade site"
+                    text: "→ ver en la web de trade"
                     color: Theme.info
                     font.pixelSize: 10
                     topPadding: 4
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Qt.openUrlExternally(root.priceResult.tradeUrl)
+                        onClicked: { Qt.openUrlExternally(root.priceResult.tradeUrl); root.showing = false }
                     }
                 }
             }
