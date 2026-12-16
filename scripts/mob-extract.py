@@ -19,6 +19,7 @@ Exit codes:
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 
 
@@ -513,18 +514,81 @@ def flatten(doc, source_url):
     return guide
 
 
+def _download_dirs():
+    dirs = []
+    try:
+        import subprocess
+        d = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True,
+                           text=True, timeout=3).stdout.strip()
+        if d:
+            dirs.append(d)
+    except Exception:
+        pass
+    for d in ("~/Descargas", "~/Downloads"):
+        d = os.path.expanduser(d)
+        if d not in dirs:
+            dirs.append(d)
+    return [d for d in dirs if os.path.isdir(d)]
+
+
+def find_saved_page(slug):
+    """Busca en Descargas una página de Mobalytics guardada con Ctrl+S que
+    contenga esa build (la más reciente)."""
+    found = []
+    for d in _download_dirs():
+        for name in os.listdir(d):
+            if not name.lower().endswith((".html", ".htm")):
+                continue
+            path = os.path.join(d, name)
+            try:
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    html = f.read()
+            except OSError:
+                continue
+            if "__PRELOADED_STATE__" in html and (not slug or slug in html):
+                found.append((os.path.getmtime(path), html))
+    found.sort(reverse=True)
+    return found[0][1] if found else None
+
+
+SAVE_HELP = ("Mobalytics bloquea la descarga directa (Cloudflare). Abre la build "
+             "en tu navegador, guárdala con Ctrl+S en Descargas y vuelve a pulsar "
+             "Importar con la misma URL.")
+
+
 def main():
     if len(sys.argv) != 2:
-        sys.stderr.write("usage: mob-extract.py <url>\n")
+        sys.stderr.write("usage: mob-extract.py <url | página .html guardada>\n")
         return 1
-    url = sys.argv[1]
-    if "mobalytics.gg" not in url or "/builds/" not in url:
-        sys.stderr.write("URL must be a mobalytics.gg/...build URL\n")
-        return 1
+    arg = sys.argv[1]
     try:
-        html  = fetch(url)
+        if os.path.isfile(arg):
+            url = ""
+            with open(arg, encoding="utf-8", errors="replace") as f:
+                html = f.read()
+        else:
+            url = arg
+            if "mobalytics.gg" not in url or "/builds/" not in url:
+                sys.stderr.write("URL must be a mobalytics.gg/...build URL\n")
+                return 1
+            slug = url.rstrip("/").split("/")[-1].split("?")[0]
+            # Primero una página guardada; si no hay, se intenta descargar.
+            html = find_saved_page(slug)
+            if html is None:
+                try:
+                    html = fetch(url)
+                except urllib.error.HTTPError as e:
+                    if e.code in (403, 503):
+                        sys.stderr.write(SAVE_HELP + "\n")
+                        return 1
+                    raise
+                if "__PRELOADED_STATE__" not in html:
+                    sys.stderr.write(SAVE_HELP + "\n")
+                    return 1
         state = extract_state(html)
         doc   = find_document(state)
+        if not url:
+            url = "https://mobalytics.gg/poe-2/builds/" + (doc.get("slugifiedName") or "")
         guide = flatten(doc, url)
         # ensure_ascii=True: escape non-ASCII as \uXXXX so Quickshell's
         # StdioCollector doesn't misread UTF-8 bytes as Latin-1.

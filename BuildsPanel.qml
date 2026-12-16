@@ -313,8 +313,7 @@ Item {
         onRunningChanged: {
             if (!running) {
                 root.importing = false
-                root.importErr = (readErrOut.text.trim() || "Script falló") +
-                                 " (exit=" + readErrProc._scriptExit + ")"
+                root.importErr = readErrOut.text.trim() || ("Script falló (exit=" + readErrProc._scriptExit + ")")
                 console.log("[Builds] script error:", root.importErr)
             }
         }
@@ -364,27 +363,36 @@ Item {
         bSaveProc.running = true
     }
 
-    function _import(url) {
+    // Comillas seguras para sh -c
+    function _shq(x) { return "'" + String(x).replace(/'/g, "'\\''") + "'" }
+
+    // Acepta: URL de Mobalytics, enlace pobb.in, código PoB o ruta a una
+    // página .html de Mobalytics guardada con Ctrl+S.
+    function _import(input) {
         root.importErr = ""
-        if (!url || url.indexOf("mobalytics.gg") === -1 || url.indexOf("/builds/") === -1) {
-            root.importErr = "URL debe ser mobalytics.gg/.../builds/…"
+        var url = (input || "").trim()
+        if (url.indexOf("file://") === 0) url = decodeURIComponent(url.substring(7))
+        if (url.indexOf("~/") === 0) url = root._homeDir + url.substring(1)
+        var isMob  = url.indexOf("mobalytics.gg") !== -1 && url.indexOf("/builds/") !== -1
+        var isFile = url.indexOf("/") === 0
+        var isHtml = isFile && /\.html?$/i.test(url)
+        var isPob  = url.indexOf("pobb.in/") !== -1 || (isFile && !isHtml) ||
+                     (url.length > 100 && /^[A-Za-z0-9+\/_=\-\s]+$/.test(url))
+        if (!isMob && !isHtml && !isPob) {
+            root.importErr = "Pega una URL de Mobalytics, un enlace pobb.in o un código de Path of Building"
             return
         }
         if (fetchProc.running) return
         if (root._homeDir === "") { root.importErr = "$HOME no resuelto aún"; return }
         root._pendingUrl = url
         root.importing = true
-        // Run through sh so PATH lookup + redirects work; absolute paths
-        // for python3 and the script avoid PATH issues inside Quickshell.
-        // The script's JSON goes to /tmp/, then we cat it — keeps stdout
-        // small in case Quickshell's StdioCollector has surprises.
-        var script = root._homeDir + "/.config/quickshell/poe2/scripts/mob-extract.py"
+        var script = root._homeDir + "/.config/quickshell/poe2/scripts/" +
+                     (isPob ? "pob-extract.py" : "mob-extract.py")
         var outFile = "/tmp/poe2-mob-build.json"
         var errFile = "/tmp/poe2-mob-build.err"
-        console.log("[Builds] _import:", url)
-        console.log("[Builds] script:", script)
+        console.log("[Builds] _import:", isPob ? "PoB" : "Mobalytics", url.substring(0, 80))
         fetchProc.command = ["sh", "-c",
-            "/usr/bin/python3 \"" + script + "\" \"" + url + "\" > " + outFile +
+            "/usr/bin/python3 " + _shq(script) + " " + _shq(url) + " > " + outFile +
             " 2> " + errFile + "; echo EXIT=$?"]
         fetchProc.running = true
     }
@@ -448,12 +456,12 @@ Item {
                         color: Theme.text; font.pixelSize: 11
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true
-                        onAccepted: if (text.length > 10) root._import(text)
+                        onAccepted: if (text.length > 5) root._import(text)
                     }
                     Text { font.family: Theme.sans;
                         visible: urlInput.text === ""
                         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                        text: "https://mobalytics.gg/poe-2/builds/…"
+                        text: "URL de Mobalytics, enlace pobb.in o código de Path of Building"
                         color: Theme.text4; font.pixelSize: 11
                     }
                 }
@@ -479,7 +487,7 @@ Item {
             Text { font.family: Theme.sans;
                 visible: root.importErr !== ""
                 text: "⚠ " + root.importErr
-                color: Theme.neg; font.pixelSize: 11; Layout.fillWidth: true
+                color: Theme.neg; font.pixelSize: 11; Layout.fillWidth: true; wrapMode: Text.WordWrap
             }
 
             // Body — list + detail
@@ -507,7 +515,7 @@ Item {
 
                             Text { font.family: Theme.sans;
                                 visible: root.builds.length === 0
-                                text: "  Pega una URL de Mobalytics arriba para importar tu primera build."
+                                text: "  Pega arriba una URL de Mobalytics, un enlace pobb.in o un código de Path of Building."
                                 color: Theme.text4; font.pixelSize: 10
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true

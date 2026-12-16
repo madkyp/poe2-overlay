@@ -40,9 +40,14 @@ Overlay de escritorio para **Path of Exile 2** construido con **Quickshell** (QM
   <br><em>Pega una URL, importa la guía entera dentro del overlay</em>
 </p>
 
-Accesible desde el icono **📘** del widget Currency Tracker. Pegas una URL del tipo `https://mobalytics.gg/poe-2/builds/…` y la app:
+Pestaña **📘 Builds** de la ventana de economía (Ctrl+P), o icono 📘 del widget Currency Tracker. Acepta:
 
-1. Hace fetch del HTML con un script Python (`scripts/mob-extract.py`)
+- **Código de Path of Building** o enlace **pobb.in** (`scripts/pob-extract.py`): equipo, gemas y árbol de cada Spec.
+- **URL de Mobalytics** (`https://mobalytics.gg/poe-2/builds/…`). Mobalytics pone una verificación de Cloudflare que bloquea la descarga directa: abre la build en el navegador, guárdala con **Ctrl+S** en Descargas y pulsa Importar con la misma URL (también vale pegar la ruta del `.html`).
+
+Con Mobalytics, la app:
+
+1. Lee el HTML (página guardada o descarga directa) con un script Python (`scripts/mob-extract.py`)
 2. Extrae el JSON embebido en `window.__PRELOADED_STATE__` de la página
 3. Convierte el árbol de bloques Lexical de Mobalytics en secciones renderizables
 4. Reescribe los iconos `.avif` → `.webp` para que Qt6 los muestre sin plugins extras
