@@ -20,7 +20,8 @@ PanelWindow {
 
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: !isOpen ? WlrKeyboardFocus.None
+        : (gameFocused ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
     WlrLayershell.margins.top:  80
     WlrLayershell.margins.left: 740
 
@@ -32,6 +33,8 @@ PanelWindow {
     implicitHeight: isOpen ? 380 : 1
 
     property bool isOpen: false
+    property bool gameFocused: State.isGameFocused()
+    Component.onCompleted: State.addGameFocusedListener(function(v) { root.gameFocused = v })
 
     GlobalShortcut {
         appid: "poe2-foundry"

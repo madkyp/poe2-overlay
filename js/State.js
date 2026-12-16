@@ -16,6 +16,17 @@ var _gameRunning = false
 function setGameRunning(v) { _gameRunning = (v === true) }
 function isGameRunning()   { return _gameRunning }
 
+// ¿Es el juego la ventana activa? Las ventanas del overlay solo acaparan el
+// teclado (Exclusive) encima del juego; con otro programa delante usan OnDemand.
+var _gameFocused = false
+var _gameFocusedListeners = []
+function setGameFocused(v) {
+    _gameFocused = (v === true)
+    for (var i = 0; i < _gameFocusedListeners.length; i++) _gameFocusedListeners[i](_gameFocused)
+}
+function isGameFocused() { return _gameFocused }
+function addGameFocusedListener(fn) { _gameFocusedListeners.push(fn) }
+
 // ── Pestaña de la ventana de economía ───────────────────────
 // Builds ("__builds__") y árbol ("__tree__") viven dentro de esa ventana.
 var _tabListeners = []

@@ -19,7 +19,8 @@ PanelWindow {
 
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: !isOpen ? WlrKeyboardFocus.None
+        : (gameFocused ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
     WlrLayershell.margins.left: isOpen ? offsetX : 0
     WlrLayershell.margins.top:  isOpen ? offsetY : 0
 
@@ -32,6 +33,7 @@ PanelWindow {
     color: "transparent"
 
     property bool   isOpen:         false
+    property bool   gameFocused:    State.isGameFocused()
     property int    offsetX:        400
     property int    offsetY:        240
     property real   windowW:        1020
@@ -163,6 +165,7 @@ PanelWindow {
     ]
 
     Component.onCompleted: {
+        State.addGameFocusedListener(function(v) { root.gameFocused = v })
         root._applyGuideFilter()
         State.addEconomyListener(function(v) { root.isOpen = v })
         State.addEconomyTabListener(function(t) { root.activeCategory = t })

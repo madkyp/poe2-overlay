@@ -24,6 +24,9 @@ ShellRoot {
         for (var i = 0; i < list.length; i++) if (_isGame(list[i])) return true
         return false
     }
+    property bool gameFocused: _isGame(Hyprland.activeToplevel)
+    onGameFocusedChanged: State.setGameFocused(gameFocused)
+
     onGameRunningChanged: {
         State.setGameRunning(gameRunning)
         // Al cerrar el juego se cierran también las ventanas abiertas.
