@@ -104,7 +104,7 @@ def _active(parent, tag, active_id):
     return nodes[0] if nodes else None
 
 
-def equipment(root):
+def equipment(root, iset=None):
     items_el = root.find("Items")
     if items_el is None:
         return []
@@ -112,7 +112,8 @@ def equipment(root):
     for it in items_el.findall("Item"):
         # El texto del item es el .text del elemento (los ModRange van detrás)
         by_id[it.get("id")] = it.text or ""
-    iset = _active(items_el, "ItemSet", items_el.get("activeItemSet") or "1")
+    if iset is None:
+        iset = _active(items_el, "ItemSet", items_el.get("activeItemSet") or "1")
     slots = {}
     if iset is not None:
         for s in iset.findall("Slot"):
@@ -137,11 +138,12 @@ def _is_support(g):
     return "Support" in sid
 
 
-def skills(root):
+def skills(root, sset=None):
     sk = root.find("Skills")
     if sk is None:
         return []
-    sset = _active(sk, "SkillSet", sk.get("activeSkillSet") or "1")
+    if sset is None:
+        sset = _active(sk, "SkillSet", sk.get("activeSkillSet") or "1")
     container = sset if sset is not None else sk
     groups = []
     for s in container.findall("Skill"):
@@ -201,6 +203,15 @@ def tree_variants(root):
     return out
 
 
+def _closest(key, table):
+    """Título igual o muy parecido ("Endgame - Spark Setup" ~ "... Spark Swap")."""
+    if key in table:
+        return key
+    import difflib
+    m = difflib.get_close_matches(key, list(table), n=1, cutoff=0.75)
+    return m[0] if m else None
+
+
 def build_guide(xml_text, code, source_url):
     root = ET.fromstring(xml_text)
     b = root.find("Build")
@@ -219,17 +230,40 @@ def build_guide(xml_text, code, source_url):
     if level:
         name += " (nv " + level + ")"
 
+    # Sets de equipo/gemas con título → se emparejan con el árbol del mismo título
+    # (las guías suelen tener "Act 1", "Act 2"... en los tres).
+    def _titled(parent_tag, tag):
+        parent = root.find(parent_tag)
+        out = {}
+        for el in (parent.findall(tag) if parent is not None else []):
+            t = (el.get("title") or "").strip().lower()
+            if t:
+                out[t] = el
+        return out
+    item_sets = _titled("Items", "ItemSet")
+    skill_sets = _titled("Skills", "SkillSet")
+    matched = any((t["title"].strip().lower() in item_sets or
+                   t["title"].strip().lower() in skill_sets) for t in trees)
+
     variants = []
+    if matched:
+        ordered = trees     # orden de la guía (Act 1 → Endgame)
+    else:
+        ordered = sorted(trees, key=lambda t: not t["active"]) or [None]
     first = True
-    # Pestaña principal: árbol activo + equipo + gemas; el resto, solo árbol.
-    ordered = sorted(trees, key=lambda t: not t["active"]) or [None]
     for t in ordered:
         secs = []
-        if first:
-            if gear:
-                secs.append({"kind": "equipment_real", "title": "Gear", "items": gear})
-            if sk:
-                secs.append({"kind": "skills_real", "title": "Skill Gems", "groups": sk})
+        key = t["title"].strip().lower() if t else ""
+        if matched:
+            ik, kk = _closest(key, item_sets), _closest(key, skill_sets)
+            g = equipment(root, item_sets[ik]) if ik else []
+            k = skills(root, skill_sets[kk]) if kk else []
+        else:
+            g, k = (gear, sk) if first else ([], [])
+        if g:
+            secs.append({"kind": "equipment_real", "title": "Gear", "items": g})
+        if k:
+            secs.append({"kind": "skills_real", "title": "Skill Gems", "groups": k})
         if t:
             secs.append(t["summary"])
         variants.append({
@@ -265,6 +299,17 @@ def build_guide(xml_text, code, source_url):
     }
 
 
+
+def _restructure(guide):
+    """Reparte los textos por pestañas (scripts/guide_restructure.py)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from guide_restructure import restructure
+        return restructure(guide)
+    except Exception as e:
+        sys.stderr.write(f"aviso: no se pudo reorganizar la guía ({e})\n")
+        return guide
+
 def main():
     if len(sys.argv) != 2:
         sys.stderr.write("usage: pob-extract.py <código PoB | pobb.in | archivo>\n")
@@ -273,7 +318,7 @@ def main():
         data, src = read_input(sys.argv[1])
         xml_text = decode(data)
         guide = build_guide(xml_text, data, src)
-        sys.stdout.write(json.dumps(guide, ensure_ascii=True))
+        sys.stdout.write(json.dumps(_restructure(guide), ensure_ascii=True))
         return 0
     except Exception as e:
         sys.stderr.write(f"No se pudo leer el código PoB ({type(e).__name__}: {e})\n")

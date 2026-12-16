@@ -556,6 +556,115 @@ SAVE_HELP = ("Mobalytics bloquea la descarga directa (Cloudflare). Abre la build
              "Importar con la misma URL.")
 
 
+
+# ── Textos de una página guardada (DOM renderizado de Mobalytics) ──────────
+SKIP_WIDGETS = {
+    "comments", "featured builds", "become a creator", "table of contents",
+    "live seasonal characters", "video guide", "build planner export",
+    "path of building code", "build variants",
+}
+SECTION_TITLES = {
+    "equipment": "Notas de equipo", "skill gems": "Notas de gemas",
+    "passive tree": "Notas del árbol",
+}
+
+
+def dom_sections(html):
+    from html.parser import HTMLParser
+
+    class P(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.widgets = []          # [{title, lex: [str], all: [str]}]
+            self.cur = None
+            self.in_h2 = False
+            self.lex_depth = 0         # >0 dentro de un editor Lexical
+            self.skip = 0              # dentro de <script>/<style>/<button>
+            self.buf = None
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if "data-widgetid" in a:
+                self.cur = {"title": "", "lex": [], "all": []}
+                self.widgets.append(self.cur)
+            if tag in ("script", "style", "button"):
+                self.skip += 1
+            if self.cur is None:
+                return
+            if tag == "h2" and not self.cur["title"]:
+                self.in_h2 = True
+            if tag == "div":
+                if self.lex_depth:
+                    self.lex_depth += 1
+                elif a.get("data-lexical-editor") == "true":
+                    self.lex_depth = 1
+                    self.buf = []
+            if self.lex_depth:
+                if tag in ("p", "h1", "h2", "h3", "h4", "h5", "h6", "br"):
+                    self.buf.append("\n")
+                elif tag == "li":
+                    self.buf.append("\n• ")
+            elif tag in ("p", "li", "h3", "h4", "div", "span"):
+                self.cur["all"].append("\n")
+
+        def handle_startendtag(self, tag, attrs):
+            if self.lex_depth and tag == "br":
+                self.buf.append("\n")
+
+        def handle_endtag(self, tag):
+            if tag in ("script", "style", "button") and self.skip:
+                self.skip -= 1
+            if tag == "h2":
+                self.in_h2 = False
+            if tag == "div" and self.lex_depth:
+                self.lex_depth -= 1
+                if self.lex_depth == 0 and self.cur is not None:
+                    self.cur["lex"].append("".join(self.buf))
+                    self.buf = None
+            if self.lex_depth and tag in ("p", "h1", "h2", "h3", "h4", "h5", "h6", "li"):
+                self.buf.append("\n")
+
+        def handle_data(self, data):
+            if self.skip or self.cur is None:
+                return
+            if self.in_h2:
+                self.cur["title"] += data
+            elif self.lex_depth:
+                self.buf.append(data)
+            else:
+                self.cur["all"].append(data)
+
+    def tidy(text):
+        lines = [re.sub(r"[ \t\u00a0]+", " ", l).strip() for l in text.split("\n")]
+        out = []
+        for l in lines:
+            if l == "•":
+                continue
+            if not l and (not out or not out[-1]):
+                continue
+            out.append(l)
+        return "\n".join(out).strip()
+
+    p = P()
+    p.feed(html)
+    sections = []
+    for w in p.widgets:
+        title = w["title"].strip()
+        key = title.lower()
+        if not title or key in SKIP_WIDGETS:
+            continue
+        body = tidy("\n\n".join(w["lex"]))
+        if not body and key.startswith("strengths"):
+            # Puntos fuertes/débiles: texto plano del widget, sin el título
+            raw = tidy("".join(w["all"]))
+            body = "\n".join(raw.split("\n")[1:]).strip()
+        if body:
+            sections.append({"kind": "text",
+                             "title": SECTION_TITLES.get(key, title),
+                             "body": body})
+    return sections
+
+
 def guide_from_pob_input(html, url):
     import html as htmlmod
     import importlib.util
@@ -576,12 +685,27 @@ def guide_from_pob_input(html, url):
         if title:
             guide["name"] = title
     guide["author"] = "Mobalytics (código PoB)"
+    try:
+        guide["sections"] = dom_sections(html) + guide.get("sections", [])
+    except Exception as e:
+        sys.stderr.write(f"aviso: no se pudieron leer los textos ({e})\n")
     if url:
         slug = url.rstrip("/").split("/")[-1].split("?")[0]
         guide["id"] = "mob-" + slug
         guide["slug"] = slug
     return guide
 
+
+
+def _restructure(guide):
+    """Reparte los textos por pestañas (scripts/guide_restructure.py)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from guide_restructure import restructure
+        return restructure(guide)
+    except Exception as e:
+        sys.stderr.write(f"aviso: no se pudo reorganizar la guía ({e})\n")
+        return guide
 
 def main():
     if len(sys.argv) != 2:
@@ -619,14 +743,14 @@ def main():
             # Página guardada con Ctrl+S: el estado embebido no trae la build,
             # pero el HTML renderizado sí incluye su código de Path of Building.
             guide = guide_from_pob_input(html, url)
-            sys.stdout.write(json.dumps(guide, ensure_ascii=True))
+            sys.stdout.write(json.dumps(_restructure(guide), ensure_ascii=True))
             return 0
         if not url:
             url = "https://mobalytics.gg/poe-2/builds/" + (doc.get("slugifiedName") or "")
         guide = flatten(doc, url)
         # ensure_ascii=True: escape non-ASCII as \uXXXX so Quickshell's
         # StdioCollector doesn't misread UTF-8 bytes as Latin-1.
-        sys.stdout.write(json.dumps(guide, ensure_ascii=True))
+        sys.stdout.write(json.dumps(_restructure(guide), ensure_ascii=True))
         return 0
     except Exception as e:
         sys.stderr.write(f"{type(e).__name__}: {e}\n")
