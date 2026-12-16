@@ -63,7 +63,6 @@ ShellRoot {
     QuickSearchPopup {}
 
     // Widgets en pantalla: solo mientras el juego está abierto.
-    LazyLoader { active: shell.gameRunning; CurrencyTracker {} }
     LazyLoader { active: shell.gameRunning; BuildNotes {} }
     LazyLoader { active: shell.gameRunning; StopwatchWidget {} }
     LazyLoader { active: shell.gameRunning; MapEventNotifier {} }

@@ -9,7 +9,6 @@ Overlay de escritorio para **Path of Exile 2** construido con **Quickshell** (QM
 - **Price Checker** — Consulta el precio de cualquier item con **Ctrl + D** o simplemente **copiándolo al portapapeles** — el Stash Pricer lo detecta automáticamente. Muestra los primeros listados con precio, vendedor y liga.
 - **Waystone Danger Analyzer** — Al copiar un Waystone, la app analiza sus mods y avisa de combinaciones letales (Reflect, No Regen + Less Recovery, etc.) con código de severidad ☠/⚠. Detecta inglés y español.
 - **Importador de builds de Mobalytics** — Pega una URL de `mobalytics.gg/poe-2/builds/…` y la app extrae la guía completa: overview, strengths/weaknesses, todas las variantes (Acts/Mapping/Endgame) con sus tabs, gear con mods, gemas + supports, resumen del árbol de pasivas con jewels y código PoB copiable. Builds agrupadas por clase con icono, refrescables con un clic.
-- **Currency Tracker** — Widget siempre visible con el valor actualizado de las divisas principales (Divine, Exalted, Annulment, Vaal). Incluye **alertas de precio** configurables: recibe un aviso visual cuando una divisa sube o baja del umbral que definas. Arrastrable a cualquier posición.
 - **Notas de Build** — Panel lateral con editor Markdown para apuntar skills, items clave y pasivas de tu build.
 - **Economy Window** — Tabla completa de divisa con popup de tasas cruzadas al pasar el ratón. Selección de categoría lateral con las 15 categorías de poe.ninja (incluidas Forgemarks, Abyssal Bones, Lineage Gems y Verisium). Ventana redimensionable arrastrando los bordes (tamaño persistente entre sesiones).
 - **Opciones de liga** — Cambia al vuelo entre ligas (Conquerors of Wraeclast, HC, Standard, Hardcore…) sin reiniciar. Controla la visibilidad de los widgets desde la pestaña Opciones.
@@ -40,7 +39,7 @@ Overlay de escritorio para **Path of Exile 2** construido con **Quickshell** (QM
   <br><em>Pega una URL, importa la guía entera dentro del overlay</em>
 </p>
 
-Pestaña **📘 Builds** de la ventana de economía (Ctrl+P), o icono 📘 del widget Currency Tracker. Acepta:
+Pestaña **📘 Builds** de la ventana de economía (Ctrl+P). Acepta:
 
 - **Código de Path of Building** o enlace **pobb.in** (`scripts/pob-extract.py`): equipo, gemas y árbol de cada Spec.
 - **URL de Mobalytics** (`https://mobalytics.gg/poe-2/builds/…`). Mobalytics pone una verificación de Cloudflare que bloquea la descarga directa: abre la build en el navegador, guárdala con **Ctrl+S** en Descargas y pulsa Importar con la misma URL (también vale pegar la ruta del `.html`).
@@ -82,7 +81,7 @@ Con Mobalytics, la app:
 - Hover sobre cualquier nodo → tooltip con nombre, stats y tipo (Notable / Keystone / Jewel Socket / Mastery)
 - Cambiar entre variantes de la build (tabs superiores) reencuadra automáticamente al camino de esa variante
 
-También hay un **🌲 visor standalone** del árbol (icono al lado de 📘 en el Currency Tracker) — explorador del árbol entero sin allocations, con selector de clase y ascendancy para ver cualquier combinación de las 10 clases × ascendancies (Duelist y Shadow incluidas desde la 1.0).
+También está la pestaña **🌲 Árbol** en la ventana de economía (Ctrl+P) — explorador del árbol entero sin allocations, con selector de clase y ascendancy para ver cualquier combinación de las 10 clases × ascendancies (Duelist y Shadow incluidas desde la 1.0).
 
 ---
 
@@ -95,17 +94,6 @@ Al copiar (Ctrl+C) un **Waystone** desde el inventario o el map device, el overl
 - ⚠ **A vigilar** — Temporal Chains, Enfeeble, +Crit de mobs, +Proyectiles, +AoE, buffs expiran antes, −Movement Speed
 
 Cada alerta explica por qué ese mod es peligroso. Detecta tanto texto en inglés como en español. Útil sobre todo para builds frágiles que no toleran ciertos mods (reflect en builds de daño puro, no regen sin leech, etc.).
-
----
-
-### Currency Tracker
-
-<p align="center">
-  <img src="screenshots/currency-tracker.png" alt="Currency Tracker" width="280">
-  <br><em>Widget siempre visible con el valor de las divisas principales y alertas configurables</em>
-</p>
-
-Haz clic en el icono 🔕 junto a cualquier divisa para configurar una alerta. Elige si disparar cuando el precio sube o baja del umbral y el valor en chaos. El icono se vuelve 🔔 dorado cuando hay alerta y rojo cuando se dispara.
 
 ---
 

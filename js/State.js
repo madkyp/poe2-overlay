@@ -55,13 +55,6 @@ function getLeague() { return _league }
 function addLeagueListener(fn) { _leagueListeners.push(fn) }
 
 // ── Widget visibility ────────────────────────────────────────
-var _currencyVisible = true
-var _cvListeners = []
-
-function setCurrencyVisible(v) { _currencyVisible = (v === true); for (var i=0;i<_cvListeners.length;i++) _cvListeners[i](_currencyVisible) }
-function isCurrencyVisible()   { return _currencyVisible }
-function addCurrencyVisibleListener(fn) { _cvListeners.push(fn) }
-
 // Stopwatch widget visibility
 var _stopwatchVisible = true
 var _swListeners      = []
@@ -72,7 +65,7 @@ function setStopwatchVisible(v) {
 function isStopwatchVisible() { return _stopwatchVisible }
 function addStopwatchVisibleListener(fn) { _swListeners.push(fn) }
 
-// Lookup by name (for CurrencyTracker)
+// Lookup by name (PriceChecker)
 function getRate(name) {
     for (var i = 0; i < _entries.length; i++) {
         if (_entries[i].name === name) return _entries[i]

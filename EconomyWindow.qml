@@ -48,7 +48,6 @@ PanelWindow {
     property var    filteredEntries: []
     property var    currencyEntries:  []
 
-    property bool   currencyWidgetOn:   true
     property bool   stopwatchWidgetOn:  true
     property string craftSubTab:    "chuleta"
     property int    guideExpanded:  -1
@@ -167,9 +166,7 @@ PanelWindow {
         root._applyGuideFilter()
         State.addEconomyListener(function(v) { root.isOpen = v })
         State.addEconomyTabListener(function(t) { root.activeCategory = t })
-        root.currencyWidgetOn   = State.isCurrencyVisible()
         root.stopwatchWidgetOn  = State.isStopwatchVisible()
-        State.addCurrencyVisibleListener(function(v)        { root.currencyWidgetOn   = v })
         State.addStopwatchVisibleListener(function(v)       { root.stopwatchWidgetOn  = v })
         // fetchLeagues / startFetch / prefetchCategoryIcons are deferred until
         // homeProc → leagueReadProc chain completes, so selectedLeague is correct first.
@@ -1334,21 +1331,6 @@ PanelWindow {
                                     columns: 2
                                     columnSpacing: 8
                                     rowSpacing: 8
-                                    Rectangle {
-                                        Layout.fillWidth: true; height: 36; radius: 8
-                                        color:        root.currencyWidgetOn ? Theme.accentBg : Theme.bg2
-                                        border.color: root.currencyWidgetOn ? Theme.accent : Theme.line2
-                                        border.width: 1
-                                        Text { font.family: Theme.sans;
-                                            anchors.centerIn: parent
-                                            text: (root.currencyWidgetOn ? "✓ " : "") + "💰 Currency Tracker"
-                                            color: root.currencyWidgetOn ? Theme.accent : Theme.text2; font.pixelSize: 11
-                                        }
-                                        MouseArea {
-                                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                            onClicked: State.setCurrencyVisible(!root.currencyWidgetOn)
-                                        }
-                                    }
                                     Rectangle {
                                         Layout.fillWidth: true; height: 36; radius: 8
                                         color:        root.stopwatchWidgetOn ? Theme.accentBg : Theme.bg2
