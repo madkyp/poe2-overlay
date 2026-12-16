@@ -23,6 +23,9 @@ ANCHOR = {
 }
 
 
+VERSION = 2
+
+
 def _is_heading(line):
     t = line.strip().rstrip(":").strip()
     if not t or len(t) > 70 or not re.search(r"[A-Z]", t):
@@ -75,11 +78,14 @@ def _split_blocks(body):
 
 
 def restructure(guide):
-    if guide.get("restructured"):
+    if (guide.get("restructured") or 0) >= VERSION:
         return guide
     variants = guide.get("variants") or []
+    if guide.get("restructured"):
+        # Versión anterior ya repartida: solo falta la pestaña General
+        return _general_tab(guide)
     if len(variants) < 2:
-        guide["restructured"] = 1
+        guide["restructured"] = VERSION
         return guide
     moved = {}          # (índice pestaña, título sección) → [texto]
     general = []
@@ -110,7 +116,19 @@ def restructure(guide):
                     break
         secs.insert(pos, new)
     guide["sections"] = general
-    guide["restructured"] = 1
+    return _general_tab(guide)
+
+
+def _general_tab(guide):
+    """Los textos generales van a una primera pestaña "General" para que las
+    pestañas queden arriba y no debajo de una pared de texto."""
+    general = guide.get("sections") or []
+    variants = guide.get("variants") or []
+    if general and variants and variants[0].get("id") != "general":
+        variants.insert(0, {"id": "general", "title": "General",
+                            "description": "", "sections": general})
+        guide["sections"] = []
+    guide["restructured"] = VERSION
     return guide
 
 
