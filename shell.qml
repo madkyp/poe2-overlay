@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import QtQuick
 import "js/State.js" as State
 
@@ -24,8 +25,29 @@ ShellRoot {
         for (var i = 0; i < list.length; i++) if (_isGame(list[i])) return true
         return false
     }
-    property bool gameFocused: _isGame(Hyprland.activeToplevel)
-    onGameFocusedChanged: State.setGameFocused(gameFocused)
+    // Ventana activa: Hyprland.activeToplevel queda vacío hasta el primer cambio
+    // de foco, así que se lee de los eventos "activewindow" y, al arrancar,
+    // de `hyprctl activewindow`.
+    property string activeClass: ""
+    property string activeTitle: ""
+    property bool gameFocused: /^Path of Exile 2\b/.test(activeTitle) ||
+        activeClass.indexOf("2694490") !== -1 || /pathofexile/i.test(activeClass)
+    onGameFocusedChanged: { console.log("[shell] juego en primer plano:", gameFocused); State.setGameFocused(gameFocused) }
+
+    Process {
+        id: activeProc
+        command: ["hyprctl", "activewindow", "-j"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    var w = JSON.parse(text)
+                    shell.activeClass = String(w["class"] || "")
+                    shell.activeTitle = String(w.title || "")
+                } catch (e) {}
+            }
+        }
+    }
 
     onGameRunningChanged: {
         State.setGameRunning(gameRunning)
@@ -40,6 +62,13 @@ ShellRoot {
         function onRawEvent(ev) {
             if (ev.name === "openwindow" || ev.name === "closewindow")
                 Hyprland.refreshToplevels()
+            else if (ev.name === "activewindow") {
+                // data = "clase,título" (el título puede llevar comas)
+                var d = String(ev.data || "")
+                var i = d.indexOf(",")
+                shell.activeClass = i === -1 ? d : d.substring(0, i)
+                shell.activeTitle = i === -1 ? "" : d.substring(i + 1)
+            }
         }
     }
     // Por si se pierde algún evento (p. ej. si la ventana cambia de título tarde).
