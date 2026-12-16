@@ -1,6 +1,18 @@
 .pragma library
 
 var TRADE_BASE = "https://www.pathofexile.com/api/trade2/"
+
+// El motor JS de QML no tiene setTimeout: se emula con un Timer creado
+// bajo un objeto QML que registra PriceChecker (setTimerHost).
+var _timerHost = null
+function setTimerHost(obj) { _timerHost = obj }
+function setTimeout(fn, ms) {
+    if (!_timerHost) { fn(); return }
+    var t = Qt.createQmlObject('import QtQuick; Timer { repeat: false }', _timerHost)
+    t.interval = ms
+    t.triggered.connect(function() { t.destroy(); fn() })
+    t.start()
+}
 var USER_AGENT = "OAuth poe2-qs-overlay/1.0 (contact: mikelarnaiz0@gmail.com)"
 
 // Mod weight table — higher = more impact on item price

@@ -62,6 +62,7 @@ PanelWindow {
     }
 
     Component.onCompleted: {
+        TradeApi.setTimerHost(root)
         StatIds.fetchStats(function(err, _) {
             root.statsReady = (err === null || err === undefined || err === "")
         })
