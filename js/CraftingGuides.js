@@ -1088,3 +1088,28 @@ var GUIDES = [
         ]
     }
 ]
+
+// ── Agrupación por tipo (filtros y cabeceras de la pestaña Guías) ──
+var GROUPS = [
+    { id: "basicos",   label: "Básicos"    },
+    { id: "equipo",    label: "Por equipo" },
+    { id: "mecanicas", label: "Mecánicas"  },
+    { id: "ejemplos",  label: "Ejemplos"   }
+]
+var _GROUP_BY_ID = {
+    reading_items: "basicos", general: "basicos", campaign_vs_endgame: "basicos",
+    essences: "basicos", essence_table: "basicos", reforging: "basicos", sockets: "basicos",
+    jewelry: "equipo", armor: "equipo", weapon_physical: "equipo", weapon_spell: "equipo",
+    flasks: "equipo", waystones: "equipo",
+    fracturing_strategy: "mecanicas", corruption: "mecanicas", corruption_by_slot: "mecanicas",
+    reforging_bench: "mecanicas", liquid_emotions: "mecanicas", recombinator: "mecanicas",
+    abyss: "mecanicas"
+}
+function groupOf(g) {
+    if (g.id.indexOf("example_") === 0) return "ejemplos"
+    return _GROUP_BY_ID[g.id] || "mecanicas"
+}
+function groupLabel(id) {
+    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i].label
+    return id
+}

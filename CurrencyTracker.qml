@@ -202,11 +202,11 @@ PanelWindow {
                 }
                 Text { font.family: Theme.sans;
                     text: "📘"; color: Theme.accentDim; font.pixelSize: 10; rightPadding: 4
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.setBuildsOpen(true) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.openEconomyTab("__builds__") }
                 }
                 Text { font.family: Theme.sans;
                     text: "🌲"; color: Theme.accentDim; font.pixelSize: 10; rightPadding: 4
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.setPassiveStandaloneOpen(true) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: State.openEconomyTab("__tree__") }
                 }
                 Text { font.family: Theme.sans;
                     text: State.isFetching() ? "..." : "↺"; color: Theme.text3; font.pixelSize: 11

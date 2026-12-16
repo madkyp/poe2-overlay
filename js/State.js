@@ -16,27 +16,14 @@ var _gameRunning = false
 function setGameRunning(v) { _gameRunning = (v === true) }
 function isGameRunning()   { return _gameRunning }
 
-// ── Builds window open/close ─────────────────────────────────
-var _buildsOpen = false
-var _buildsListeners = []
-
-function setBuildsOpen(v) {
-    _buildsOpen = (v === true)
-    for (var i = 0; i < _buildsListeners.length; i++) _buildsListeners[i](_buildsOpen)
+// ── Pestaña de la ventana de economía ───────────────────────
+// Builds ("__builds__") y árbol ("__tree__") viven dentro de esa ventana.
+var _tabListeners = []
+function openEconomyTab(tab) {
+    for (var i = 0; i < _tabListeners.length; i++) _tabListeners[i](tab)
+    setEconomyOpen(true)
 }
-function isBuildsOpen() { return _buildsOpen }
-function addBuildsOpenListener(fn) { _buildsListeners.push(fn) }
-
-// ── Standalone passive tree viewer open/close ────────────────
-var _passiveStandaloneOpen = false
-var _passiveStandaloneListeners = []
-
-function setPassiveStandaloneOpen(v) {
-    _passiveStandaloneOpen = (v === true)
-    for (var i = 0; i < _passiveStandaloneListeners.length; i++) _passiveStandaloneListeners[i](_passiveStandaloneOpen)
-}
-function isPassiveStandaloneOpen() { return _passiveStandaloneOpen }
-function addPassiveStandaloneListener(fn) { _passiveStandaloneListeners.push(fn) }
+function addEconomyTabListener(fn) { _tabListeners.push(fn) }
 
 // ── Currency rate cache ──────────────────────────────────────
 // entries: Array of { id, name, icon, chaosValue }

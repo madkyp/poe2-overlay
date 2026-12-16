@@ -78,24 +78,22 @@ PanelWindow {
 
     function _applyGuideFilter() {
         var all = CraftingGuides.GUIDES || []
-        if (guideSearch === "" && guideCatFilter === "all") {
-            filteredGuides = all
-            return
-        }
         var s = guideSearch.toLowerCase()
         var result = []
-        for (var i = 0; i < all.length; i++) {
-            var g = all[i]
-            if (guideCatFilter !== "all") {
-                var isExample = g.id.indexOf("example_") === 0
-                if (guideCatFilter === "ejemplos" && !isExample) continue
-                if (guideCatFilter === "guias"    &&  isExample) continue
+        // Ordenadas por grupo (Básicos → Por equipo → Mecánicas → Ejemplos)
+        for (var gi = 0; gi < CraftingGuides.GROUPS.length; gi++) {
+            var gid = CraftingGuides.GROUPS[gi].id
+            if (guideCatFilter !== "all" && guideCatFilter !== gid) continue
+            for (var i = 0; i < all.length; i++) {
+                var g = all[i]
+                if (CraftingGuides.groupOf(g) !== gid) continue
+                if (s !== "" && g.title.toLowerCase().indexOf(s) === -1 &&
+                    g.summary.toLowerCase().indexOf(s) === -1) continue
+                result.push(g)
             }
-            if (s !== "" && g.title.toLowerCase().indexOf(s) === -1 &&
-                g.summary.toLowerCase().indexOf(s) === -1) continue
-            result.push(g)
         }
         filteredGuides = result
+        guideExpanded = -1
     }
 
     function _orbPrice(name) {
@@ -132,6 +130,20 @@ PanelWindow {
     readonly property string effectiveInstallPath: Config.filterInstallPath ||
         (_homeDir + "/.steam/steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/My Documents/My Games/Path of Exile 2")
 
+    // Pestañas que no son de mercado (empiezan por "__")
+    readonly property var toolTabs: [
+        { label: "📘  Builds",   type: "__builds__",   title: "Builds importadas" },
+        { label: "🌲  Árbol",    type: "__tree__",     title: "Árbol de pasivas" },
+        { label: "📖  Crafting", type: "__crafting__", title: "Crafting" },
+        { label: "⚙  Options",  type: "__options__",  title: "Options" }
+    ]
+    readonly property bool isMarketTab: activeCategory.indexOf("__") !== 0
+    function _tabTitle(t) {
+        for (var i = 0; i < toolTabs.length; i++) if (toolTabs[i].type === t) return toolTabs[i].title
+        for (var j = 0; j < categories.length; j++) if (categories[j].type === t) return categories[j].label
+        return t
+    }
+
     readonly property var categories: [
         { label: "Currency",       type: "Currency"           },
         { label: "Fragments",      type: "Fragments"          },
@@ -152,8 +164,9 @@ PanelWindow {
     ]
 
     Component.onCompleted: {
-        root.filteredGuides = CraftingGuides.GUIDES
+        root._applyGuideFilter()
         State.addEconomyListener(function(v) { root.isOpen = v })
+        State.addEconomyTabListener(function(t) { root.activeCategory = t })
         root.currencyWidgetOn   = State.isCurrencyVisible()
         root.stopwatchWidgetOn  = State.isStopwatchVisible()
         State.addCurrencyVisibleListener(function(v)        { root.currencyWidgetOn   = v })
@@ -386,7 +399,7 @@ PanelWindow {
                 RowLayout {
                     anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                     Text { font.family: Theme.sans;
-                        text: root.selectedLeague + "  ›  " + root.activeCategory
+                        text: root.selectedLeague + "  ›  " + root._tabTitle(root.activeCategory)
                         color: Theme.text2; font.pixelSize: 11
                         Layout.fillWidth: true
                     }
@@ -397,6 +410,7 @@ PanelWindow {
                         horizontalAlignment: Text.AlignHCenter
                     }
                     Text { font.family: Theme.sans;
+                        visible: root.isMarketTab
                         text: {
                             if (root.fetching) return "Loading..."
                             if (root.fetchErr)  return (root.fetchErr.indexOf("No data") !== -1 ? "ℹ " : "⚠ ") + root.fetchErr
@@ -409,6 +423,7 @@ PanelWindow {
                         font.pixelSize: 10
                     }
                     Text { font.family: Theme.sans;
+                        visible: root.isMarketTab
                         text: root.fetching ? "..." : "↺"
                         color: Theme.text2; font.pixelSize: 14; leftPadding: 8
                         MouseArea {
@@ -443,7 +458,7 @@ PanelWindow {
                     // Scrollable: 15 categories since 1.0 don't fit the default height
                     Flickable {
                         id: sidebarFlick
-                        anchors { top: parent.top; left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 84 }
+                        anchors { top: parent.top; left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: toolCol.implicitHeight + 16 }
                         contentHeight: sidebarCol.height + 12
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
@@ -513,10 +528,10 @@ PanelWindow {
                         }
                     }
 
-                    // Crafting + Options tabs pinned to bottom
+                    // Pestañas fijas abajo: herramientas + opciones
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                        height: 84
+                        height: toolCol.implicitHeight + 16
                         color: Theme.bg1
 
                         Rectangle {
@@ -524,75 +539,48 @@ PanelWindow {
                             height: 1; color: Theme.line
                         }
 
-                        Rectangle {
-                            id: craftRow
+                        Column {
+                            id: toolCol
                             anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
-                            height: 34
-                            color: root.activeCategory === "__crafting__" ? Theme.accentBg : "transparent"
-                            radius: 6
+                            spacing: 1
 
-                            Rectangle {
-                                visible: root.activeCategory === "__crafting__"
-                                width: 3; height: parent.height * 0.6; radius: 2
-                                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                color: Theme.accent
-                            }
+                            Repeater {
+                                model: root.toolTabs
+                                delegate: Rectangle {
+                                    id: toolRow
+                                    property bool sel: root.activeCategory === modelData.type
+                                    property bool hov: false
+                                    width: toolCol.width; height: 34; radius: 6
+                                    color: sel ? Theme.accentBg : (hov ? Theme.bg3 : "transparent")
 
-                            Text { font.family: Theme.sans;
-                                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                                text: "📖  Crafting"
-                                color: root.activeCategory === "__crafting__" ? Theme.accent : Theme.text2
-                                font.pixelSize: 12
-                                font.bold: root.activeCategory === "__crafting__"
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onEntered: craftRow.color = root.activeCategory === "__crafting__" ? Theme.accentBg : Theme.bg3
-                                onExited:  craftRow.color = root.activeCategory === "__crafting__" ? Theme.accentBg : "transparent"
-                                onClicked: root.activeCategory = "__crafting__"
-                            }
-                        }
-
-                        Rectangle {
-                            id: optRow
-                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                            height: 34
-                            color: root.activeCategory === "__options__" ? Theme.accentBg : "transparent"
-                            radius: 6
-
-                            Rectangle {
-                                visible: root.activeCategory === "__options__"
-                                width: 3; height: parent.height * 0.6; radius: 2
-                                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                color: Theme.accent
-                            }
-
-                            Text { font.family: Theme.sans;
-                                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                                text: "⚙  Options"
-                                color: root.activeCategory === "__options__" ? Theme.accent : Theme.text2
-                                font.pixelSize: 12
-                                font.bold: root.activeCategory === "__options__"
-                            }
-
-                            // Update available badge
-                            Rectangle {
-                                visible: root.filterUpdateAvailable
-                                width: 8; height: 8; radius: 6
-                                color: Theme.accent
-                                anchors { right: parent.right; top: parent.top; rightMargin: 8; topMargin: 6 }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onEntered: optRow.color = root.activeCategory === "__options__" ? Theme.accentBg : Theme.bg3
-                                onExited:  optRow.color = root.activeCategory === "__options__" ? Theme.accentBg : "transparent"
-                                onClicked: root.activeCategory = "__options__"
+                                    Rectangle {
+                                        visible: toolRow.sel
+                                        width: 3; height: parent.height * 0.6; radius: 2
+                                        anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                                        color: Theme.accent
+                                    }
+                                    Text { font.family: Theme.sans;
+                                        anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                                        text: modelData.label
+                                        color: toolRow.sel ? Theme.accent : Theme.text2
+                                        font.pixelSize: 12; font.bold: toolRow.sel
+                                    }
+                                    // Aviso de actualización del filtro
+                                    Rectangle {
+                                        visible: modelData.type === "__options__" && root.filterUpdateAvailable
+                                        width: 8; height: 8; radius: 6
+                                        color: Theme.accent
+                                        anchors { right: parent.right; top: parent.top; rightMargin: 8; topMargin: 6 }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onEntered: toolRow.hov = true
+                                        onExited:  toolRow.hov = false
+                                        onClicked: root.activeCategory = modelData.type
+                                    }
+                                }
                             }
                         }
                     }
@@ -608,6 +596,7 @@ PanelWindow {
 
                     // Search bar
                     Rectangle {
+                        visible: root.isMarketTab
                         Layout.fillWidth: true
                         height: 32
                         color: Theme.bg1
@@ -662,7 +651,7 @@ PanelWindow {
 
                     // Column headers
                     Rectangle {
-                        visible: root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
+                        visible: root.isMarketTab
                         Layout.fillWidth: true
                         height: 28
                         color: Theme.bg1
@@ -685,13 +674,13 @@ PanelWindow {
                         }
                     }
                     Rectangle {
-                        visible: root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
+                        visible: root.isMarketTab
                         Layout.fillWidth: true; height: 1; color: Theme.line
                     }
 
                     // Empty / loading state
                     Item {
-                        visible: root.entries.length === 0 && root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
+                        visible: root.entries.length === 0 && root.isMarketTab
                         Layout.fillWidth: true; Layout.fillHeight: true
                         Text { font.family: Theme.sans;
                             anchors.centerIn: parent
@@ -704,7 +693,7 @@ PanelWindow {
                     // Currency list
                     ListView {
                         id: listView
-                        visible: root.entries.length > 0 && root.activeCategory !== "__options__" && root.activeCategory !== "__crafting__"
+                        visible: root.entries.length > 0 && root.isMarketTab
                         Layout.fillWidth: true; Layout.fillHeight: true
                         clip: true
                         model: root.filteredEntries
@@ -1063,11 +1052,7 @@ PanelWindow {
                                         Row {
                                             spacing: 4
                                             Repeater {
-                                                model: [
-                                                    { id: "all",      label: "Todos"    },
-                                                    { id: "ejemplos", label: "Ejemplos" },
-                                                    { id: "guias",    label: "Guías"    }
-                                                ]
+                                                model: [{ id: "all", label: "Todos" }].concat(CraftingGuides.GROUPS)
                                                 delegate: Rectangle {
                                                     height: 20
                                                     width: catFilterLabel.implicitWidth + 14
@@ -1113,7 +1098,31 @@ PanelWindow {
 
                                     Repeater {
                                         model: root.filteredGuides
-                                        delegate: Rectangle {
+                                        delegate: Column {
+                                            id: guideItem
+                                            width: guidesCol.width
+                                            spacing: 6
+                                            property string grp: CraftingGuides.groupOf(modelData)
+                                            property bool firstOfGroup: index === 0 ||
+                                                CraftingGuides.groupOf(root.filteredGuides[index - 1]) !== grp
+
+                                            // Cabecera de grupo
+                                            Item {
+                                                visible: guideItem.firstOfGroup
+                                                width: parent.width
+                                                height: visible ? 26 : 0
+                                                Text { font.family: Theme.serif;
+                                                    anchors { left: parent.left; bottom: parent.bottom; bottomMargin: 4 }
+                                                    text: CraftingGuides.groupLabel(guideItem.grp)
+                                                    color: Theme.accent; font.pixelSize: 13; font.bold: true
+                                                }
+                                                Rectangle {
+                                                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                                    height: 1; color: Theme.accentLine
+                                                }
+                                            }
+
+                                        Rectangle {
                                             id: guideCard
                                             width: guidesCol.width
                                             height: guideCardCol.implicitHeight + 16
@@ -1278,12 +1287,27 @@ PanelWindow {
                                                 onClicked: root.guideExpanded = (root.guideExpanded === index) ? -1 : index
                                             }
                                         }
+                                        }
                                     }
                                 }
                                 }  // Flickable
                             }      // ColumnLayout guías
                         }          // ColumnLayout crafting panel
                     }              // Item crafting panel
+
+                    // ── Builds importadas ──────────────────────────
+                    BuildsPanel {
+                        visible: root.activeCategory === "__builds__"
+                        isOpen: root.isOpen && visible
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                    }
+
+                    // ── Árbol de pasivas ───────────────────────────
+                    PassiveTreePanel {
+                        visible: root.activeCategory === "__tree__"
+                        isOpen: root.isOpen && visible
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                    }
 
                     // ── Options panel ──────────────────────────────
                     Item {
@@ -1792,7 +1816,7 @@ PanelWindow {
 
     // ── Fetch logic ─────────────────────────────────────────────
     function startFetch(clear) {
-        if (root.activeCategory === "__options__") return
+        if (!root.isMarketTab) return
         if (clear !== false) entries = []
         fetching = true; fetched = 0; fetchErr = ""
         hoveredEntry = null

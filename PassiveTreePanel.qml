@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -18,24 +17,9 @@ import "js/Theme.js" as Theme
 // No build-specific allocation highlighting yet — that's the next step
 // once the visuals are validated.
 
-PanelWindow {
+// Vive dentro de EconomyWindow (pestaña Árbol).
+Item {
     id: root
-    // Mientras está abierta la ventana se queda con el teclado (si no, el juego
-    // se lo come junto con el ratón); Esc la cierra y devuelve el control al juego.
-    Shortcut { sequence: "Escape"; enabled: root.isOpen; onActivated: State.setPassiveStandaloneOpen(false) }
-
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.margins.left: isOpen ? offsetX : 0
-    WlrLayershell.margins.top:  isOpen ? offsetY : 0
-
-    anchors.top:  true
-    anchors.left: true
-
-    color: "transparent"
-    implicitWidth:  isOpen ? windowW : 1
-    implicitHeight: isOpen ? windowH : 1
 
     property bool   isOpen:     false
     property int    offsetX:    200
@@ -94,12 +78,7 @@ PanelWindow {
         return "https://cdn.mobalytics.gg/assets/poe-2/images/game/classes/header/" + c + "-" + a + ".jpg"
     }
 
-    Component.onCompleted: {
-        State.addPassiveStandaloneListener(function(v) {
-            root.isOpen = v
-            if (v && !root.treeData) root._loadTree()
-        })
-    }
+    onIsOpenChanged: if (isOpen && !treeData) _loadTree()
 
     function _updateHover(mx, my) {
         var positions = nodesView ? nodesView.positionsById : null
@@ -132,8 +111,8 @@ PanelWindow {
 
     function _centreTree() {
         if (!treeData) return
-        panX = windowW / 2
-        panY = windowH / 2
+        panX = width / 2
+        panY = height / 2
     }
 
     // Load tree.json from cache
@@ -148,7 +127,7 @@ PanelWindow {
                     root._centreTree()
                     canvas.requestPaint()
                 } catch (e) {
-                    console.log("[PassiveTreeStandalone] parse error:", e.message)
+                    console.log("[Tree] parse error:", e.message)
                 }
             }
         }
@@ -237,34 +216,22 @@ PanelWindow {
         visible: root.isOpen
         anchors.fill: parent
         color: Theme.bg0
-        border.color: Theme.accentDim
-        border.width: 1
-        radius: 10
 
         // ── Header bar ────────────────────────────────────────
         Rectangle {
             id: header
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 36
-            color: Theme.bg2
-            radius: 10
+            color: Theme.bg1
 
             RowLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                 spacing: 10
 
                 Text { font.family: Theme.serif;
-                    text: "⠿  Árbol de pasivas"
+                    text: "Árbol de pasivas"
                     color: Theme.accent; font.pixelSize: 13; font.bold: true
                     Layout.fillWidth: true
-                    MouseArea {
-                        anchors.fill: parent
-                        property real mx: 0; property real my: 0
-                        property int  ox: 0; property int  oy: 0
-                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        onPressed:         { mx = mouseX; my = mouseY; ox = root.offsetX; oy = root.offsetY }
-                        onPositionChanged: { if (pressed) { root.offsetX = Math.max(0, ox + (mouseX - mx)); root.offsetY = Math.max(0, oy + (mouseY - my)) } }
-                    }
                 }
 
                 Text { font.family: Theme.sans;
@@ -393,14 +360,6 @@ PanelWindow {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.scale = 0.05; root._centreTree(); canvas.requestPaint() } }
                 }
 
-                Text { font.family: Theme.sans;
-                    text: "✕"
-                    color: Theme.accentDim; font.pixelSize: 14
-                    MouseArea {
-                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                        onClicked: State.setPassiveStandaloneOpen(false)
-                    }
-                }
             }
         }
 

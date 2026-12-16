@@ -29,8 +29,6 @@ ShellRoot {
         // Al cerrar el juego se cierran también las ventanas abiertas.
         if (!gameRunning) {
             State.setEconomyOpen(false)
-            State.setBuildsOpen(false)
-            State.setPassiveStandaloneOpen(false)
         }
     }
 
@@ -62,8 +60,6 @@ ShellRoot {
     // Ventanas: siempre cargadas (tienen atajos globales) pero ocultas hasta usarse.
     PriceChecker {}
     EconomyWindow {}
-    BuildsWindow {}
-    PassiveTreeStandalone {}
     QuickSearchPopup {}
 
     // Widgets en pantalla: solo mientras el juego está abierto.

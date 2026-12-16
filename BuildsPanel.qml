@@ -1,30 +1,14 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "js/State.js" as State
 import "js/Theme.js" as Theme
 
-PanelWindow {
+// Panel de builds importadas; vive dentro de EconomyWindow (pestaña Builds).
+Item {
     id: root
-    // Mientras está abierta la ventana se queda con el teclado (si no, el juego
-    // se lo come junto con el ratón); Esc la cierra y devuelve el control al juego.
-    Shortcut { sequence: "Escape"; enabled: root.isOpen; onActivated: State.setBuildsOpen(false) }
-
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.margins.left: isOpen ? offsetX : 0
-    WlrLayershell.margins.top:  isOpen ? offsetY : 0
-
-    anchors.top:  true
-    anchors.left: true
-
-    color: "transparent"
-    implicitWidth:  isOpen ? windowW : 1
-    implicitHeight: isOpen ? windowH : 1
 
     property bool   isOpen:      false
     property int    offsetX:     400
@@ -65,7 +49,6 @@ PanelWindow {
     }
 
     Component.onCompleted: {
-        State.addBuildsOpenListener(function(v) { root.isOpen = v })
     }
 
     // ── Load saved builds + position on startup ──────────────────
@@ -308,7 +291,7 @@ PanelWindow {
         stdout: StdioCollector { id: fetchOut }
         onRunningChanged: {
             if (!running) {
-                console.log("[BuildsWindow] fetchProc done, stdout:", fetchOut.text.trim())
+                console.log("[Builds] fetchProc done, stdout:", fetchOut.text.trim())
                 var m = fetchOut.text.match(/EXIT=(\d+)/)
                 var scriptExit = m ? parseInt(m[1], 10) : -1
                 if (scriptExit !== 0) {
@@ -332,7 +315,7 @@ PanelWindow {
                 root.importing = false
                 root.importErr = (readErrOut.text.trim() || "Script falló") +
                                  " (exit=" + readErrProc._scriptExit + ")"
-                console.log("[BuildsWindow] script error:", root.importErr)
+                console.log("[Builds] script error:", root.importErr)
             }
         }
     }
@@ -342,7 +325,7 @@ PanelWindow {
         stdout: StdioCollector { id: readOutOut }
         onRunningChanged: {
             if (!running) {
-                console.log("[BuildsWindow] script JSON size:", readOutOut.text.length)
+                console.log("[Builds] script JSON size:", readOutOut.text.length)
                 try {
                     var guide = JSON.parse(readOutOut.text)
                     var arr = [guide]
@@ -354,7 +337,7 @@ PanelWindow {
                     urlInput.text = ""
                 } catch (e) {
                     root.importErr = "JSON inválido: " + e.message + " (recibidos " + readOutOut.text.length + " bytes)"
-                    console.log("[BuildsWindow] JSON parse error:", root.importErr)
+                    console.log("[Builds] JSON parse error:", root.importErr)
                 }
                 root.importing = false
             }
@@ -398,8 +381,8 @@ PanelWindow {
         var script = root._homeDir + "/.config/quickshell/poe2/scripts/mob-extract.py"
         var outFile = "/tmp/poe2-mob-build.json"
         var errFile = "/tmp/poe2-mob-build.err"
-        console.log("[BuildsWindow] _import:", url)
-        console.log("[BuildsWindow] script:", script)
+        console.log("[Builds] _import:", url)
+        console.log("[Builds] script:", script)
         fetchProc.command = ["sh", "-c",
             "/usr/bin/python3 \"" + script + "\" \"" + url + "\" > " + outFile +
             " 2> " + errFile + "; echo EXIT=$?"]
@@ -433,64 +416,7 @@ PanelWindow {
         id: panel
         visible: root.isOpen
         anchors.fill: parent
-        color: Theme.bg2
-        border.color: Theme.accentDim
-        border.width: 1
-        radius: 10
-
-        // Resize handles
-        Item {
-            id: resizeRight
-            width: 6
-            anchors { top: parent.top; bottom: parent.bottom; bottomMargin: 16; right: parent.right }
-            property real pressLocalX: 0
-            property real startW: 0
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.SizeHorCursor
-                onPressed:        { resizeRight.pressLocalX = mapToItem(panel, mouseX, mouseY).x; resizeRight.startW = root.windowW }
-                onPositionChanged: { if (pressed) root.windowW = Math.max(600, Math.min(1800, resizeRight.startW + (mapToItem(panel, mouseX, mouseY).x - resizeRight.pressLocalX))) }
-                onReleased:        root._saveSize()
-            }
-        }
-        Item {
-            id: resizeBottom
-            height: 6
-            anchors { left: parent.left; right: parent.right; rightMargin: 16; bottom: parent.bottom }
-            property real pressLocalY: 0
-            property real startH: 0
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.SizeVerCursor
-                onPressed:        { resizeBottom.pressLocalY = mapToItem(panel, mouseX, mouseY).y; resizeBottom.startH = root.windowH }
-                onPositionChanged: { if (pressed) root.windowH = Math.max(400, Math.min(1400, resizeBottom.startH + (mapToItem(panel, mouseX, mouseY).y - resizeBottom.pressLocalY))) }
-                onReleased:        root._saveSize()
-            }
-        }
-        Item {
-            id: resizeCorner
-            width: 16; height: 16
-            anchors { right: parent.right; bottom: parent.bottom }
-            property real pressLocalX: 0; property real pressLocalY: 0
-            property real startW: 0;      property real startH: 0
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.SizeFDiagCursor
-                onPressed: {
-                    var pt = mapToItem(panel, mouseX, mouseY)
-                    resizeCorner.pressLocalX = pt.x; resizeCorner.pressLocalY = pt.y
-                    resizeCorner.startW = root.windowW;  resizeCorner.startH = root.windowH
-                }
-                onPositionChanged: {
-                    if (pressed) {
-                        var pt = mapToItem(panel, mouseX, mouseY)
-                        root.windowW = Math.max(600, Math.min(1800, resizeCorner.startW + (pt.x - resizeCorner.pressLocalX)))
-                        root.windowH = Math.max(400, Math.min(1400, resizeCorner.startH + (pt.y - resizeCorner.pressLocalY)))
-                    }
-                }
-                onReleased: root._saveSize()
-            }
-        }
+        color: "transparent"
 
         ColumnLayout {
             anchors { fill: parent; margins: 12 }
@@ -502,26 +428,9 @@ PanelWindow {
                 spacing: 8
 
                 Text { font.family: Theme.sans;
-                    text: "⠿  Builds importadas"
+                    text: "Builds importadas"
                     color: Theme.accent; font.pixelSize: 14; font.bold: true
                     Layout.fillWidth: true
-                    MouseArea {
-                        anchors.fill: parent
-                        property real mx: 0; property real my: 0
-                        property int  ox: 0; property int  oy: 0
-                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        onPressed:         { mx = mouseX; my = mouseY; ox = root.offsetX; oy = root.offsetY }
-                        onPositionChanged: { if (pressed) { root.offsetX = Math.max(0, ox + (mouseX - mx)); root.offsetY = Math.max(0, oy + (mouseY - my)) } }
-                        onReleased:        root._savePos()
-                    }
-                }
-                Text { font.family: Theme.sans;
-                    text: "✕"
-                    color: Theme.accentDim; font.pixelSize: 14
-                    MouseArea {
-                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                        onClicked: State.setBuildsOpen(false)
-                    }
                 }
             }
 
