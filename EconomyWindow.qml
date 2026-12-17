@@ -124,6 +124,8 @@ PanelWindow {
     property string filterInstallStatus:   ""
     property string filterInstallError:    ""
     property bool   filterDetecting:       false
+    property bool   filterJustUpdated:     false
+    property string _filterNotified:       ""
     property string _homeDir:              ""
     property string localFilterStyle:      "DARKMODE"
     property string localInstalledVersion: ""
@@ -174,16 +176,43 @@ PanelWindow {
         State.addStopwatchVisibleListener(function(v)       { root.stopwatchWidgetOn  = v })
         // fetchLeagues / startFetch / prefetchCategoryIcons are deferred until
         // homeProc → leagueReadProc chain completes, so selectedLeague is correct first.
+        root.checkFilterUpdate()
+    }
+
+    // Busca versión nueva del filtro de NeverSink. Se llama al arrancar,
+    // cada 20 min y al abrir la ventana (el overlay vive días abierto y los
+    // parches llegan mientras tanto). Avisa con una notificación una vez.
+    property double _filterCheckedAt: 0
+    function checkFilterUpdate() {
+        // la API de GitHub sin token permite 60 peticiones/hora
+        if (Date.now() - root._filterCheckedAt < 5 * 60 * 1000) return
+        root._filterCheckedAt = Date.now()
         NeverSink.checkLatestVersion(function(err, data) {
-            if (!err && data && data.tag) {
-                root.filterLatestVersion = data.tag
-                root.filterUpdateAvailable = (
-                    !!root.localInstalledVersion &&
-                    root.localInstalledVersion !== data.tag
-                )
+            if (err || !data || !data.tag) return
+            root.filterLatestVersion = data.tag
+            root.filterUpdateAvailable = (
+                !!root.localInstalledVersion &&
+                root.localInstalledVersion !== data.tag
+            )
+            if (root.filterUpdateAvailable && root._filterNotified !== data.tag) {
+                root._filterNotified = data.tag
+                filterNotifyProc.command = ["notify-send", "-a", "The Foundry", "-i", "dialog-warning",
+                    "Filtro de NeverSink " + data.tag,
+                    "Hay una versión nueva del filtro (tienes " + root.localInstalledVersion
+                    + "). Abre Ctrl+P y pulsa «Actualizar ahora»."]
+                filterNotifyProc.running = true
             }
         })
     }
+    Process { id: filterNotifyProc }
+    Timer {
+        interval: 20 * 60 * 1000; repeat: true; running: true
+        onTriggered: root.checkFilterUpdate()
+    }
+    onIsOpenChanged: if (isOpen) checkFilterUpdate()
+    // Al leer la versión instalada (arranque) se recalcula si hay update
+    onLocalInstalledVersionChanged: if (filterLatestVersion)
+        filterUpdateAvailable = !!localInstalledVersion && localInstalledVersion !== filterLatestVersion
 
     function fmtVal(v) {
         if (v >= 1000000) return (v / 1000000).toFixed(2) + "M"
@@ -200,6 +229,8 @@ PanelWindow {
     }
 
     function _startFilterInstall() {
+        if (root.filterInstalling || !root.filterLatestVersion) return
+        root.filterJustUpdated = false
         root.filterInstalling = true
         root.filterInstallStatus = ""
         root.filterInstallError = ""
@@ -317,6 +348,7 @@ PanelWindow {
                     if (out.indexOf("OK") !== -1) {
                         root.localInstalledVersion = root.filterLatestVersion
                         root.filterUpdateAvailable = false
+                        root.filterJustUpdated = true
                         root.filterInstallStatus = ""
                         root.filterInstallError = ""
                     } else {
@@ -438,6 +470,69 @@ PanelWindow {
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: State.setEconomyOpen(false)
+                        }
+                    }
+                }
+            }
+
+            // ── Aviso: filtro de NeverSink desactualizado ──────
+            // Tras un parche de GGG los filtros viejos dejan de cargar; aquí
+            // se avisa en cualquier pestaña y se arregla con un clic.
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: 10; Layout.rightMargin: 10; Layout.topMargin: 8
+                visible: root.filterUpdateAvailable || root.filterInstalling
+                         || root.filterJustUpdated || root.filterInstallError !== ""
+                implicitHeight: bannerRow.implicitHeight + 14
+                radius: 8
+                color: root.filterInstallError !== "" ? Theme.negBg
+                     : root.filterJustUpdated ? Theme.posBg : Theme.accentBg
+                border.width: 1
+                border.color: root.filterInstallError !== "" ? Theme.negLine
+                            : root.filterJustUpdated ? Theme.posLine : Theme.accentLine
+
+                RowLayout {
+                    id: bannerRow
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter
+                              leftMargin: 12; rightMargin: 8 }
+                    spacing: 10
+                    Text { font.family: Theme.sans
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: root.filterInstallError !== "" ? Theme.neg
+                             : root.filterJustUpdated ? Theme.pos : Theme.text
+                        text: {
+                            if (root.filterInstalling)
+                                return "Descargando el filtro de NeverSink " + root.filterLatestVersion + "…"
+                            if (root.filterInstallError !== "")
+                                return "No se pudo actualizar el filtro: " + root.filterInstallError
+                            if (root.filterJustUpdated)
+                                return "✓ Filtro actualizado a " + root.localInstalledVersion
+                                     + ". En el juego: Opciones → Juego → Filtro de objetos, elige otro y vuelve"
+                                     + " a elegir el tuyo para recargarlo (o reinicia el juego)."
+                            return "⚠ Hay un filtro nuevo de NeverSink (" + root.filterLatestVersion
+                                 + "; tienes " + root.localInstalledVersion
+                                 + "). Tras un parche los filtros viejos pueden dejar de funcionar."
+                        }
+                    }
+                    Rectangle {
+                        visible: !root.filterInstalling
+                        implicitWidth: bannerBtn.implicitWidth + 20; implicitHeight: 24; radius: 6
+                        color: bannerMa.containsMouse ? Theme.accentHi : Theme.accent
+                        Text { id: bannerBtn; anchors.centerIn: parent
+                            font.family: Theme.sans; font.pixelSize: 11; font.bold: true
+                            color: Theme.bg0
+                            text: root.filterJustUpdated ? "Vale"
+                                : root.filterInstallError !== "" ? "Reintentar" : "Actualizar ahora"
+                        }
+                        MouseArea { id: bannerMa
+                            anchors.fill: parent; hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (root.filterJustUpdated) root.filterJustUpdated = false
+                                else root._startFilterInstall()
+                            }
                         }
                     }
                 }
