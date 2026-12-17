@@ -91,6 +91,8 @@ def parse_item(text):
     return {
         "name":     name + (" — " + base if base else ""),
         "isUnique": rarity == "UNIQUE",
+        "rarity":   rarity.lower(),
+        "base":     base,
         "iconUrl":  "",
         "mods":     mods,
     }
@@ -305,10 +307,15 @@ def _restructure(guide):
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from guide_restructure import restructure
-        return restructure(guide)
+        guide = restructure(guide)
     except Exception as e:
         sys.stderr.write(f"aviso: no se pudo reorganizar la guía ({e})\n")
-        return guide
+    try:
+        from build_icons import add_icons
+        guide = add_icons(guide)
+    except Exception as e:
+        sys.stderr.write(f"aviso: no se pudieron poner las imágenes ({e})\n")
+    return guide
 
 def main():
     if len(sys.argv) != 2:

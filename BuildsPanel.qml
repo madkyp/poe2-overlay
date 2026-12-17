@@ -776,83 +776,221 @@ Item {
                                         }
                                     }
 
-                                    ColumnLayout {
+                                    // ── Equipo: tarjetas con imagen ─────────────
+                                    GridLayout {
+                                        id: gearGrid
                                         visible: modelData.kind === "equipment_real"
-                                        Layout.fillWidth: true; spacing: 4
+                                        Layout.fillWidth: true
+                                        columns: width > 640 ? 2 : 1
+                                        columnSpacing: 8; rowSpacing: 8
 
                                         Repeater {
                                             model: modelData.items || []
-                                            RowLayout {
-                                                spacing: 8; Layout.fillWidth: true
-
-                                                Image {
-                                                    visible: modelData.iconUrl !== ""
-                                                    source: modelData.iconUrl
-                                                    sourceSize.width: 32; sourceSize.height: 32
-                                                    width: 32; height: 32
-                                                    fillMode: Image.PreserveAspectFit
-                                                    Layout.alignment: Qt.AlignTop
+                                            Rectangle {
+                                                id: gearCard
+                                                property var it: modelData
+                                                property bool expanded: false
+                                                readonly property string rar: (it.rarity || (it.isUnique ? "unique" : "")).toLowerCase()
+                                                readonly property color rarColor:
+                                                    rar === "unique" ? "#c87a3a" :
+                                                    rar === "rare"   ? "#e6d873" :
+                                                    rar === "magic"  ? "#8d8dff" : Theme.text
+                                                readonly property string ownName: (it.name || "").split(" — ")[0]
+                                                readonly property string baseName: {
+                                                    var p = (it.name || "").split(" — ")
+                                                    return p.length > 1 ? p[1] : (it.base || "")
                                                 }
+                                                readonly property int maxMods: 4
+                                                Layout.fillWidth: true
+                                                Layout.alignment: Qt.AlignTop
+                                                implicitHeight: Math.max(gearIcon.height, gearText.implicitHeight) + 16
+                                                radius: 8
+                                                color: gearMa.containsMouse ? Theme.bg3 : Theme.bg2
+                                                border.width: 1
+                                                border.color: Qt.rgba(rarColor.r, rarColor.g, rarColor.b, 0.35)
+
+                                                MouseArea {
+                                                    id: gearMa
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    cursorShape: (gearCard.it.mods || []).length > gearCard.maxMods
+                                                                 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                    onClicked: gearCard.expanded = !gearCard.expanded
+                                                }
+
+                                                // Hueco de la imagen (fondo oscuro, borde de rareza)
+                                                Rectangle {
+                                                    id: gearIcon
+                                                    anchors { left: parent.left; top: parent.top; margins: 8 }
+                                                    width: 60; height: 60; radius: 6
+                                                    color: Theme.bg0
+                                                    border.width: 1
+                                                    border.color: Qt.rgba(gearCard.rarColor.r, gearCard.rarColor.g, gearCard.rarColor.b, 0.5)
+                                                    Image {
+                                                        id: gearImg
+                                                        anchors { fill: parent; margins: 4 }
+                                                        source: gearCard.it.iconUrl || ""
+                                                        fillMode: Image.PreserveAspectFit
+                                                        asynchronous: true; smooth: true; mipmap: true
+                                                    }
+                                                    Text {
+                                                        anchors.centerIn: parent
+                                                        visible: gearImg.status !== Image.Ready
+                                                        text: (gearCard.it.slot || "?").charAt(0)
+                                                        color: Theme.text4
+                                                        font.family: Theme.serif; font.pixelSize: 22
+                                                    }
+                                                }
+
                                                 ColumnLayout {
-                                                    Layout.fillWidth: true; spacing: 1
-                                                    RowLayout {
-                                                        spacing: 6
-                                                        Text { font.family: Theme.sans;
-                                                            text: modelData.slot
-                                                            color: Theme.text4; font.pixelSize: 9
-                                                            Layout.preferredWidth: 80
-                                                        }
-                                                        Text { font.family: Theme.sans;
-                                                            text: modelData.name
-                                                            color: modelData.isUnique ? "#af6025" : Theme.text2
-                                                            font.pixelSize: 11; font.bold: true
-                                                            wrapMode: Text.WordWrap
-                                                            Layout.fillWidth: true
-                                                        }
+                                                    id: gearText
+                                                    anchors { left: gearIcon.right; right: parent.right; top: parent.top
+                                                              leftMargin: 10; rightMargin: 10; topMargin: 8 }
+                                                    spacing: 1
+                                                    Text { font.family: Theme.sans
+                                                        text: (gearCard.it.slot || "").toUpperCase()
+                                                        color: Theme.text4; font.pixelSize: 8; font.letterSpacing: 1
+                                                    }
+                                                    Text { font.family: Theme.serif
+                                                        Layout.fillWidth: true
+                                                        text: gearCard.ownName
+                                                        color: gearCard.rarColor
+                                                        font.pixelSize: 13; font.bold: true
+                                                        wrapMode: Text.WordWrap
+                                                    }
+                                                    Text { font.family: Theme.sans
+                                                        visible: gearCard.baseName !== ""
+                                                        Layout.fillWidth: true
+                                                        text: gearCard.baseName
+                                                        color: Theme.text3; font.pixelSize: 10
+                                                        wrapMode: Text.WordWrap
+                                                    }
+                                                    Rectangle {
+                                                        visible: (gearCard.it.mods || []).length > 0
+                                                        Layout.fillWidth: true; Layout.topMargin: 3; Layout.bottomMargin: 2
+                                                        height: 1; color: Theme.line
                                                     }
                                                     Repeater {
-                                                        model: modelData.mods || []
-                                                        Text { font.family: Theme.sans;
-                                                            text: "  " + modelData
-                                                            color: Theme.text2; font.pixelSize: 9
-                                                            wrapMode: Text.WordWrap
-                                                            Layout.fillWidth: true
+                                                        model: {
+                                                            var m = gearCard.it.mods || []
+                                                            return gearCard.expanded ? m : m.slice(0, gearCard.maxMods)
                                                         }
+                                                        Text { font.family: Theme.sans
+                                                            Layout.fillWidth: true
+                                                            text: modelData
+                                                            color: modelData.indexOf("Grants Skill") === 0 || modelData.indexOf("Bonded") === 0
+                                                                   ? Theme.text3 : "#9fb4ff"
+                                                            font.pixelSize: 10
+                                                            wrapMode: Text.WordWrap
+                                                        }
+                                                    }
+                                                    Text { font.family: Theme.sans
+                                                        visible: (gearCard.it.mods || []).length > gearCard.maxMods
+                                                        text: gearCard.expanded ? "▲ menos"
+                                                              : "▼ " + ((gearCard.it.mods || []).length - gearCard.maxMods) + " mods más"
+                                                        color: Theme.accentDim; font.pixelSize: 9
                                                     }
                                                 }
                                             }
                                         }
                                     }
 
-                                    ColumnLayout {
+                                    // ── Gemas: tarjeta por grupo con soportes ───
+                                    GridLayout {
                                         visible: modelData.kind === "skills_real"
-                                        Layout.fillWidth: true; spacing: 4
+                                        Layout.fillWidth: true
+                                        columns: width > 640 ? 2 : 1
+                                        columnSpacing: 8; rowSpacing: 8
 
                                         Repeater {
                                             model: modelData.groups || []
-                                            RowLayout {
-                                                spacing: 8; Layout.fillWidth: true
+                                            Rectangle {
+                                                id: gemCard
+                                                property var g: modelData
+                                                Layout.fillWidth: true
+                                                Layout.alignment: Qt.AlignTop
+                                                implicitHeight: gemCol.implicitHeight + 16
+                                                radius: 8
+                                                color: Theme.bg2
+                                                border.width: 1; border.color: Theme.line
 
-                                                Image {
-                                                    visible: modelData.mainIcon !== ""
-                                                    source: modelData.mainIcon
-                                                    sourceSize.width: 28; sourceSize.height: 28
-                                                    width: 28; height: 28
-                                                    fillMode: Image.PreserveAspectFit
-                                                    Layout.alignment: Qt.AlignTop
-                                                }
                                                 ColumnLayout {
-                                                    Layout.fillWidth: true; spacing: 1
-                                                    Text { font.family: Theme.sans;
-                                                        text: modelData.main + (modelData.level ? "  (lvl " + modelData.level + ")" : "")
-                                                        color: Theme.accent; font.pixelSize: 11; font.bold: true
+                                                    id: gemCol
+                                                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                                                    spacing: 6
+
+                                                    RowLayout {
+                                                        spacing: 10
+                                                        Rectangle {
+                                                            width: 44; height: 44; radius: 22
+                                                            color: Theme.bg0
+                                                            border.width: 1; border.color: Theme.accentLine
+                                                            Image {
+                                                                id: gemImg
+                                                                anchors { fill: parent; margins: 3 }
+                                                                source: gemCard.g.mainIcon || ""
+                                                                fillMode: Image.PreserveAspectFit
+                                                                asynchronous: true; smooth: true; mipmap: true
+                                                            }
+                                                            Text {
+                                                                anchors.centerIn: parent
+                                                                visible: gemImg.status !== Image.Ready
+                                                                text: (gemCard.g.main || "?").charAt(0)
+                                                                color: Theme.accentDim
+                                                                font.family: Theme.serif; font.pixelSize: 18
+                                                            }
+                                                        }
+                                                        ColumnLayout {
+                                                            Layout.fillWidth: true; spacing: 0
+                                                            Text { font.family: Theme.serif
+                                                                Layout.fillWidth: true
+                                                                text: gemCard.g.main || ""
+                                                                color: Theme.accent; font.pixelSize: 13; font.bold: true
+                                                                elide: Text.ElideRight
+                                                            }
+                                                            Text { font.family: Theme.sans
+                                                                visible: !!gemCard.g.level
+                                                                text: "Nivel " + gemCard.g.level
+                                                                      + ((gemCard.g.supports || []).length
+                                                                         ? "  ·  " + gemCard.g.supports.length + " soporte"
+                                                                           + (gemCard.g.supports.length > 1 ? "s" : "") : "")
+                                                                color: Theme.text4; font.pixelSize: 9
+                                                            }
+                                                        }
                                                     }
-                                                    Text { font.family: Theme.sans;
-                                                        visible: modelData.supports && modelData.supports.length > 0
-                                                        text: "+ " + (modelData.supports || []).join(", ")
-                                                        color: Theme.text2; font.pixelSize: 9
-                                                        wrapMode: Text.WordWrap
+
+                                                    Flow {
+                                                        visible: (gemCard.g.supports || []).length > 0
                                                         Layout.fillWidth: true
+                                                        spacing: 4
+                                                        Repeater {
+                                                            model: gemCard.g.supports || []
+                                                            Rectangle {
+                                                                property string ic: (gemCard.g.supportIcons || [])[index] || ""
+                                                                height: 24; radius: 12
+                                                                width: supRow.implicitWidth + 14
+                                                                color: Theme.bg1
+                                                                border.width: 1; border.color: Theme.line2
+                                                                Row {
+                                                                    id: supRow
+                                                                    anchors.centerIn: parent
+                                                                    spacing: 5
+                                                                    Image {
+                                                                        visible: parent.parent.ic !== "" && status === Image.Ready
+                                                                        source: parent.parent.ic
+                                                                        width: 18; height: 18
+                                                                        anchors.verticalCenter: parent.verticalCenter
+                                                                        fillMode: Image.PreserveAspectFit
+                                                                        asynchronous: true; smooth: true; mipmap: true
+                                                                    }
+                                                                    Text { font.family: Theme.sans
+                                                                        anchors.verticalCenter: parent.verticalCenter
+                                                                        text: modelData
+                                                                        color: Theme.text2; font.pixelSize: 10
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
