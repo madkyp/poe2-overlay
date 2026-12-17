@@ -190,19 +190,21 @@ PanelWindow {
         NeverSink.checkLatestVersion(function(err, data) {
             if (err || !data || !data.tag) return
             root.filterLatestVersion = data.tag
-            root.filterUpdateAvailable = (
-                !!root.localInstalledVersion &&
-                root.localInstalledVersion !== data.tag
-            )
-            if (root.filterUpdateAvailable && root._filterNotified !== data.tag) {
-                root._filterNotified = data.tag
-                filterNotifyProc.command = ["notify-send", "-a", "The Foundry", "-i", "dialog-warning",
-                    "Filtro de NeverSink " + data.tag,
-                    "Hay una versión nueva del filtro (tienes " + root.localInstalledVersion
-                    + "). Abre Ctrl+P y pulsa «Actualizar ahora»."]
-                filterNotifyProc.running = true
-            }
+            root._recalcFilterUpdate()
         })
+    }
+    function _recalcFilterUpdate() {
+        var tag = root.filterLatestVersion
+        root.filterUpdateAvailable = !!tag && !!root.localInstalledVersion
+                                     && root.localInstalledVersion !== tag
+        if (root.filterUpdateAvailable && root._filterNotified !== tag) {
+            root._filterNotified = tag
+            filterNotifyProc.command = ["notify-send", "-a", "The Foundry", "-i", "dialog-warning",
+                "Filtro de NeverSink " + tag,
+                "Hay una versión nueva del filtro (tienes " + root.localInstalledVersion
+                + "). Abre Ctrl+P y pulsa «Actualizar ahora»."]
+            filterNotifyProc.running = true
+        }
     }
     Process { id: filterNotifyProc }
     Timer {
@@ -211,8 +213,7 @@ PanelWindow {
     }
     onIsOpenChanged: if (isOpen) checkFilterUpdate()
     // Al leer la versión instalada (arranque) se recalcula si hay update
-    onLocalInstalledVersionChanged: if (filterLatestVersion)
-        filterUpdateAvailable = !!localInstalledVersion && localInstalledVersion !== filterLatestVersion
+    onLocalInstalledVersionChanged: _recalcFilterUpdate()
 
     function fmtVal(v) {
         if (v >= 1000000) return (v / 1000000).toFixed(2) + "M"
